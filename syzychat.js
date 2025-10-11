@@ -508,6 +508,11 @@ class SyzyChat {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        console.error('OpenRouter API Error:', {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorData
+        });
         throw new Error(`API Error: ${response.status} - ${errorData.error?.message || response.statusText}`);
       }
 
