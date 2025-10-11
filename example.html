@@ -146,7 +146,8 @@
         }
         .syzychat-html-content,
         .syzychat-markdown-content,
-        .syzychat-mermaid-content {
+        .syzychat-mermaid-content,
+        .syzychat-schematic-content {
             padding: 15px;
             background: #e8f4fd;
             border-radius: 6px;
@@ -434,23 +435,11 @@
             </div>
         </div>
 
-        <!-- GoldenLayout Demo -->
-        <div class="panel">
-            <h2>🎯 Flexible Layout with GoldenLayout</h2>
-            <p>SyzyChat integrates with GoldenLayout for flexible, customizable chat interfaces:</p>
-            <div class="golden-layout-demo">
-                <h4>Layout Preview (Visual Representation)</h4>
-                <div class="layout-preview">
-                    <div class="layout-panel">Chat Window 1</div>
-                    <div class="layout-panel">Chat Window 2</div>
-                    <div class="layout-panel large">Chat Window 3 (Expanded)</div>
-                </div>
-                <p style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">
-                    ℹ️ In production, this would be a fully interactive GoldenLayout instance with draggable, resizable panels.
-                </p>
-            </div>
-            <button onclick="demoGoldenLayout()">Show Layout Info</button>
-            <div id="layoutOutput" class="output" style="display: none;"></div>
+        <div class="demo-section">
+            <h2>OpenRouter AI Integration</h2>
+            <p>Send messages to OpenRouter AI (requires API key):</p>
+            <button onclick="demoOpenRouter()">Demo OpenRouter</button>
+            <div id="openRouterOutput" class="output"></div>
         </div>
 
         <!-- AI Integration Demo -->
@@ -544,6 +533,7 @@
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
+<<<<<<< HEAD
             enableHTML: true,
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -556,6 +546,9 @@
 =======
             enableRAG: true
 >>>>>>> origin/copilot/add-multi-conversation-rag-chat
+=======
+            enableHTML: true
+>>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
         });
 
         // Initialize and display status
@@ -585,6 +578,7 @@
             
             statusDiv.innerHTML = `
 <<<<<<< HEAD
+<<<<<<< HEAD
                 <div class="status-grid">
                     <div class="status-item">
                         <strong>🚀 Rocket.Chat</strong>
@@ -610,6 +604,18 @@
                             ${status.openRouter}
                         </span>
                     </div>
+=======
+                <div class="status-item"><strong>Rocket.Chat:</strong> ${status.rocketChat}</div>
+                <div class="status-item"><strong>GoldenLayout:</strong> ${status.goldenLayout}</div>
+                <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
+                <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
+                <div class="status-item"><strong>Features:</strong></div>
+                <div style="margin-left: 20px;">
+                    <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
+                    <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
+                    <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
+                    <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+>>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
                 </div>
                 <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px;">
                     <strong>Enabled Features:</strong><br>
@@ -875,52 +881,6 @@ The library supports multiple **integration points** for *maximum flexibility*.`
             output.appendChild(rendered);
         }
 
-        // GoldenLayout Demo
-        function demoGoldenLayout() {
-            const layoutDiv = document.getElementById('layoutOutput');
-            layoutDiv.style.display = 'block';
-            layoutDiv.innerHTML = `<strong>📊 GoldenLayout Configuration:</strong>
-<pre style="background: white; padding: 15px; border-radius: 6px; margin-top: 10px;">
-{
-  "content": [{
-    "type": "row",
-    "content": [
-      {
-        "type": "component",
-        "componentName": "chat",
-        "title": "Main Chat"
-      },
-      {
-        "type": "column",
-        "content": [
-          {
-            "type": "component",
-            "componentName": "chat",
-            "title": "Side Chat 1"
-          },
-          {
-            "type": "component",
-            "componentName": "chat",
-            "title": "Side Chat 2"
-          }
-        ]
-      }
-    ]
-  }]
-}
-</pre>
-<div style="margin-top: 15px; padding: 15px; background: #e8f4fd; border-radius: 6px; border-left: 4px solid #667eea;">
-    <strong>ℹ️ Layout Features:</strong>
-    <ul style="margin: 10px 0 0 20px;">
-        <li>Drag and drop panels to rearrange</li>
-        <li>Resize panels by dragging borders</li>
-        <li>Multiple chat windows in one interface</li>
-        <li>Save and restore layout configurations</li>
-    </ul>
-</div>`;
-        }
-
-        // OpenRouter Demo
         async function demoOpenRouter() {
             const message = "Explain the concept of microservices architecture";
             const output = document.getElementById('openRouterOutput');
