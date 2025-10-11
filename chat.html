@@ -311,7 +311,7 @@
             enableHTML: true,
             enableDarkMode: true,
             darkMode: true,
-            openRouterApiKey: localStorage.getItem('openrouter_api_key') || ''
+            openRouterApiKey: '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'
         });
 
         let layout;
@@ -328,6 +328,39 @@
         // Setup GoldenLayout
         function setupGoldenLayout() {
             const config = {
+                settings: {
+                    hasHeaders: true,
+                    constrainHeadersToContainer: false,
+                    reorderEnabled: true,
+                    selectionEnabled: true,
+                    popoutWholeStack: false,
+                    blockedPopoutsThrowError: true,
+                    closePopoutsOnUnload: true,
+                    showPopoutIcon: true,
+                    showMaximiseIcon: true,
+                    showCloseIcon: true,
+                    responsiveMode: 'onload',
+                    tabOverlapAllowance: 0,
+                    reorderOnTabMenuClick: true,
+                    tabControlOffset: 10
+                },
+                dimensions: {
+                    borderWidth: 5,
+                    borderGrabWidth: 5,
+                    minItemHeight: 30,
+                    minItemWidth: 30,
+                    headerHeight: 30,
+                    dragProxyWidth: 300,
+                    dragProxyHeight: 200
+                },
+                labels: {
+                    close: 'close',
+                    maximise: 'maximise',
+                    minimise: 'minimise',
+                    popout: 'pop out',
+                    popin: 'pop in',
+                    tabDropdown: 'additional tabs'
+                },
                 content: [{
                     type: 'row',
                     content: [
@@ -339,13 +372,17 @@
                                     type: 'component',
                                     componentName: 'statusPanel',
                                     title: 'Status',
-                                    componentState: {}
+                                    componentState: {},
+                                    isClosable: true,
+                                    reorderEnabled: true
                                 },
                                 {
                                     type: 'component',
                                     componentName: 'featuresPanel',
                                     title: 'Features',
-                                    componentState: {}
+                                    componentState: {},
+                                    isClosable: true,
+                                    reorderEnabled: true
                                 }
                             ]
                         },
@@ -357,7 +394,9 @@
                                     type: 'component',
                                     componentName: 'chatPanel',
                                     title: 'Chat',
-                                    componentState: {}
+                                    componentState: {},
+                                    isClosable: false,
+                                    reorderEnabled: true
                                 }
                             ]
                         }
