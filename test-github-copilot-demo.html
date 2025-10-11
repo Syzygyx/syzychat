@@ -186,6 +186,13 @@ await chat.processWithLangChain(
         // Initialize SyzyChat
         const chat = new SyzyChat();
         
+        // Helper to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
         function configureLangChainWithGitHub() {
             const token = document.getElementById('githubToken').value || 'demo-token';
             const owner = document.getElementById('githubOwner').value || 'demo-owner';
@@ -205,9 +212,9 @@ await chat.processWithLangChain(
             output.innerHTML = `<div class="success">
                 ✅ <strong>Configuration Updated!</strong><br>
                 GitHub Commands: Enabled<br>
-                Owner: ${owner}<br>
-                Repo: ${repo}<br>
-                Token: ${token.substring(0, 10)}...
+                Owner: ${escapeHtml(owner)}<br>
+                Repo: ${escapeHtml(repo)}<br>
+                Token: ${escapeHtml(token.substring(0, 10))}...
             </div>`;
         }
         
@@ -276,24 +283,24 @@ await chat.processWithLangChain(
                               response.type === 'github-command' ? 'success' : 'info';
             
             let html = `<div class="${resultType}">`;
-            html += `<strong>📤 Input:</strong> ${response.input}<br><br>`;
-            html += `<strong>📥 Output:</strong><br>${response.output.replace(/\n/g, '<br>')}<br><br>`;
+            html += `<strong>📤 Input:</strong> ${escapeHtml(response.input)}<br><br>`;
+            html += `<strong>📥 Output:</strong><br>${escapeHtml(response.output).replace(/\n/g, '<br>')}<br><br>`;
             
             if (response.type) {
-                html += `<strong>Type:</strong> ${response.type}<br>`;
+                html += `<strong>Type:</strong> ${escapeHtml(response.type)}<br>`;
             }
             if (response.command) {
-                html += `<strong>Command:</strong> ${response.command}<br>`;
+                html += `<strong>Command:</strong> ${escapeHtml(response.command)}<br>`;
             }
             if (response.error) {
-                html += `<strong>Error:</strong> ${response.error}<br>`;
+                html += `<strong>Error:</strong> ${escapeHtml(response.error)}<br>`;
             }
             
             html += `</div>`;
             
             html += `<details style="margin-top: 10px;">
                 <summary style="cursor: pointer; font-weight: bold;">🔍 Full Response Object</summary>
-                <pre style="margin-top: 10px;">${JSON.stringify(response, null, 2)}</pre>
+                <pre style="margin-top: 10px;">${escapeHtml(JSON.stringify(response, null, 2))}</pre>
             </details>`;
             
             output.innerHTML = html;
