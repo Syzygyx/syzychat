@@ -1,0 +1,30 @@
+{
+  "name": "syzychat",
+  "version": "1.0.0",
+  "description": "Syzygyx Chat - A comprehensive chat library with Rocket.Chat, GoldenLayout, OpenRouter AI, LangChain.js, emoji, and rendering support",
+  "main": "syzychat.js",
+  "scripts": {
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "chat",
+    "rocket.chat",
+    "goldenlayout",
+    "openrouter",
+    "ai",
+    "langchain",
+    "emoji",
+    "markdown",
+    "mermaid"
+  ],
+  "author": "Syzygyx",
+  "license": "ISC",
+  "dependencies": {
+    "@rocket.chat/sdk": "^0.2.10",
+    "golden-layout": "^2.7.0",
+    "langchain": "^0.1.0",
+    "marked": "^11.0.0",
+    "mermaid": "^10.6.0",
+    "emoji-regex": "^10.3.0"
+  }
+}
