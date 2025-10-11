@@ -157,6 +157,7 @@ class SyzyChat {
       enableHTML: options.enableHTML !== false,
       enableRAG: options.enableRAG !== false,
       enableSchematic: options.enableSchematic !== false,
+      enableKiCAD: options.enableKiCAD !== false,
       enableDarkMode: options.enableDarkMode !== false,
       darkMode: options.darkMode || false,
       ...options
@@ -172,7 +173,8 @@ class SyzyChat {
       markdown: this.renderMarkdown.bind(this),
       mermaid: this.renderMermaid.bind(this),
       emoji: this.renderEmoji.bind(this),
-      schematic: this.renderSchematic.bind(this)
+      schematic: this.renderSchematic.bind(this),
+      kicad: this.renderKiCADSchematic.bind(this)
     };
 
     // RAG (Retrieval-Augmented Generation) components
@@ -1131,6 +1133,132 @@ class SyzyChat {
   }
 
   /**
+   * Render KiCAD schematic with KiCanvas visualization
+   */
+  renderKiCADSchematic(content) {
+    if (!this.options.enableKiCAD) {
+      return content;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'syzychat-kicad-content';
+    wrapper.setAttribute('data-kicad-schematic', content);
+    
+    try {
+      // Generate KiCAD file from structured input
+      if (typeof KiCADGenerator === 'undefined') {
+        throw new Error('KiCADGenerator not loaded');
+      }
+      
+      const generator = new KiCADGenerator();
+      const kicadFile = generator.generate(content);
+      
+      // Create visualization container
+      const viewerContainer = document.createElement('div');
+      viewerContainer.className = 'kicad-viewer-container';
+      viewerContainer.style.cssText = 'min-height: 400px; width: 100%; margin: 10px 0;';
+      
+      // Load with KiCanvas if available
+      if (typeof KiCanvas !== 'undefined') {
+        try {
+          const filename = `schematic-${Date.now()}.kicad_sch`;
+          KiCanvas.loadSchematic(viewerContainer, kicadFile, { filename });
+          console.log('KiCAD schematic rendered with KiCanvas');
+        } catch (error) {
+          console.warn('Error loading schematic with KiCanvas:', error);
+          this._renderKiCADFallback(viewerContainer, kicadFile, content);
+        }
+      } else {
+        console.warn('KiCanvas library not available, using fallback rendering');
+        this._renderKiCADFallback(viewerContainer, kicadFile, content);
+      }
+      
+      wrapper.appendChild(viewerContainer);
+      
+    } catch (error) {
+      console.error('Error rendering KiCAD schematic:', error);
+      wrapper.innerHTML = `<div style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">
+        <strong>KiCAD Schematic Error:</strong> ${error.message}
+        <pre style="margin-top: 10px; background: #fff; padding: 10px; border-radius: 4px; overflow: auto;">${content}</pre>
+      </div>`;
+    }
+    
+    return wrapper;
+  }
+
+  /**
+   * Fallback rendering for KiCAD schematics
+   */
+  _renderKiCADFallback(container, kicadFile, originalContent) {
+    container.innerHTML = '';
+    
+    const fallbackDiv = document.createElement('div');
+    fallbackDiv.style.cssText = 'border: 2px dashed #2196F3; padding: 20px; border-radius: 8px; background: #f9f9f9;';
+    
+    const title = document.createElement('h3');
+    title.textContent = '📐 KiCAD Schematic Generated';
+    title.style.cssText = 'margin: 0 0 15px 0; color: #1976D2;';
+    fallbackDiv.appendChild(title);
+    
+    // Show input format
+    const inputSection = document.createElement('details');
+    inputSection.style.cssText = 'margin-bottom: 15px;';
+    const inputSummary = document.createElement('summary');
+    inputSummary.textContent = 'View Input Format';
+    inputSummary.style.cssText = 'cursor: pointer; font-weight: bold; margin-bottom: 10px;';
+    inputSection.appendChild(inputSummary);
+    
+    const inputPre = document.createElement('pre');
+    inputPre.style.cssText = 'background: white; padding: 10px; border-radius: 4px; overflow: auto; max-height: 200px; font-size: 12px; border: 1px solid #ddd;';
+    inputPre.textContent = originalContent;
+    inputSection.appendChild(inputPre);
+    fallbackDiv.appendChild(inputSection);
+    
+    // Show generated KiCAD file preview
+    const kicadSection = document.createElement('details');
+    kicadSection.open = true;
+    const kicadSummary = document.createElement('summary');
+    kicadSummary.textContent = 'Generated KiCAD File Preview';
+    kicadSummary.style.cssText = 'cursor: pointer; font-weight: bold; margin-bottom: 10px;';
+    kicadSection.appendChild(kicadSummary);
+    
+    const kicadPre = document.createElement('pre');
+    kicadPre.style.cssText = 'background: white; padding: 10px; border-radius: 4px; overflow: auto; max-height: 300px; font-size: 11px; border: 1px solid #ddd;';
+    kicadPre.textContent = kicadFile.length > 2000 ? 
+      kicadFile.substring(0, 2000) + '\n...\n(truncated, download full file below)' : 
+      kicadFile;
+    kicadSection.appendChild(kicadPre);
+    fallbackDiv.appendChild(kicadSection);
+    
+    // Download button
+    const downloadBtn = document.createElement('button');
+    downloadBtn.textContent = '📥 Download .kicad_sch File';
+    downloadBtn.style.cssText = 'padding: 12px 24px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; margin-top: 15px;';
+    downloadBtn.onmouseover = function() { this.style.background = '#1976D2'; };
+    downloadBtn.onmouseout = function() { this.style.background = '#2196F3'; };
+    downloadBtn.onclick = function() {
+      const blob = new Blob([kicadFile], { type: 'application/x-kicad-schematic' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `schematic-${Date.now()}.kicad_sch`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+    fallbackDiv.appendChild(downloadBtn);
+    
+    // Info message
+    const infoDiv = document.createElement('div');
+    infoDiv.style.cssText = 'margin-top: 15px; padding: 10px; background: #E3F2FD; border-left: 4px solid #2196F3; border-radius: 4px; font-size: 13px;';
+    infoDiv.innerHTML = '<strong>ℹ️ Note:</strong> Download the file and open it in KiCAD for full editing and visualization capabilities.';
+    fallbackDiv.appendChild(infoDiv);
+    
+    container.appendChild(fallbackDiv);
+  }
+
+  /**
    * Render emoji in content
    */
   renderEmoji(content) {
@@ -1181,6 +1309,8 @@ class SyzyChat {
         return this.renderMermaid(processed);
       case 'schematic':
         return this.renderSchematic(processed);
+      case 'kicad':
+        return this.renderKiCADSchematic(processed);
       default:
         return processed;
     }
