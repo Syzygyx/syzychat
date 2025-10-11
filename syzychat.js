@@ -18,14 +18,12 @@
                 container: options.container || document.body,
                 enableMarkdown: options.enableMarkdown !== false,
                 enableMermaid: options.enableMermaid !== false,
-                enableGoldenLayout: options.enableGoldenLayout !== false,
                 theme: options.theme || 'light',
                 ...options
             };
 
             this.conversations = new Map();
             this.activeConversationId = null;
-            this.goldenLayout = null;
             
             this.init();
         }
@@ -53,44 +51,9 @@
                     securityLevel: 'loose'
                 });
             }
-
-            // Initialize Golden Layout if enabled
-            if (this.options.enableGoldenLayout && typeof GoldenLayout !== 'undefined') {
-                this.initGoldenLayout();
-            }
         }
 
-        /**
-         * Initialize Golden Layout for multi-panel interface
-         */
-        initGoldenLayout() {
-            const config = {
-                settings: {
-                    showPopoutIcon: false,
-                    showMaximiseIcon: true,
-                    showCloseIcon: true
-                },
-                content: [{
-                    type: 'row',
-                    content: []
-                }]
-            };
 
-            this.goldenLayout = new GoldenLayout(config, this.options.container);
-            
-            // Register component for chat panels
-            this.goldenLayout.registerComponent('chatPanel', (container, state) => {
-                const conversationId = state.conversationId;
-                const conversation = this.conversations.get(conversationId);
-                
-                if (conversation) {
-                    const panelElement = this.createChatPanel(conversation);
-                    container.getElement().html(panelElement);
-                }
-            });
-
-            this.goldenLayout.init();
-        }
 
         /**
          * Create a new conversation
@@ -259,40 +222,7 @@
             }, 100);
         }
 
-        /**
-         * Create a chat panel for Golden Layout
-         */
-        createChatPanel(conversation) {
-            const panel = document.createElement('div');
-            panel.className = 'syzychat-panel';
-            this.renderConversation(conversation.id, panel);
-            return panel;
-        }
 
-        /**
-         * Add conversation panel to Golden Layout
-         */
-        addConversationPanel(conversationId, options = {}) {
-            if (!this.goldenLayout) {
-                console.warn('Golden Layout is not enabled');
-                return;
-            }
-
-            const conversation = this.conversations.get(conversationId);
-            if (!conversation) {
-                console.error(`Conversation ${conversationId} not found`);
-                return;
-            }
-
-            const componentConfig = {
-                type: 'component',
-                componentName: 'chatPanel',
-                componentState: { conversationId: conversationId },
-                title: options.title || conversation.title
-            };
-
-            this.goldenLayout.root.contentItems[0].addChild(componentConfig);
-        }
 
         /**
          * Get a conversation by ID

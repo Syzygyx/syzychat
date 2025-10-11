@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# NPM
+package-lock.json
+
+# Temporary files
+lib/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,15 +1,15 @@
 # syzychat
 Syzygyx Chat
 
-A flexible JavaScript chat library with support for multiple conversations, HTML/Markdown rendering, Mermaid diagrams, and Golden Layout integration.
+A flexible JavaScript chat library with support for multiple conversations, HTML/Markdown rendering, and Mermaid diagrams.
 
 ## Features
 
 - 💬 **Multiple Conversations**: Manage multiple chat conversations simultaneously
 - 📝 **Rich Content**: Support for text, HTML, and Markdown messages
-- 📊 **Mermaid Diagrams**: Render flowcharts, sequence diagrams, and more
-- 🎨 **Golden Layout**: Multi-panel interface for viewing multiple conversations
-- 🎯 **Lightweight**: No heavy framework dependencies
+- 📊 **Mermaid Diagrams**: Render flowcharts, sequence diagrams, Gantt charts, and more
+- 🎨 **Multi-Panel View**: Grid-based interface for viewing multiple conversations side-by-side
+- 🎯 **Lightweight**: No heavy framework dependencies - just Marked.js and Mermaid.js
 - 🌗 **Dark Mode**: Built-in dark theme support
 
 ## Quick Start
@@ -22,10 +22,13 @@ A flexible JavaScript chat library with support for multiple conversations, HTML
 <!-- SyzyChat CSS -->
 <link rel="stylesheet" href="syzychat.css">
 
-<!-- Dependencies (from CDN) -->
+<!-- Dependencies (from CDN or local installation) -->
 <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/umd/golden-layout.min.js"></script>
+
+<!-- Or use local npm packages -->
+<script src="node_modules/marked/marked.min.js"></script>
+<script src="node_modules/mermaid/dist/mermaid.min.js"></script>
 
 <!-- SyzyChat Library -->
 <script src="syzychat.js"></script>
@@ -39,7 +42,6 @@ const chat = new SyzyChat({
     container: document.getElementById('chat-container'),
     enableMarkdown: true,
     enableMermaid: true,
-    enableGoldenLayout: false,
     theme: 'light'
 });
 
@@ -98,7 +100,6 @@ new SyzyChat(options)
 - `container` (Element): DOM element to render the chat
 - `enableMarkdown` (Boolean): Enable Markdown rendering (default: true)
 - `enableMermaid` (Boolean): Enable Mermaid diagram rendering (default: true)
-- `enableGoldenLayout` (Boolean): Enable Golden Layout for multi-panel view (default: false)
 - `theme` (String): Theme ('light' or 'dark', default: 'light')
 
 ### Methods
@@ -192,23 +193,24 @@ chat.addMessage('conv1', {
 });
 ```
 
-## Golden Layout Integration
+## Multi-Panel View
 
-To use multi-panel view with Golden Layout:
+The example page demonstrates a multi-panel grid layout for viewing multiple conversations simultaneously. You can implement your own layout using CSS Grid or flexbox:
 
 ```javascript
-const chat = new SyzyChat({
-    container: document.getElementById('container'),
-    enableGoldenLayout: true
-});
-
-// Create conversations
+// Create multiple conversations
 chat.createConversation('conv1', { title: 'Chat 1' });
 chat.createConversation('conv2', { title: 'Chat 2' });
+chat.createConversation('conv3', { title: 'Chat 3' });
 
-// Add panels to layout
-chat.addConversationPanel('conv1');
-chat.addConversationPanel('conv2');
+// Render each conversation in its own panel
+const panel1 = document.getElementById('panel-1');
+const panel2 = document.getElementById('panel-2');
+const panel3 = document.getElementById('panel-3');
+
+chat.renderConversation('conv1', panel1);
+chat.renderConversation('conv2', panel2);
+chat.renderConversation('conv3', panel3);
 ```
 
 ## Browser Support

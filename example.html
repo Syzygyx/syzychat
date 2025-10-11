@@ -8,9 +8,40 @@
     <!-- SyzyChat CSS -->
     <link rel="stylesheet" href="syzychat.css">
     
-    <!-- Golden Layout CSS (from CDN) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/goldenlayout-base.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/themes/goldenlayout-dark-theme.css">
+    <style>
+        /* Multi-panel layout styles */
+        .multi-panel-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 10px;
+            height: 100%;
+            padding: 10px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-content {
+            flex: 1;
+            overflow: hidden;
+        }
+    </style>
     
     <style>
         /* Page layout styles */
@@ -123,7 +154,7 @@
 <body>
     <header>
         <h1>🚀 SyzyChat Demo</h1>
-        <p>A powerful chat library with HTML, Markdown, Mermaid, and Golden Layout support</p>
+        <p>A powerful chat library with HTML, Markdown, and Mermaid diagram support</p>
     </header>
     
     <div class="demo-controls">
@@ -139,15 +170,12 @@
     
     <div id="demo-container"></div>
     
-    <!-- Dependencies from CDN -->
+    <!-- Dependencies (can also be loaded from CDN) -->
     <!-- Marked.js for Markdown rendering -->
-    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    <script src="node_modules/marked/marked.min.js"></script>
     
     <!-- Mermaid.js for diagram rendering -->
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
-    
-    <!-- Golden Layout for multi-panel UI -->
-    <script src="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/umd/golden-layout.min.js"></script>
+    <script src="node_modules/mermaid/dist/mermaid.min.js"></script>
     
     <!-- SyzyChat Library -->
     <script src="syzychat.js"></script>
@@ -285,48 +313,54 @@
             }
             
             /**
-             * Switch to multi-panel view using Golden Layout
+             * Switch to multi-panel view (grid layout)
              */
             switchToMultiPanelView() {
                 const container = document.getElementById('demo-container');
                 container.innerHTML = '';
                 
-                // Reinitialize chat with Golden Layout enabled
-                this.chat = new SyzyChat({
-                    container: container,
-                    enableMarkdown: true,
-                    enableMermaid: true,
-                    enableGoldenLayout: true,
-                    theme: this.darkMode ? 'dark' : 'light'
+                // Create multi-panel container
+                const multiPanel = document.createElement('div');
+                multiPanel.className = 'multi-panel-container';
+                
+                // Create panels for each conversation
+                const conversations = this.chat.getAllConversations();
+                conversations.forEach(conv => {
+                    const panel = document.createElement('div');
+                    panel.className = 'panel';
+                    
+                    const header = document.createElement('div');
+                    header.className = 'panel-header';
+                    header.textContent = conv.title;
+                    
+                    const content = document.createElement('div');
+                    content.className = 'panel-content';
+                    content.id = `panel-${conv.id}`;
+                    
+                    panel.appendChild(header);
+                    panel.appendChild(content);
+                    multiPanel.appendChild(panel);
+                    
+                    // Render conversation in panel
+                    this.chat.renderConversation(conv.id, content);
                 });
                 
-                // Recreate conversations (needed after reinitialization)
-                this.createSampleConversations();
-                
-                // Add conversation panels to Golden Layout
-                setTimeout(() => {
-                    this.chat.addConversationPanel('conv1', { title: '💬 General' });
-                    this.chat.addConversationPanel('conv2', { title: '🔧 Technical' });
-                    this.chat.addConversationPanel('conv3', { title: '📋 Planning' });
-                    
-                    // Render conversations in panels
-                    this.renderConversationsInPanels();
-                }, 100);
+                container.appendChild(multiPanel);
                 
                 this.currentView = 'multi';
                 console.log('Switched to multi-panel view');
             }
             
             /**
-             * Render conversations in Golden Layout panels
+             * Re-render all conversations in multi-panel view
              */
-            renderConversationsInPanels() {
+            rerenderMultiPanelView() {
                 const conversations = this.chat.getAllConversations();
                 conversations.forEach(conv => {
-                    const panelElements = document.querySelectorAll(`[data-conversation-id="${conv.id}"]`);
-                    panelElements.forEach(element => {
-                        this.chat.renderConversation(conv.id, element.parentElement);
-                    });
+                    const panelContent = document.getElementById(`panel-${conv.id}`);
+                    if (panelContent) {
+                        this.chat.renderConversation(conv.id, panelContent);
+                    }
                 });
             }
             
@@ -355,7 +389,7 @@
                     const convElement = document.getElementById('single-conv');
                     this.chat.renderConversation(convId, convElement);
                 } else {
-                    this.renderConversationsInPanels();
+                    this.rerenderMultiPanelView();
                 }
                 
                 console.log('Added random message to', convId);
@@ -386,7 +420,7 @@
                     const convElement = document.getElementById('single-conv');
                     this.chat.renderConversation(convId, convElement);
                 } else {
-                    this.renderConversationsInPanels();
+                    this.rerenderMultiPanelView();
                 }
                 
                 console.log('Added Mermaid diagram to', convId);
