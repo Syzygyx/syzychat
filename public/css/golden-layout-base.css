@@ -1,0 +1,99 @@
+/* Golden Layout Base Styles - Simplified version */
+.lm_root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+.lm_row,
+.lm_column,
+.lm_stack {
+  position: relative;
+}
+
+.lm_content {
+  overflow: hidden;
+  position: relative;
+}
+
+.lm_dragging,
+.lm_dragging * {
+  cursor: move !important;
+  user-select: none;
+}
+
+.lm_maximised {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+}
+
+.lm_item_container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.lm_header {
+  overflow: visible;
+  position: relative;
+  user-select: none;
+}
+
+.lm_header .lm_tab {
+  cursor: pointer;
+  float: left;
+  position: relative;
+  padding: 0.5rem 1rem;
+}
+
+.lm_header .lm_controls {
+  float: right;
+  position: relative;
+}
+
+.lm_header .lm_controls > li {
+  cursor: pointer;
+  float: left;
+  list-style: none;
+  padding: 0.5rem;
+}
+
+.lm_splitter {
+  position: absolute;
+  z-index: 20;
+}
+
+.lm_splitter:hover {
+  background: #667eea;
+}
+
+.lm_row > .lm_splitter {
+  cursor: col-resize;
+  width: 5px;
+}
+
+.lm_column > .lm_splitter {
+  cursor: row-resize;
+  height: 5px;
+}
+
+.lm_dropover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+}
+
+.lm_items {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}

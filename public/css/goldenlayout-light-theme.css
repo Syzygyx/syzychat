@@ -1,0 +1,59 @@
+/* Golden Layout Light Theme */
+.lm_root {
+  background: #f5f5f5;
+}
+
+.lm_content {
+  background: white;
+  border: 1px solid #e0e0e0;
+}
+
+.lm_header {
+  background: #f5f5f5;
+  border-bottom: 1px solid #e0e0e0;
+  height: 35px;
+}
+
+.lm_header .lm_tab {
+  background: #e0e0e0;
+  color: #333;
+  margin-right: 2px;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+}
+
+.lm_header .lm_tab.lm_active {
+  background: white;
+  color: #667eea;
+  font-weight: 600;
+}
+
+.lm_header .lm_tab:hover {
+  background: #d0d0d0;
+}
+
+.lm_header .lm_controls > li {
+  color: #666;
+}
+
+.lm_header .lm_controls > li:hover {
+  color: #667eea;
+}
+
+.lm_splitter {
+  background: #e0e0e0;
+}
+
+.lm_splitter:hover {
+  background: #667eea;
+}
+
+.lm_selected .lm_header {
+  background: #667eea;
+}
+
+.lm_selected .lm_header .lm_tab {
+  color: white;
+}
