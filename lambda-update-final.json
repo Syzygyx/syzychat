@@ -1,0 +1,9 @@
+{
+    "FunctionName": "syzychat-backend-1760197178",
+    "Environment": {
+        "Variables": {
+            "OPENROUTER_API_KEY": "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",
+            "ALLOWED_ORIGINS": "https://syzygyx.github.io,https://localhost:3000"
+        }
+    }
+}
