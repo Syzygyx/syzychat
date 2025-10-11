@@ -23,8 +23,8 @@ A flexible JavaScript chat library with support for multiple conversations, HTML
 <link rel="stylesheet" href="syzychat.css">
 
 <!-- Dependencies (from CDN or local installation) -->
-<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@16.4.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js"></script>
 
 <!-- Or use local npm packages -->
 <script src="node_modules/marked/marked.min.js"></script>
