@@ -1,4 +1,4 @@
-/* Golden Layout base styles */
+/* Base styles */
 body, html {
   margin: 0;
   padding: 0;
@@ -6,9 +6,75 @@ body, html {
   font-family: Arial, sans-serif;
 }
 
-#layout-container {
+/* Window Manager Container */
+.syzychat-container {
   width: 100%;
   height: 100%;
+  position: relative;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+
+/* Window Styles */
+.syzychat-window {
+  position: absolute;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  min-width: 400px;
+  min-height: 300px;
+  width: 600px;
+  height: 500px;
+  top: 50px;
+  left: 50px;
+  z-index: 1000;
+}
+
+.syzychat-window-header {
+  background: #2c3e50;
+  color: white;
+  padding: 10px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  cursor: move;
+  user-select: none;
+}
+
+.syzychat-window-title {
+  font-weight: bold;
+  flex: 1;
+}
+
+.syzychat-window-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  transition: background 0.2s;
+}
+
+.syzychat-window-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.syzychat-window-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
 }
 
 /* PDF Viewer styles */

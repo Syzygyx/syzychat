@@ -17,12 +17,10 @@ export class MarkdownViewer {
   }
 
   render() {
-    const element = this.container.element;
-    
     try {
       const htmlContent = marked.parse(this.state.content || '');
       
-      element.innerHTML = `
+      this.container.innerHTML = `
         <div class="markdown-viewer">
           <div class="markdown-content">
             ${htmlContent}
@@ -31,7 +29,7 @@ export class MarkdownViewer {
       `;
     } catch (error) {
       console.error('Error rendering markdown:', error);
-      element.innerHTML = `
+      this.container.innerHTML = `
         <div class="markdown-viewer">
           <div class="error">Error rendering markdown: ${error.message}</div>
         </div>

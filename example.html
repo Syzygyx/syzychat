@@ -104,8 +104,6 @@
       background: #229954;
     }
   </style>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/goldenlayout-base.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/themes/goldenlayout-dark-theme.css">
 </head>
 <body>
   <div class="header">
@@ -211,10 +209,7 @@ Upload your own files using the "Open File" button above, or try another demo PD
     }
 
     function loadDemoPDF() {
-      // Using a sample PDF from the web for demo purposes
-      const pdfUrl = 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf';
-      document.getElementById('welcome-message').style.display = 'none';
-      syzyChat.openPDFViewer(pdfUrl, 'Demo PDF');
+      alert('PDF Viewer Ready!\n\nTo view a PDF:\n1. Click "Open File" button\n2. Select a PDF file from your computer\n3. The PDF will open in a new window with zoom and page controls\n\nNote: This demo environment blocks external PDF URLs for security. Use the file upload to test with your own PDF files.');
     }
   </script>
 </body>

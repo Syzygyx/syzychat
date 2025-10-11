@@ -1,57 +1,22 @@
-import { GoldenLayout } from 'golden-layout';
 import { PDFViewer } from './pdf-viewer';
 import { MarkdownViewer } from './markdown-viewer';
+import { WindowManager } from './window-manager';
 import './styles.css';
 
 class SyzyChat {
   constructor(container) {
     this.container = container;
-    this.layout = null;
-    this.initLayout();
-  }
-
-  initLayout() {
-    const config = {
-      root: {
-        type: 'row',
-        content: []
-      }
-    };
-
-    this.layout = new GoldenLayout(this.container);
-    
-    // Register components
-    this.layout.registerComponentFactoryFunction('pdfViewer', (container, state) => {
-      return new PDFViewer(container, state);
-    });
-
-    this.layout.registerComponentFactoryFunction('markdownViewer', (container, state) => {
-      return new MarkdownViewer(container, state);
-    });
-
-    this.layout.loadLayout(config);
+    this.windowManager = new WindowManager(container);
   }
 
   openPDFViewer(fileUrl, title = 'PDF Viewer') {
-    const newItemConfig = {
-      type: 'component',
-      componentType: 'pdfViewer',
-      componentState: { fileUrl, title },
-      title: title
-    };
-
-    this.layout.root.contentItems[0].addChild(newItemConfig);
+    const window = this.windowManager.createWindow(title);
+    new PDFViewer(window.content, { fileUrl, title });
   }
 
   openMarkdownViewer(content, title = 'Markdown Viewer') {
-    const newItemConfig = {
-      type: 'component',
-      componentType: 'markdownViewer',
-      componentState: { content, title },
-      title: title
-    };
-
-    this.layout.root.contentItems[0].addChild(newItemConfig);
+    const window = this.windowManager.createWindow(title);
+    new MarkdownViewer(window.content, { content, title });
   }
 
   openFileFromInput(file) {

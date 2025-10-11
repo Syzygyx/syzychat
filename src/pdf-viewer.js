@@ -1,7 +1,7 @@
-import * as pdfjsLib from 'pdfjs-dist';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 
-// Set the worker source
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
+// Set the worker source to local file
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/public/js/pdf.worker.min.js';
 
 export class PDFViewer {
   constructor(container, state) {
@@ -15,18 +15,17 @@ export class PDFViewer {
   }
 
   render() {
-    const element = this.container.element;
-    element.innerHTML = `
+    this.container.innerHTML = `
       <div class="pdf-viewer">
         <div class="pdf-controls">
-          <button id="prev-page">Previous</button>
-          <span id="page-info">Page: <span id="page-num">1</span> / <span id="page-count">0</span></span>
-          <button id="next-page">Next</button>
-          <input type="number" id="zoom-level" value="100" min="50" max="200" step="10">
+          <button class="prev-page">Previous</button>
+          <span class="page-info">Page: <span class="page-num">1</span> / <span class="page-count">0</span></span>
+          <button class="next-page">Next</button>
+          <input type="number" class="zoom-level" value="100" min="50" max="200" step="10">
           <span>%</span>
         </div>
         <div class="pdf-canvas-container">
-          <canvas id="pdf-canvas"></canvas>
+          <canvas class="pdf-canvas"></canvas>
         </div>
       </div>
     `;
@@ -36,11 +35,9 @@ export class PDFViewer {
   }
 
   setupControls() {
-    const element = this.container.element;
-    
-    const prevBtn = element.querySelector('#prev-page');
-    const nextBtn = element.querySelector('#next-page');
-    const zoomInput = element.querySelector('#zoom-level');
+    const prevBtn = this.container.querySelector('.prev-page');
+    const nextBtn = this.container.querySelector('.next-page');
+    const zoomInput = this.container.querySelector('.zoom-level');
 
     prevBtn.addEventListener('click', () => {
       if (this.currentPage > 1) {
@@ -67,14 +64,12 @@ export class PDFViewer {
       this.pdfDoc = await loadingTask.promise;
       this.numPages = this.pdfDoc.numPages;
       
-      const element = this.container.element;
-      element.querySelector('#page-count').textContent = this.numPages;
+      this.container.querySelector('.page-count').textContent = this.numPages;
       
       this.renderPage(this.currentPage);
     } catch (error) {
       console.error('Error loading PDF:', error);
-      const element = this.container.element;
-      element.querySelector('.pdf-canvas-container').innerHTML = 
+      this.container.querySelector('.pdf-canvas-container').innerHTML = 
         `<div class="error">Error loading PDF: ${error.message}</div>`;
     }
   }
@@ -84,11 +79,10 @@ export class PDFViewer {
 
     try {
       const page = await this.pdfDoc.getPage(pageNum);
-      const element = this.container.element;
-      const canvas = element.querySelector('#pdf-canvas');
+      const canvas = this.container.querySelector('.pdf-canvas');
       const context = canvas.getContext('2d');
       
-      const zoomLevel = parseInt(element.querySelector('#zoom-level').value) / 100;
+      const zoomLevel = parseInt(this.container.querySelector('.zoom-level').value) / 100;
       const viewport = page.getViewport({ scale: 1.5 * zoomLevel });
 
       canvas.height = viewport.height;
@@ -100,7 +94,7 @@ export class PDFViewer {
       };
 
       await page.render(renderContext).promise;
-      element.querySelector('#page-num').textContent = pageNum;
+      this.container.querySelector('.page-num').textContent = pageNum;
     } catch (error) {
       console.error('Error rendering page:', error);
     }

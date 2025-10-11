@@ -6,7 +6,7 @@ A powerful JavaScript library for viewing PDF and Markdown files within Golden L
 
 - 📄 **PDF Viewing**: Full-featured PDF viewer with page navigation and zoom controls
 - 📝 **Markdown Rendering**: Beautiful markdown rendering with GitHub Flavored Markdown support
-- 🪟 **Golden Layout Integration**: Multiple file viewers in resizable, draggable, and stackable windows
+- 🪟 **Window Management**: Multiple file viewers in draggable, closeable windows
 - 📁 **File Upload**: Easy file upload and selection mechanism
 - 🎨 **Customizable**: Clean, modern UI that can be styled to match your application
 
@@ -45,9 +45,6 @@ npm run build
 <html>
 <head>
   <title>SyzyChat Example</title>
-  <!-- Include Golden Layout CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/goldenlayout-base.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/themes/goldenlayout-dark-theme.css">
 </head>
 <body>
   <div id="layout-container" style="width: 100%; height: 100vh;"></div>
@@ -207,7 +204,6 @@ syzychat/
 
 ## Dependencies
 
-- [Golden Layout](https://golden-layout.com/) - Window management
 - [PDF.js](https://mozilla.github.io/pdf.js/) - PDF rendering
 - [Marked](https://marked.js.org/) - Markdown parsing
 
