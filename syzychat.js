@@ -594,6 +594,11 @@ class SyzyChat {
     const wrapper = document.createElement('div');
     wrapper.className = 'syzychat-markdown-content';
     
+    // Extract and process Mermaid diagrams if enabled
+    if (this.options.enableMermaid && content.includes('```mermaid')) {
+      content = this._processMermaidInMarkdown(content, wrapper);
+    }
+    
     // Use marked library if available, otherwise fallback to basic transformations
     if (typeof marked !== 'undefined') {
       try {
@@ -608,7 +613,30 @@ class SyzyChat {
       wrapper.innerHTML = this._basicMarkdownTransform(content);
     }
     
+    // Render any Mermaid diagrams that were embedded
+    if (this.options.enableMermaid && typeof mermaid !== 'undefined') {
+      setTimeout(() => {
+        const mermaidElements = wrapper.querySelectorAll('.mermaid');
+        if (mermaidElements.length > 0) {
+          mermaid.run({ nodes: mermaidElements });
+        }
+      }, 0);
+    }
+    
     return wrapper;
+  }
+
+  /**
+   * Process Mermaid diagrams within Markdown content
+   */
+  _processMermaidInMarkdown(content, wrapper) {
+    // Replace ```mermaid blocks with properly formatted divs
+    return content.replace(/```mermaid\n([\s\S]*?)\n```/g, (match, diagram) => {
+      // Return a placeholder that will be replaced by marked
+      const cleanDiagram = diagram.trim();
+      const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      return `\n<div class="mermaid" id="${diagramId}">\n${cleanDiagram}\n</div>\n`;
+    });
   }
 
   /**
@@ -641,23 +669,31 @@ class SyzyChat {
     if (typeof mermaid !== 'undefined') {
       try {
         // Create a unique ID for the diagram
-        const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        wrapper.id = diagramId;
-        wrapper.textContent = content;
+        const diagramId = `mermaid-diagram-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        const diagramDiv = document.createElement('div');
+        diagramDiv.className = 'mermaid';
+        diagramDiv.id = diagramId;
+        diagramDiv.textContent = content.trim();
+        wrapper.appendChild(diagramDiv);
         
-        // Queue for rendering
-        mermaid.render(diagramId, content).then(({ svg }) => {
-          wrapper.innerHTML = svg;
-        }).catch(error => {
-          console.warn('Error rendering Mermaid diagram:', error);
-          wrapper.textContent = `Mermaid Error: ${error.message}\n\n${content}`;
-        });
+        // Queue for rendering using modern API
+        setTimeout(() => {
+          try {
+            mermaid.run({ nodes: [diagramDiv] }).catch(error => {
+              console.warn('Error rendering Mermaid diagram:', error);
+              diagramDiv.innerHTML = `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Mermaid Error: ${error.message}\n\n${content}</pre>`;
+            });
+          } catch (error) {
+            console.warn('Error calling mermaid.run:', error);
+            diagramDiv.innerHTML = `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Mermaid Error: ${error.message}\n\n${content}</pre>`;
+          }
+        }, 0);
       } catch (error) {
         console.warn('Error initializing Mermaid diagram:', error);
-        wrapper.textContent = `Mermaid Error: ${error.message}\n\n${content}`;
+        wrapper.innerHTML = `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Mermaid Error: ${error.message}\n\n${content}</pre>`;
       }
     } else {
-      wrapper.textContent = `Mermaid not available: ${content}`;
+      wrapper.innerHTML = `<pre style="color: orange; border: 1px solid orange; padding: 10px; border-radius: 4px;">Mermaid library not available. Please include Mermaid.js to render diagrams.\n\n${content}</pre>`;
     }
     
     return wrapper;
