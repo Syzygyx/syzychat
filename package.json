@@ -20,12 +20,12 @@
   "author": "Syzygyx",
   "license": "ISC",
   "dependencies": {
-    "@rocket.chat/sdk": "^0.2.10",
-    "golden-layout": "^2.7.0",
-    "langchain": "^0.1.0",
-    "@langchain/langgraph": "^0.0.19",
-    "marked": "^11.0.0",
-    "mermaid": "^10.6.0",
-    "emoji-regex": "^10.3.0"
+    "emoji-regex": "^10.3.0",
+    "golden-layout": "^2.6.0",
+    "marked": "^9.1.6",
+    "mermaid": "^10.6.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
   }
 }

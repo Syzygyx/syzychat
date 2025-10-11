@@ -136,14 +136,50 @@ class SyzyChat {
 
     console.log('Sending message to OpenRouter AI...');
     
-    // This is a placeholder for actual OpenRouter API integration
-    const response = {
-      message: `AI Response to: ${message}`,
-      model: options.model || 'openai/gpt-3.5-turbo',
-      timestamp: new Date().toISOString()
-    };
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.options.openRouterApiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': window.location.origin,
+          'X-Title': 'SyzyChat'
+        },
+        body: JSON.stringify({
+          model: options.model || 'openai/gpt-3.5-turbo',
+          messages: [
+            {
+              role: 'user',
+              content: message
+            }
+          ],
+          max_tokens: options.maxTokens || 1000,
+          temperature: options.temperature || 0.7
+        })
+      });
 
-    return response;
+      if (!response.ok) {
+        throw new Error(`OpenRouter API error: ${response.status} ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      
+      return {
+        message: data.choices[0].message.content,
+        model: data.model,
+        usage: data.usage,
+        timestamp: new Date().toISOString()
+      };
+    } catch (error) {
+      console.error('OpenRouter API error:', error);
+      // Fallback response for demo purposes
+      return {
+        message: `AI Response to: ${message}\n\n(Note: ${error.message})`,
+        model: options.model || 'openai/gpt-3.5-turbo',
+        timestamp: new Date().toISOString(),
+        error: error.message
+      };
+    }
   }
 
   /**
@@ -390,14 +426,33 @@ class SyzyChat {
       return content;
     }
 
-    // Mermaid rendering placeholder
     const wrapper = document.createElement('div');
     wrapper.className = 'syzychat-mermaid-content';
     wrapper.setAttribute('data-mermaid', content);
-    wrapper.textContent = content;
     
-    // In a real implementation, this would initialize mermaid.js
-    console.log('Mermaid diagram queued for rendering');
+    // Initialize Mermaid if available
+    if (typeof mermaid !== 'undefined') {
+      try {
+        // Generate unique ID for the diagram
+        const diagramId = 'mermaid-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+        wrapper.id = diagramId;
+        
+        // Render the diagram
+        mermaid.render(diagramId, content).then(({ svg }) => {
+          wrapper.innerHTML = svg;
+        }).catch(error => {
+          console.error('Mermaid rendering error:', error);
+          wrapper.textContent = content;
+        });
+      } catch (error) {
+        console.error('Mermaid initialization error:', error);
+        wrapper.textContent = content;
+      }
+    } else {
+      // Fallback if Mermaid is not loaded
+      wrapper.textContent = content;
+      console.warn('Mermaid library not loaded. Install mermaid package for diagram rendering.');
+    }
     
     return wrapper;
   }
@@ -574,6 +629,9 @@ class SyzyChat {
       .syzychat-dark-mode {
         background-color: #1a1a1a !important;
         color: #e0e0e0 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.5 !important;
       }
       
       .syzychat-dark-mode .syzychat-html-content {
@@ -581,8 +639,11 @@ class SyzyChat {
         color: #e0e0e0 !important;
         border: 1px solid #404040 !important;
         border-radius: 4px !important;
-        padding: 10px !important;
-        margin: 5px 0 !important;
+        padding: 12px !important;
+        margin: 8px 0 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
       }
       
       .syzychat-dark-mode .syzychat-markdown-content {
@@ -590,8 +651,11 @@ class SyzyChat {
         color: #e0e0e0 !important;
         border: 1px solid #404040 !important;
         border-radius: 4px !important;
-        padding: 10px !important;
-        margin: 5px 0 !important;
+        padding: 12px !important;
+        margin: 8px 0 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
       }
       
       .syzychat-dark-mode .syzychat-mermaid-content {
@@ -599,8 +663,11 @@ class SyzyChat {
         color: #e0e0e0 !important;
         border: 1px solid #404040 !important;
         border-radius: 4px !important;
-        padding: 10px !important;
-        margin: 5px 0 !important;
+        padding: 12px !important;
+        margin: 8px 0 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
       }
       
       .syzychat-dark-mode .syzychat-schematic-content {
@@ -608,8 +675,11 @@ class SyzyChat {
         color: #e0e0e0 !important;
         border: 1px solid #404040 !important;
         border-radius: 4px !important;
-        padding: 10px !important;
-        margin: 5px 0 !important;
+        padding: 12px !important;
+        margin: 8px 0 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
       }
       
       .syzychat-dark-mode .syzychat-pdf-viewer,
@@ -618,8 +688,11 @@ class SyzyChat {
         color: #e0e0e0 !important;
         border: 1px solid #404040 !important;
         border-radius: 4px !important;
-        padding: 10px !important;
-        margin: 5px 0 !important;
+        padding: 12px !important;
+        margin: 8px 0 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
       }
       
       .syzychat-dark-mode h1,
@@ -629,6 +702,40 @@ class SyzyChat {
       .syzychat-dark-mode h5,
       .syzychat-dark-mode h6 {
         color: #ffffff !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-weight: 600 !important;
+        line-height: 1.3 !important;
+        margin: 16px 0 8px 0 !important;
+      }
+      
+      .syzychat-dark-mode h1 {
+        font-size: 24px !important;
+        font-weight: 700 !important;
+      }
+      
+      .syzychat-dark-mode h2 {
+        font-size: 20px !important;
+        font-weight: 600 !important;
+      }
+      
+      .syzychat-dark-mode h3 {
+        font-size: 18px !important;
+        font-weight: 600 !important;
+      }
+      
+      .syzychat-dark-mode h4 {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+      }
+      
+      .syzychat-dark-mode h5 {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+      }
+      
+      .syzychat-dark-mode h6 {
+        font-size: 13px !important;
+        font-weight: 600 !important;
       }
       
       .syzychat-dark-mode a {
@@ -642,42 +749,69 @@ class SyzyChat {
       .syzychat-dark-mode code {
         background-color: #404040 !important;
         color: #f8f8f2 !important;
-        padding: 2px 4px !important;
+        padding: 3px 6px !important;
         border-radius: 3px !important;
+        font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
       }
       
       .syzychat-dark-mode pre {
-        background-color: #404040 !important;
+        background-color: #2d2d2d !important;
         color: #f8f8f2 !important;
         border: 1px solid #555555 !important;
-        border-radius: 4px !important;
-        padding: 10px !important;
+        border-radius: 6px !important;
+        padding: 16px !important;
+        margin: 12px 0 !important;
+        overflow-x: auto !important;
+        font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace !important;
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+      }
+      
+      .syzychat-dark-mode pre code {
+        background-color: transparent !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        font-size: inherit !important;
       }
       
       .syzychat-dark-mode blockquote {
         border-left: 4px solid #4a9eff !important;
         background-color: #2d2d2d !important;
         color: #e0e0e0 !important;
-        padding: 10px !important;
-        margin: 10px 0 !important;
+        padding: 12px 16px !important;
+        margin: 16px 0 !important;
+        border-radius: 0 4px 4px 0 !important;
+        font-style: italic !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
       }
       
       .syzychat-dark-mode table {
         border-collapse: collapse !important;
         width: 100% !important;
+        margin: 16px 0 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        font-size: 14px !important;
       }
       
       .syzychat-dark-mode th,
       .syzychat-dark-mode td {
         border: 1px solid #404040 !important;
-        padding: 8px !important;
+        padding: 12px 16px !important;
         text-align: left !important;
+        vertical-align: top !important;
       }
       
       .syzychat-dark-mode th {
         background-color: #404040 !important;
         color: #ffffff !important;
-        font-weight: bold !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
       }
       
       .syzychat-dark-mode tr:nth-child(even) {
@@ -686,6 +820,10 @@ class SyzyChat {
       
       .syzychat-dark-mode tr:nth-child(odd) {
         background-color: #1a1a1a !important;
+      }
+      
+      .syzychat-dark-mode tr:hover {
+        background-color: #333333 !important;
       }
     `;
 
