@@ -489,11 +489,105 @@
             }
             
             /* Responsive design */
-            @media (max-width: 480px) {
+            @media (max-width: 768px) {
                 .syzychat-panel {
-                    width: calc(100vw - 40px);
+                    width: calc(100vw - 32px);
+                    height: calc(100vh - 120px);
+                    max-width: none;
+                    ${CONFIG.position.includes('right') ? 'right: 16px;' : 'left: 16px;'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: 80px;' : 'top: 80px;'}
+                }
+                
+                .syzychat-header {
+                    padding: 12px 16px;
+                }
+                
+                .syzychat-header h3 {
+                    font-size: 14px;
+                }
+                
+                .syzychat-context-indicator {
+                    font-size: 11px;
+                    padding: 3px 6px;
+                }
+                
+                .syzychat-messages {
+                    padding: 12px;
+                    gap: 10px;
+                }
+                
+                .syzychat-message {
+                    max-width: 85%;
+                    padding: 10px 14px;
+                    font-size: 14px;
+                }
+                
+                .syzychat-input-container {
+                    padding: 12px;
+                }
+                
+                .syzychat-input {
+                    font-size: 16px; /* Prevent zoom on iOS */
+                    padding: 10px 14px;
+                }
+                
+                .syzychat-send {
+                    width: 44px;
+                    height: 44px;
+                    flex-shrink: 0;
+                }
+            }
+            
+            @media (max-width: 480px) {
+                #syzychat-widget {
+                    ${CONFIG.position.includes('right') ? 'right: 12px;' : 'left: 12px;'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: 12px;' : 'top: 12px;'}
+                }
+                
+                .syzychat-panel {
+                    width: calc(100vw - 24px);
                     height: calc(100vh - 100px);
-                    ${CONFIG.position.includes('right') ? 'right: -10px;' : 'left: -10px;'}
+                    ${CONFIG.position.includes('right') ? 'right: 12px;' : 'left: 12px;'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: 76px;' : 'top: 76px;'}
+                }
+                
+                .syzychat-toggle {
+                    width: 56px;
+                    height: 56px;
+                }
+                
+                .syzychat-header {
+                    padding: 10px 12px;
+                }
+                
+                .syzychat-messages {
+                    padding: 10px;
+                }
+                
+                .syzychat-message {
+                    max-width: 90%;
+                    padding: 8px 12px;
+                }
+                
+                .syzychat-input-container {
+                    padding: 10px;
+                    gap: 6px;
+                }
+            }
+            
+            @media (max-width: 360px) {
+                .syzychat-panel {
+                    width: calc(100vw - 16px);
+                    height: calc(100vh - 90px);
+                    ${CONFIG.position.includes('right') ? 'right: 8px;' : 'left: 8px;'}
+                }
+                
+                .syzychat-header h3 {
+                    font-size: 13px;
+                }
+                
+                .syzychat-message {
+                    font-size: 13px;
                 }
             }
         `;
