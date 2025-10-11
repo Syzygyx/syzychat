@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat - Example Demo</title>
+    
+    <!-- SyzyChat CSS -->
+    <link rel="stylesheet" href="syzychat.css">
+    
+    <!-- Golden Layout CSS (from CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/goldenlayout-base.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/css/themes/goldenlayout-dark-theme.css">
+    
+    <style>
+        /* Page layout styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        header h1 {
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .demo-controls {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .demo-controls button {
+            padding: 10px 20px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .demo-controls button:hover {
+            background-color: #5568d3;
+        }
+        
+        .demo-controls button:active {
+            transform: translateY(1px);
+        }
+        
+        .demo-controls label {
+            margin-left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        #demo-container {
+            height: calc(100vh - 180px);
+            background: white;
+        }
+        
+        /* Single conversation view */
+        .single-conversation-view {
+            height: 100%;
+            padding: 20px;
+        }
+        
+        .conversation-wrapper {
+            height: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        /* Footer */
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+        }
+        
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🚀 SyzyChat Demo</h1>
+        <p>A powerful chat library with HTML, Markdown, Mermaid, and Golden Layout support</p>
+    </header>
+    
+    <div class="demo-controls">
+        <button onclick="demo.switchToSingleView()">Single View</button>
+        <button onclick="demo.switchToMultiPanelView()">Multi-Panel View</button>
+        <button onclick="demo.addRandomMessage()">Add Random Message</button>
+        <button onclick="demo.addMermaidDiagram()">Add Mermaid Diagram</button>
+        <label>
+            <input type="checkbox" id="darkModeToggle" onchange="demo.toggleDarkMode()">
+            Dark Mode
+        </label>
+    </div>
+    
+    <div id="demo-container"></div>
+    
+    <!-- Dependencies from CDN -->
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    
+    <!-- Mermaid.js for diagram rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    
+    <!-- Golden Layout for multi-panel UI -->
+    <script src="https://cdn.jsdelivr.net/npm/golden-layout@2.6.0/dist/umd/golden-layout.min.js"></script>
+    
+    <!-- SyzyChat Library -->
+    <script src="syzychat.js"></script>
+    
+    <script>
+        /**
+         * Demo Application
+         * This demonstrates how to use the SyzyChat library with various features
+         */
+        class SyzyChatDemo {
+            constructor() {
+                this.chat = null;
+                this.currentView = 'single';
+                this.darkMode = false;
+                this.init();
+            }
+            
+            /**
+             * Initialize the demo
+             */
+            init() {
+                console.log('Initializing SyzyChat Demo...');
+                
+                // Create initial chat instance (without Golden Layout)
+                this.chat = new SyzyChat({
+                    container: document.getElementById('demo-container'),
+                    enableMarkdown: true,
+                    enableMermaid: true,
+                    enableGoldenLayout: false,
+                    theme: 'light'
+                });
+                
+                // Create sample conversations
+                this.createSampleConversations();
+                
+                // Show single view initially
+                this.switchToSingleView();
+                
+                console.log('Demo initialized successfully!');
+            }
+            
+            /**
+             * Create sample conversations with diverse content
+             */
+            createSampleConversations() {
+                // Conversation 1: General Chat
+                const conv1 = this.chat.createConversation('conv1', {
+                    title: '💬 General Discussion',
+                    participants: ['Alice', 'Bob', 'System']
+                });
+                
+                // Add sample messages with different types
+                this.chat.addMessage('conv1', {
+                    sender: 'Alice',
+                    content: 'Hello everyone! Welcome to SyzyChat demo.',
+                    type: 'text',
+                    timestamp: new Date(Date.now() - 300000)
+                });
+                
+                this.chat.addMessage('conv1', {
+                    sender: 'Bob',
+                    content: 'Hi Alice! This is a great example of a **Markdown** message with *formatting*.\n\nYou can use:\n- Bullet points\n- **Bold text**\n- *Italic text*\n- `code snippets`',
+                    type: 'markdown',
+                    timestamp: new Date(Date.now() - 240000)
+                });
+                
+                this.chat.addMessage('conv1', {
+                    sender: 'System',
+                    content: '<div style="padding: 10px; background-color: #e8f5e9; border-left: 4px solid #4caf50; border-radius: 4px;"><strong>System Message:</strong> This is an <em>HTML message</em> with custom styling!</div>',
+                    type: 'html',
+                    timestamp: new Date(Date.now() - 180000)
+                });
+                
+                // Conversation 2: Technical Discussion
+                const conv2 = this.chat.createConversation('conv2', {
+                    title: '🔧 Technical Discussion',
+                    participants: ['Developer', 'Architect', 'Tester']
+                });
+                
+                this.chat.addMessage('conv2', {
+                    sender: 'Developer',
+                    content: '# Project Architecture\n\nHere\'s our current setup:\n\n```javascript\nconst config = {\n  database: "PostgreSQL",\n  cache: "Redis",\n  api: "REST"\n};\n```\n\nWhat do you think?',
+                    type: 'markdown',
+                    timestamp: new Date(Date.now() - 120000)
+                });
+                
+                this.chat.addMessage('conv2', {
+                    sender: 'Architect',
+                    content: 'graph TD\n    A[Client] --> B[Load Balancer]\n    B --> C[Web Server 1]\n    B --> D[Web Server 2]\n    C --> E[Database]\n    D --> E[Database]\n    C --> F[Cache]\n    D --> F[Cache]',
+                    type: 'mermaid',
+                    timestamp: new Date(Date.now() - 60000)
+                });
+                
+                this.chat.addMessage('conv2', {
+                    sender: 'Tester',
+                    content: 'Looks good! The architecture is scalable and follows best practices. 👍',
+                    type: 'text',
+                    timestamp: new Date(Date.now() - 30000)
+                });
+                
+                // Conversation 3: Planning
+                const conv3 = this.chat.createConversation('conv3', {
+                    title: '📋 Project Planning',
+                    participants: ['Manager', 'Team']
+                });
+                
+                this.chat.addMessage('conv3', {
+                    sender: 'Manager',
+                    content: '## Sprint Planning\n\n### Objectives:\n1. Implement user authentication\n2. Add data export feature\n3. Improve performance\n\n### Timeline:\n- Week 1: Authentication\n- Week 2: Export feature\n- Week 3: Performance optimization',
+                    type: 'markdown',
+                    timestamp: new Date(Date.now() - 90000)
+                });
+                
+                this.chat.addMessage('conv3', {
+                    sender: 'Team',
+                    content: 'gantt\n    title Sprint Timeline\n    dateFormat  YYYY-MM-DD\n    section Authentication\n    Design           :a1, 2024-01-01, 3d\n    Implementation   :a2, after a1, 5d\n    Testing          :a3, after a2, 2d\n    section Export\n    Design           :b1, 2024-01-08, 2d\n    Implementation   :b2, after b1, 4d\n    Testing          :b3, after b2, 2d',
+                    type: 'mermaid',
+                    timestamp: new Date(Date.now() - 45000)
+                });
+            }
+            
+            /**
+             * Switch to single conversation view
+             */
+            switchToSingleView() {
+                const container = document.getElementById('demo-container');
+                container.innerHTML = '<div class="single-conversation-view"><div class="conversation-wrapper" id="single-conv"></div></div>';
+                
+                // Render the first conversation
+                const convElement = document.getElementById('single-conv');
+                this.chat.renderConversation('conv1', convElement);
+                
+                this.currentView = 'single';
+                console.log('Switched to single view');
+            }
+            
+            /**
+             * Switch to multi-panel view using Golden Layout
+             */
+            switchToMultiPanelView() {
+                const container = document.getElementById('demo-container');
+                container.innerHTML = '';
+                
+                // Reinitialize chat with Golden Layout enabled
+                this.chat = new SyzyChat({
+                    container: container,
+                    enableMarkdown: true,
+                    enableMermaid: true,
+                    enableGoldenLayout: true,
+                    theme: this.darkMode ? 'dark' : 'light'
+                });
+                
+                // Recreate conversations (needed after reinitialization)
+                this.createSampleConversations();
+                
+                // Add conversation panels to Golden Layout
+                setTimeout(() => {
+                    this.chat.addConversationPanel('conv1', { title: '💬 General' });
+                    this.chat.addConversationPanel('conv2', { title: '🔧 Technical' });
+                    this.chat.addConversationPanel('conv3', { title: '📋 Planning' });
+                    
+                    // Render conversations in panels
+                    this.renderConversationsInPanels();
+                }, 100);
+                
+                this.currentView = 'multi';
+                console.log('Switched to multi-panel view');
+            }
+            
+            /**
+             * Render conversations in Golden Layout panels
+             */
+            renderConversationsInPanels() {
+                const conversations = this.chat.getAllConversations();
+                conversations.forEach(conv => {
+                    const panelElements = document.querySelectorAll(`[data-conversation-id="${conv.id}"]`);
+                    panelElements.forEach(element => {
+                        this.chat.renderConversation(conv.id, element.parentElement);
+                    });
+                });
+            }
+            
+            /**
+             * Add a random message to demonstrate dynamic updates
+             */
+            addRandomMessage() {
+                const messages = [
+                    { content: 'This is a new text message!', type: 'text' },
+                    { content: '**Bold** and *italic* markdown message!', type: 'markdown' },
+                    { content: '<span style="color: #e91e63; font-weight: bold;">Colorful HTML message!</span>', type: 'html' }
+                ];
+                
+                const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+                const convId = this.currentView === 'single' ? 'conv1' : 'conv' + (Math.floor(Math.random() * 3) + 1);
+                
+                this.chat.addMessage(convId, {
+                    sender: 'User',
+                    content: randomMsg.content,
+                    type: randomMsg.type,
+                    timestamp: new Date()
+                });
+                
+                // Re-render the conversation
+                if (this.currentView === 'single') {
+                    const convElement = document.getElementById('single-conv');
+                    this.chat.renderConversation(convId, convElement);
+                } else {
+                    this.renderConversationsInPanels();
+                }
+                
+                console.log('Added random message to', convId);
+            }
+            
+            /**
+             * Add a Mermaid diagram to demonstrate diagram rendering
+             */
+            addMermaidDiagram() {
+                const diagrams = [
+                    'graph LR\n    A[Start] --> B{Decision}\n    B -->|Yes| C[Action 1]\n    B -->|No| D[Action 2]\n    C --> E[End]\n    D --> E',
+                    'sequenceDiagram\n    participant User\n    participant System\n    participant Database\n    User->>System: Request\n    System->>Database: Query\n    Database->>System: Result\n    System->>User: Response',
+                    'pie title Message Types\n    "Text" : 45\n    "Markdown" : 30\n    "HTML" : 15\n    "Mermaid" : 10'
+                ];
+                
+                const randomDiagram = diagrams[Math.floor(Math.random() * diagrams.length)];
+                const convId = this.currentView === 'single' ? 'conv1' : 'conv2';
+                
+                this.chat.addMessage(convId, {
+                    sender: 'Diagram Bot',
+                    content: randomDiagram,
+                    type: 'mermaid',
+                    timestamp: new Date()
+                });
+                
+                // Re-render the conversation
+                if (this.currentView === 'single') {
+                    const convElement = document.getElementById('single-conv');
+                    this.chat.renderConversation(convId, convElement);
+                } else {
+                    this.renderConversationsInPanels();
+                }
+                
+                console.log('Added Mermaid diagram to', convId);
+            }
+            
+            /**
+             * Toggle dark mode
+             */
+            toggleDarkMode() {
+                this.darkMode = !this.darkMode;
+                const container = document.getElementById('demo-container');
+                
+                if (this.darkMode) {
+                    container.classList.add('dark-theme');
+                    document.body.style.backgroundColor = '#1a1a1a';
+                } else {
+                    container.classList.remove('dark-theme');
+                    document.body.style.backgroundColor = '#f5f5f5';
+                }
+                
+                console.log('Dark mode:', this.darkMode);
+            }
+        }
+        
+        // Initialize demo when page loads
+        let demo;
+        window.addEventListener('DOMContentLoaded', () => {
+            demo = new SyzyChatDemo();
+        });
+    </script>
+</body>
+</html>
