@@ -143,6 +143,34 @@
             <button onclick="demoSendMessage()">Send Message</button>
             <div id="messageOutput" class="output"></div>
         </div>
+
+        <div class="demo-section">
+            <h2>RAG Multi-Conversation Chat</h2>
+            <p>Create and manage multiple conversations with context:</p>
+            <button onclick="demoRAGConversations()">Demo Conversations</button>
+            <div id="ragConversationsOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
+            <h2>RAG Semantic Search</h2>
+            <p>Search across documents and context using semantic similarity:</p>
+            <button onclick="demoSemanticSearch()">Demo Semantic Search</button>
+            <div id="semanticSearchOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
+            <h2>RAG Context Sharing</h2>
+            <p>Share context between conversations:</p>
+            <button onclick="demoContextSharing()">Demo Context Sharing</button>
+            <div id="contextSharingOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
+            <h2>RAG-Enhanced Messaging</h2>
+            <p>Send messages with automatic context retrieval:</p>
+            <button onclick="demoRAGMessaging()">Demo RAG Messaging</button>
+            <div id="ragMessagingOutput" class="output"></div>
+        </div>
     </div>
 
     <script src="syzychat.js"></script>
@@ -154,7 +182,8 @@
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
-            enableHTML: true
+            enableHTML: true,
+            enableRAG: true
         });
 
         // Initialize and display status
@@ -166,17 +195,35 @@
         function displayStatus() {
             const status = chat.getStatus();
             const statusDiv = document.getElementById('status');
+            let ragStatus = status.rag;
+            let ragHTML = '';
+            
+            if (typeof ragStatus === 'object' && ragStatus.enabled) {
+                ragHTML = `
+                    <div class="status-item"><strong>RAG:</strong> enabled</div>
+                    <div style="margin-left: 20px;">
+                        <div>• Conversations: ${ragStatus.conversations}</div>
+                        <div>• Documents: ${ragStatus.documents}</div>
+                        <div>• Shared Context: ${ragStatus.sharedContext}</div>
+                    </div>
+                `;
+            } else {
+                ragHTML = `<div class="status-item"><strong>RAG:</strong> ${ragStatus}</div>`;
+            }
+            
             statusDiv.innerHTML = `
                 <div class="status-item"><strong>Rocket.Chat:</strong> ${status.rocketChat}</div>
                 <div class="status-item"><strong>GoldenLayout:</strong> ${status.goldenLayout}</div>
                 <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
                 <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
+                ${ragHTML}
                 <div class="status-item"><strong>Features:</strong></div>
                 <div style="margin-left: 20px;">
                     <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
                     <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+                    <div>• RAG: ${status.features.rag ? '✅' : '❌'}</div>
                 </div>
             `;
         }
@@ -281,6 +328,144 @@ This is **bold** and this is *italic*.
                 }
             } catch (error) {
                 document.getElementById('messageOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        async function demoRAGConversations() {
+            try {
+                // Create multiple conversations
+                const conv1 = chat.createConversation('Project Discussion');
+                const conv2 = chat.createConversation('Technical Support');
+                const conv3 = chat.createConversation('General Chat');
+
+                // List all conversations
+                const conversations = chat.listConversations();
+
+                document.getElementById('ragConversationsOutput').innerHTML = `
+                    <strong>Created Conversations:</strong><br><br>
+                    ${JSON.stringify(conversations, null, 2)}<br><br>
+                    <strong>Current Conversation:</strong> ${chat.getCurrentConversation().name}<br>
+                    <strong>Total Conversations:</strong> ${conversations.length}
+                `;
+            } catch (error) {
+                document.getElementById('ragConversationsOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        async function demoSemanticSearch() {
+            try {
+                // Add some documents to the knowledge base
+                chat.addDocument('JavaScript is a programming language used for web development. It runs in browsers and on servers with Node.js.');
+                chat.addDocument('Python is a versatile programming language known for data science and machine learning applications.');
+                chat.addDocument('Docker is a containerization platform that helps developers package applications with their dependencies.');
+                chat.addDocument('React is a JavaScript library for building user interfaces, developed by Facebook.');
+
+                // Perform semantic searches
+                const results1 = chat.semanticSearch('programming languages');
+                const results2 = chat.semanticSearch('web development with JavaScript');
+                const results3 = chat.semanticSearch('containers and docker');
+
+                document.getElementById('semanticSearchOutput').innerHTML = `
+                    <strong>Query 1: "programming languages"</strong><br>
+                    Found ${results1.length} results<br>
+                    <pre>${JSON.stringify(results1, null, 2)}</pre><br>
+                    
+                    <strong>Query 2: "web development with JavaScript"</strong><br>
+                    Found ${results2.length} results<br>
+                    <pre>${JSON.stringify(results2, null, 2)}</pre><br>
+
+                    <strong>Query 3: "containers and docker"</strong><br>
+                    Found ${results3.length} results<br>
+                    <pre>${JSON.stringify(results3, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('semanticSearchOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        async function demoContextSharing() {
+            try {
+                // Create two conversations
+                const conv1 = chat.createConversation('Backend Team');
+                const conv2 = chat.createConversation('Frontend Team');
+
+                // Add context to first conversation
+                chat.switchConversation(conv1.id);
+                const ctx1 = chat.addContextToConversation('API endpoint for user authentication: POST /api/auth/login');
+                const ctx2 = chat.addContextToConversation('Database schema includes users, sessions, and tokens tables');
+
+                // Add shared context (accessible by all)
+                const sharedCtx = chat.addSharedContext('Project deadline: December 31, 2024. All teams must coordinate.');
+
+                // Share context between conversations
+                const shared = chat.shareContextBetweenConversations(conv1.id, conv2.id, ctx1.id);
+
+                // Switch to second conversation and check its context
+                chat.switchConversation(conv2.id);
+                const conv2History = chat.getConversationHistory();
+
+                document.getElementById('contextSharingOutput').innerHTML = `
+                    <strong>Conversation 1 (${conv1.name}):</strong><br>
+                    Context items: ${chat.conversations.get(conv1.id).context.length}<br><br>
+
+                    <strong>Conversation 2 (${conv2.name}):</strong><br>
+                    Context items: ${conv2History.context.length}<br>
+                    <pre>${JSON.stringify(conv2History.context, null, 2)}</pre><br>
+
+                    <strong>Shared Context (accessible by all):</strong><br>
+                    <pre>${JSON.stringify(chat.sharedContext, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('contextSharingOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        async function demoRAGMessaging() {
+            try {
+                // Create a conversation
+                const conv = chat.createConversation('Customer Support');
+                
+                // Add some relevant documents
+                chat.addDocument('Our product supports dark mode. Enable it in Settings > Appearance > Theme.');
+                chat.addDocument('To reset your password, go to the login page and click "Forgot Password".');
+                chat.addDocument('Shipping takes 3-5 business days for standard delivery.');
+
+                // Add context to the conversation
+                chat.addContextToConversation('Customer is asking about account features');
+                
+                // Send a RAG-enhanced message
+                const result1 = await chat.sendRAGMessage('How do I enable dark mode?', {
+                    sendToAI: false,
+                    contextLimit: 2
+                });
+
+                const result2 = await chat.sendRAGMessage('I forgot my password', {
+                    sendToAI: false,
+                    contextLimit: 2
+                });
+
+                document.getElementById('ragMessagingOutput').innerHTML = `
+                    <strong>Message 1: "How do I enable dark mode?"</strong><br>
+                    Retrieved Context: ${result1.context.length} items<br>
+                    <pre>${JSON.stringify(result1.context, null, 2)}</pre><br>
+
+                    <strong>Message 2: "I forgot my password"</strong><br>
+                    Retrieved Context: ${result2.context.length} items<br>
+                    <pre>${JSON.stringify(result2.context, null, 2)}</pre><br>
+
+                    <strong>Conversation History:</strong><br>
+                    <pre>${JSON.stringify(chat.getConversationHistory(), null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('ragMessagingOutput').innerHTML = `
                     <strong>Error:</strong> ${error.message}
                 `;
             }

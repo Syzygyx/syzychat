@@ -8,6 +8,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
+- **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
@@ -35,7 +36,8 @@ const chat = new SyzyChat({
     enableEmoji: true,
     enableMarkdown: true,
     enableMermaid: true,
-    enableHTML: true
+    enableHTML: true,
+    enableRAG: true  // Enable RAG features
 });
 
 // Initialize the library
@@ -67,7 +69,8 @@ const options = {
     enableEmoji: true,      // Enable emoji shortcode rendering
     enableMarkdown: true,   // Enable markdown rendering
     enableMermaid: true,    // Enable Mermaid diagram rendering
-    enableHTML: true        // Enable HTML rendering
+    enableHTML: true,       // Enable HTML rendering
+    enableRAG: true         // Enable RAG (Retrieval-Augmented Generation)
 };
 
 const chat = new SyzyChat(options);
@@ -140,6 +143,103 @@ Process a message using LangChain.js.
 
 ```javascript
 const result = await chat.processWithLangChain('Analyze this text');
+```
+
+### RAG (Retrieval-Augmented Generation) Methods
+
+#### `createConversation(name, options)`
+Create a new conversation for RAG chat.
+
+```javascript
+const conversation = chat.createConversation('Customer Support', {
+    metadata: { department: 'support' }
+});
+```
+
+#### `switchConversation(conversationId)`
+Switch to a different conversation.
+
+```javascript
+chat.switchConversation(conversation.id);
+```
+
+#### `listConversations()`
+List all conversations.
+
+```javascript
+const conversations = chat.listConversations();
+// Returns: [{ id, name, created, messageCount, contextCount, metadata }]
+```
+
+#### `deleteConversation(conversationId)`
+Delete a conversation.
+
+```javascript
+chat.deleteConversation(conversation.id);
+```
+
+#### `addDocument(content, metadata)`
+Add a document to the RAG knowledge base.
+
+```javascript
+chat.addDocument('JavaScript is a programming language.', {
+    source: 'documentation',
+    category: 'programming'
+});
+```
+
+#### `semanticSearch(query, options)`
+Search across documents and context using semantic similarity.
+
+```javascript
+const results = chat.semanticSearch('programming languages', {
+    limit: 5,           // Maximum results
+    threshold: 0.1,     // Minimum similarity score
+    searchIn: 'all'     // 'documents', 'conversation', 'shared', 'all'
+});
+```
+
+#### `addContextToConversation(content, metadata)`
+Add context to the current conversation.
+
+```javascript
+chat.addContextToConversation('User prefers dark mode', {
+    type: 'preference'
+});
+```
+
+#### `addSharedContext(content, metadata)`
+Add context accessible by all conversations.
+
+```javascript
+chat.addSharedContext('Company policy: Support available 24/7');
+```
+
+#### `shareContextBetweenConversations(fromConvId, toConvId, contextId)`
+Share specific context between conversations.
+
+```javascript
+chat.shareContextBetweenConversations(conv1.id, conv2.id, contextId);
+```
+
+#### `sendRAGMessage(message, options)`
+Send a message with automatic context retrieval.
+
+```javascript
+const result = await chat.sendRAGMessage('How do I reset my password?', {
+    sendToAI: true,
+    contextLimit: 3,        // Number of context items to retrieve
+    contextThreshold: 0.1,  // Minimum similarity for context
+    searchIn: 'all'         // Where to search for context
+});
+```
+
+#### `getConversationHistory(conversationId)`
+Get the full history of a conversation.
+
+```javascript
+const history = chat.getConversationHistory();
+// Returns: { id, name, created, messages, context, metadata }
 ```
 
 ### Rendering Methods
