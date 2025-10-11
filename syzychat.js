@@ -8,7 +8,7 @@
  * - LangChain.js support
  * - Google Docs integration with natural language commands
  * - Emoji support
- * - HTML, Markdown, Mermaid, and Electronic Schematic rendering
+ * - HTML, Markdown, Mermaid, Electronic Schematic, and Molecular Structure rendering
  */
 
 /**
@@ -158,6 +158,7 @@ class SyzyChat {
       enableHTML: options.enableHTML !== false,
       enableRAG: options.enableRAG !== false,
       enableSchematic: options.enableSchematic !== false,
+      enableMolecular: options.enableMolecular !== false,
       enableDarkMode: options.enableDarkMode !== false,
       darkMode: options.darkMode || false,
       ...options
@@ -173,7 +174,8 @@ class SyzyChat {
       markdown: this.renderMarkdown.bind(this),
       mermaid: this.renderMermaid.bind(this),
       emoji: this.renderEmoji.bind(this),
-      schematic: this.renderSchematic.bind(this)
+      schematic: this.renderSchematic.bind(this),
+      molecular: this.renderMolecular.bind(this)
     };
 
     // RAG (Retrieval-Augmented Generation) components
@@ -600,6 +602,11 @@ class SyzyChat {
       content = this._processMermaidInMarkdown(content, wrapper);
     }
     
+    // Extract and process Molecular structures if enabled
+    if (this.options.enableMolecular && (content.includes('```molecular') || content.includes('```smiles'))) {
+      content = this._processMolecularInMarkdown(content, wrapper);
+    }
+    
     // Use marked library if available, otherwise fallback to basic transformations
     if (typeof marked !== 'undefined') {
       try {
@@ -637,6 +644,23 @@ class SyzyChat {
       const cleanDiagram = diagram.trim();
       const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       return `\n<div class="mermaid" id="${diagramId}">\n${cleanDiagram}\n</div>\n`;
+    });
+  }
+
+  /**
+   * Process Molecular structures within Markdown content
+   */
+  _processMolecularInMarkdown(content, wrapper) {
+    // Replace ```molecular or ```smiles blocks with rendered molecular structures
+    return content.replace(/```(?:molecular|smiles)\n([\s\S]*?)\n```/g, (match, molecularData) => {
+      // Render the molecular structure inline
+      const cleanData = molecularData.trim();
+      const rendered = this.renderMolecular(cleanData);
+      
+      // Convert the DOM element to HTML string
+      const tempDiv = document.createElement('div');
+      tempDiv.appendChild(rendered);
+      return `\n${tempDiv.innerHTML}\n`;
     });
   }
 
@@ -1132,6 +1156,244 @@ class SyzyChat {
   }
 
   /**
+   * Render molecular structures (SMILES, InChI, etc.)
+   */
+  renderMolecular(content) {
+    if (!this.options.enableMolecular) {
+      return content;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'syzychat-molecular-content';
+    wrapper.setAttribute('data-molecular', content);
+
+    try {
+      // Parse the molecular data
+      const result = this._parseMolecularData(content);
+      
+      if (!result.valid) {
+        // Show error message for invalid molecular data
+        wrapper.innerHTML = `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Invalid Molecular Data: ${result.error}\n\n${content}</pre>`;
+        return wrapper;
+      }
+
+      // Create SVG representation
+      const svg = this._createMolecularSVG(result);
+      wrapper.appendChild(svg);
+
+      // Add molecular formula and info
+      const info = document.createElement('div');
+      info.style.cssText = 'margin-top: 10px; padding: 8px; background: #f5f5f5; border-radius: 4px; font-family: monospace; font-size: 12px;';
+      info.innerHTML = `<strong>Format:</strong> ${result.format}<br><strong>Input:</strong> ${result.input}`;
+      wrapper.appendChild(info);
+
+      console.log('Molecular structure rendered successfully');
+    } catch (error) {
+      console.warn('Error rendering molecular structure:', error);
+      wrapper.innerHTML = `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Error rendering molecular structure: ${error.message}\n\n${content}</pre>`;
+    }
+
+    return wrapper;
+  }
+
+  /**
+   * Parse molecular data and detect format
+   */
+  _parseMolecularData(content) {
+    const trimmed = content.trim();
+    
+    // Detect SMILES format (common patterns)
+    if (this._isSMILES(trimmed)) {
+      return {
+        valid: true,
+        format: 'SMILES',
+        input: trimmed,
+        data: this._parseSMILES(trimmed)
+      };
+    }
+    
+    // Detect InChI format
+    if (trimmed.startsWith('InChI=')) {
+      return {
+        valid: true,
+        format: 'InChI',
+        input: trimmed,
+        data: { type: 'InChI', value: trimmed }
+      };
+    }
+
+    // Detect molecular formula (simple pattern)
+    if (/^[A-Z][a-z]?(\d+)?([A-Z][a-z]?(\d+)?)*$/.test(trimmed)) {
+      return {
+        valid: true,
+        format: 'Molecular Formula',
+        input: trimmed,
+        data: { type: 'formula', value: trimmed }
+      };
+    }
+
+    return {
+      valid: false,
+      error: 'Unsupported format. Supported formats: SMILES, InChI, Molecular Formula'
+    };
+  }
+
+  /**
+   * Check if string is likely a SMILES notation
+   */
+  _isSMILES(str) {
+    // Basic SMILES validation: contains typical SMILES characters
+    // SMILES uses: C, c, N, O, S, P, F, Cl, Br, I, =, #, (), [], @, +, -, numbers
+    const smilesPattern = /^[CNOPSFIBrClcnops\d=#()\[\]@+\-\\\/]+$/;
+    
+    // Must contain at least one letter and be reasonable length
+    if (str.length < 1 || str.length > 1000) return false;
+    if (!/[A-Za-z]/.test(str)) return false;
+    
+    return smilesPattern.test(str);
+  }
+
+  /**
+   * Parse SMILES notation (simplified)
+   */
+  _parseSMILES(smiles) {
+    // This is a simplified parser for basic SMILES visualization
+    // In production, you'd use a proper chemistry library
+    const atoms = [];
+    let i = 0;
+    
+    while (i < smiles.length) {
+      const char = smiles[i];
+      
+      // Parse atom
+      if (/[A-Z]/.test(char)) {
+        let atom = char;
+        // Check for two-letter atoms (Cl, Br, etc.)
+        if (i + 1 < smiles.length && /[a-z]/.test(smiles[i + 1])) {
+          atom += smiles[i + 1];
+          i++;
+        }
+        atoms.push({ type: 'atom', symbol: atom, bonds: [] });
+      } else if (/[cnops]/.test(char)) {
+        // Aromatic atoms (lowercase)
+        atoms.push({ type: 'atom', symbol: char.toUpperCase(), aromatic: true, bonds: [] });
+      }
+      
+      i++;
+    }
+    
+    return { atoms, raw: smiles };
+  }
+
+  /**
+   * Create SVG representation of molecular structure
+   */
+  _createMolecularSVG(result) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '400');
+    svg.setAttribute('height', '300');
+    svg.setAttribute('viewBox', '0 0 400 300');
+    svg.style.border = '1px solid #ccc';
+    svg.style.background = '#ffffff';
+    svg.style.borderRadius = '4px';
+
+    if (result.format === 'SMILES' && result.data.atoms) {
+      // Simplified 2D layout for visualization
+      const atoms = result.data.atoms;
+      const centerX = 200;
+      const centerY = 150;
+      const radius = Math.min(100, Math.max(50, atoms.length * 10));
+      
+      // Draw atoms in a circular or linear layout
+      atoms.forEach((atom, index) => {
+        const angle = (index / atoms.length) * 2 * Math.PI;
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+        
+        // Draw atom circle
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        circle.setAttribute('r', '15');
+        circle.setAttribute('fill', this._getAtomColor(atom.symbol));
+        circle.setAttribute('stroke', '#333');
+        circle.setAttribute('stroke-width', '2');
+        svg.appendChild(circle);
+        
+        // Draw atom label
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', x);
+        text.setAttribute('y', y + 5);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '14');
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('fill', '#fff');
+        text.textContent = atom.symbol;
+        svg.appendChild(text);
+        
+        // Draw bonds to next atom (simplified)
+        if (index < atoms.length - 1) {
+          const nextAngle = ((index + 1) / atoms.length) * 2 * Math.PI;
+          const nextX = centerX + radius * Math.cos(nextAngle);
+          const nextY = centerY + radius * Math.sin(nextAngle);
+          
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', x);
+          line.setAttribute('y1', y);
+          line.setAttribute('x2', nextX);
+          line.setAttribute('y2', nextY);
+          line.setAttribute('stroke', '#666');
+          line.setAttribute('stroke-width', '2');
+          svg.appendChild(line);
+        }
+      });
+    } else {
+      // For non-SMILES formats, show text representation
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', '200');
+      text.setAttribute('y', '150');
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('font-size', '20');
+      text.setAttribute('font-weight', 'bold');
+      text.textContent = result.input;
+      svg.appendChild(text);
+    }
+    
+    // Add title
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    title.setAttribute('x', '200');
+    title.setAttribute('y', '25');
+    title.setAttribute('text-anchor', 'middle');
+    title.setAttribute('font-size', '16');
+    title.setAttribute('font-weight', 'bold');
+    title.setAttribute('fill', '#333');
+    title.textContent = `${result.format} Structure`;
+    svg.appendChild(title);
+
+    return svg;
+  }
+
+  /**
+   * Get color for atom type
+   */
+  _getAtomColor(symbol) {
+    const colors = {
+      'C': '#909090',  // Carbon - gray
+      'H': '#FFFFFF',  // Hydrogen - white
+      'N': '#3050F8',  // Nitrogen - blue
+      'O': '#FF0D0D',  // Oxygen - red
+      'S': '#FFFF30',  // Sulfur - yellow
+      'P': '#FF8000',  // Phosphorus - orange
+      'F': '#90E050',  // Fluorine - green
+      'CL': '#1FF01F', // Chlorine - green
+      'BR': '#A62929', // Bromine - brown
+      'I': '#940094'   // Iodine - purple
+    };
+    
+    return colors[symbol.toUpperCase()] || '#808080';
+  }
+
+  /**
    * Render emoji in content
    */
   renderEmoji(content) {
@@ -1182,6 +1444,9 @@ class SyzyChat {
         return this.renderMermaid(processed);
       case 'schematic':
         return this.renderSchematic(processed);
+      case 'molecular':
+      case 'smiles':
+        return this.renderMolecular(processed);
       default:
         return processed;
     }
