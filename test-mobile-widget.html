@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SyzyChat Widget - Mobile Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        h2 {
+            color: #555;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        
+        .info-box {
+            background: #e8f4fd;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .test-instructions {
+            background: #fff3cd;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .test-instructions h3 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+        
+        .test-instructions ol {
+            margin-left: 20px;
+        }
+        
+        .test-instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .button {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            margin: 10px 10px 10px 0;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        
+        .button:hover {
+            background: #5568d3;
+        }
+        
+        .button:active {
+            transform: scale(0.98);
+        }
+        
+        .content-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            h2 {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 SyzyChat Widget - Mobile Test</h1>
+        
+        <div class="info-box">
+            <h3>About This Test Page</h3>
+            <p>This page is designed to test the SyzyChat widget on mobile devices, particularly iOS Safari where the bottom navigation bar can occlude input fields.</p>
+        </div>
+        
+        <div class="test-instructions">
+            <h3>🧪 Testing Instructions</h3>
+            <ol>
+                <li>Open this page on your mobile device (especially iOS Safari)</li>
+                <li>Click the blue chat button in the bottom-right corner</li>
+                <li>Tap on the input field to bring up the keyboard</li>
+                <li>Verify that:
+                    <ul>
+                        <li>The input field remains visible above the keyboard</li>
+                        <li>The input field is not hidden by browser navigation bars</li>
+                        <li>You can type and see your input clearly</li>
+                        <li>The chat panel adjusts its height appropriately</li>
+                    </ul>
+                </li>
+                <li>Try rotating your device (portrait/landscape)</li>
+                <li>Test scrolling within the chat messages</li>
+            </ol>
+        </div>
+        
+        <h2>Widget Actions</h2>
+        <button class="button" onclick="SyzyChatWidget.open()">Open Widget</button>
+        <button class="button" onclick="SyzyChatWidget.close()">Close Widget</button>
+        <button class="button" onclick="testMessage()">Send Test Message</button>
+        
+        <h2>What We Fixed</h2>
+        <div class="content-section">
+            <p><strong>Issue:</strong> On iOS Safari, the input field was getting occluded by the bottom navigation bar, making it difficult or impossible to type messages.</p>
+            
+            <p><strong>Solutions Implemented:</strong></p>
+            <ul>
+                <li>✅ Using CSS <code>env(safe-area-inset-bottom)</code> to respect device safe areas</li>
+                <li>✅ Visual Viewport API for dynamic height adjustments when keyboard appears</li>
+                <li>✅ Smart focus handling with automatic scrolling on iOS</li>
+                <li>✅ Proper viewport meta tag with <code>viewport-fit=cover</code></li>
+                <li>✅ Responsive padding for input container</li>
+            </ul>
+        </div>
+        
+        <h2>Technical Details</h2>
+        <div class="content-section">
+            <p><strong>Viewport Meta Tag:</strong></p>
+            <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"&gt;</code>
+            
+            <p style="margin-top: 15px;"><strong>Key CSS Properties:</strong></p>
+            <ul>
+                <li><code>padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px))</code></li>
+                <li><code>height: calc(100vh - 100px - env(safe-area-inset-bottom, 0px))</code></li>
+                <li>Dynamic height adjustments via JavaScript using Visual Viewport API</li>
+            </ul>
+        </div>
+        
+        <h2>Browser Information</h2>
+        <div class="content-section" id="browser-info">
+            <p><strong>User Agent:</strong> <span id="user-agent"></span></p>
+            <p><strong>Window Size:</strong> <span id="window-size"></span></p>
+            <p><strong>Visual Viewport:</strong> <span id="viewport-support"></span></p>
+            <p><strong>Safe Area Insets:</strong> <span id="safe-area"></span></p>
+        </div>
+        
+        <h2>Sample Content</h2>
+        <p>This is sample content to give you something to talk about with the chat widget. You can highlight this text and ask questions about it!</p>
+        
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+        
+        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    </div>
+    
+    <script>
+        // Display browser information
+        function updateBrowserInfo() {
+            document.getElementById('user-agent').textContent = navigator.userAgent;
+            document.getElementById('window-size').textContent = `${window.innerWidth}×${window.innerHeight}px`;
+            document.getElementById('viewport-support').textContent = window.visualViewport ? 'Supported ✅' : 'Not supported ❌';
+            
+            // Try to detect safe area
+            const safeAreaBottom = getComputedStyle(document.documentElement).getPropertyValue('padding-bottom');
+            document.getElementById('safe-area').textContent = safeAreaBottom || 'Not available';
+        }
+        
+        // Test message function
+        function testMessage() {
+            SyzyChatWidget.sendMessage('Hello! This is a test message.');
+        }
+        
+        // Update info on load and resize
+        window.addEventListener('load', updateBrowserInfo);
+        window.addEventListener('resize', updateBrowserInfo);
+        
+        // Log viewport changes
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                console.log('Visual viewport resize:', {
+                    height: window.visualViewport.height,
+                    width: window.visualViewport.width,
+                    offsetTop: window.visualViewport.offsetTop,
+                    offsetLeft: window.visualViewport.offsetLeft
+                });
+            });
+        }
+    </script>
+    
+    <!-- Load SyzyChat Widget -->
+    <script 
+        src="./syzychat-widget.js"
+        data-theme="light"
+        data-position="bottom-right"
+        data-title="Mobile Test Chat"
+        data-placeholder="Type your message..."
+        data-welcome-message="👋 Welcome! Test the mobile input field - it should stay visible even when the keyboard appears."
+        data-context-aware="true"
+        data-include-page-content="true"
+        data-include-highlighted-text="true">
+    </script>
+</body>
+</html>

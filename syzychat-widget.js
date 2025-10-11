@@ -39,10 +39,15 @@
     let conversationHistory = [];
     let lastContextUpdate = 0;
     let cachedContext = null;
+    let visualViewport = null;
+    let isIOS = false;
     
     // Initialize the widget
     function init(options = {}) {
         if (isInitialized) return;
+        
+        // Detect iOS
+        isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         
         // Merge user options with default config
         Object.assign(CONFIG, options);
@@ -52,6 +57,9 @@
         
         // Add event listeners
         setupEventListeners();
+        
+        // Setup viewport listeners for iOS
+        setupViewportListeners();
         
         isInitialized = true;
         console.log('SyzyChat Widget initialized');
@@ -410,11 +418,13 @@
             
             .syzychat-input-container {
                 padding: 16px;
+                padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
                 background: ${CONFIG.theme === 'dark' ? '#404040' : '#f8f9fa'};
                 border-top: 1px solid ${CONFIG.theme === 'dark' ? '#555' : '#e0e0e0'};
                 display: flex;
                 gap: 8px;
                 align-items: flex-end;
+                flex-shrink: 0;
             }
             
             .syzychat-input {
@@ -492,10 +502,10 @@
             @media (max-width: 768px) {
                 .syzychat-panel {
                     width: calc(100vw - 32px);
-                    height: calc(100vh - 120px);
+                    height: calc(100vh - 120px - env(safe-area-inset-bottom, 0px));
                     max-width: none;
-                    ${CONFIG.position.includes('right') ? 'right: 16px;' : 'left: 16px;'}
-                    ${CONFIG.position.includes('bottom') ? 'bottom: 80px;' : 'top: 80px;'}
+                    ${CONFIG.position.includes('right') ? 'right: max(16px, env(safe-area-inset-right, 0px));' : 'left: max(16px, env(safe-area-inset-left, 0px));'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: calc(80px + env(safe-area-inset-bottom, 0px));' : 'top: calc(80px + env(safe-area-inset-top, 0px));'}
                 }
                 
                 .syzychat-header {
@@ -540,15 +550,15 @@
             
             @media (max-width: 480px) {
                 #syzychat-widget {
-                    ${CONFIG.position.includes('right') ? 'right: 12px;' : 'left: 12px;'}
-                    ${CONFIG.position.includes('bottom') ? 'bottom: 12px;' : 'top: 12px;'}
+                    ${CONFIG.position.includes('right') ? 'right: max(12px, env(safe-area-inset-right, 0px));' : 'left: max(12px, env(safe-area-inset-left, 0px));'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: max(12px, env(safe-area-inset-bottom, 0px));' : 'top: max(12px, env(safe-area-inset-top, 0px));'}
                 }
                 
                 .syzychat-panel {
                     width: calc(100vw - 24px);
-                    height: calc(100vh - 100px);
-                    ${CONFIG.position.includes('right') ? 'right: 12px;' : 'left: 12px;'}
-                    ${CONFIG.position.includes('bottom') ? 'bottom: 76px;' : 'top: 76px;'}
+                    height: calc(100vh - 100px - env(safe-area-inset-bottom, 0px));
+                    ${CONFIG.position.includes('right') ? 'right: max(12px, env(safe-area-inset-right, 0px));' : 'left: max(12px, env(safe-area-inset-left, 0px));'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: calc(76px + env(safe-area-inset-bottom, 0px));' : 'top: calc(76px + env(safe-area-inset-top, 0px));'}
                 }
                 
                 .syzychat-toggle {
@@ -578,8 +588,8 @@
             @media (max-width: 360px) {
                 .syzychat-panel {
                     width: calc(100vw - 16px);
-                    height: calc(100vh - 90px);
-                    ${CONFIG.position.includes('right') ? 'right: 8px;' : 'left: 8px;'}
+                    height: calc(100vh - 90px - env(safe-area-inset-bottom, 0px));
+                    ${CONFIG.position.includes('right') ? 'right: max(8px, env(safe-area-inset-right, 0px));' : 'left: max(8px, env(safe-area-inset-left, 0px));'}
                 }
                 
                 .syzychat-header h3 {
@@ -638,6 +648,29 @@
             inputElement.style.height = Math.min(inputElement.scrollHeight, 100) + 'px';
         });
         
+        // Handle input focus on mobile to ensure visibility
+        inputElement.addEventListener('focus', () => {
+            if (isIOS || window.innerWidth <= 768) {
+                // Delay to allow keyboard to appear
+                setTimeout(() => {
+                    if (inputElement && inputElement.scrollIntoView) {
+                        inputElement.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
+                    }
+                    // Also update viewport sizing
+                    handleViewportResize();
+                }, 300);
+            }
+        });
+        
+        // Handle input blur to reset viewport
+        inputElement.addEventListener('blur', () => {
+            if (isIOS || window.innerWidth <= 768) {
+                setTimeout(() => {
+                    handleViewportResize();
+                }, 100);
+            }
+        });
+        
         // Context awareness listeners
         if (CONFIG.contextAware) {
             // Listen for text selection changes
@@ -661,12 +694,74 @@
         }
     }
     
+    // Setup viewport listeners for mobile browsers
+    function setupViewportListeners() {
+        // Use Visual Viewport API for handling browser UI changes (especially on iOS)
+        if (window.visualViewport) {
+            visualViewport = window.visualViewport;
+            
+            // Handle viewport resize (e.g., when keyboard appears/disappears)
+            visualViewport.addEventListener('resize', handleViewportResize);
+            visualViewport.addEventListener('scroll', handleViewportResize);
+        }
+        
+        // Fallback for browsers without Visual Viewport API
+        window.addEventListener('resize', handleWindowResize);
+    }
+    
+    // Handle visual viewport changes
+    function handleViewportResize() {
+        if (!isOpen || !chatContainer) return;
+        
+        // Adjust panel height based on visual viewport
+        if (visualViewport) {
+            const viewportHeight = visualViewport.height;
+            const viewportOffsetTop = visualViewport.offsetTop;
+            
+            // Calculate available height (viewport height minus offsets)
+            const availableHeight = viewportHeight - 80; // Account for toggle button
+            
+            // Apply the height dynamically
+            if (window.innerWidth <= 768) {
+                chatContainer.style.height = `${Math.max(availableHeight, 300)}px`;
+            }
+        }
+    }
+    
+    // Handle window resize
+    function handleWindowResize() {
+        if (!isOpen || !chatContainer) return;
+        
+        // Reset height on window resize to let CSS take over
+        if (window.innerWidth > 768) {
+            chatContainer.style.height = '';
+        }
+    }
+    
     // Open chat
     function openChat() {
         isOpen = true;
         chatContainer.classList.add('open');
         document.getElementById('syzychat-close').style.display = 'flex';
-        inputElement.focus();
+        
+        // On iOS, we need to be careful about when to focus
+        if (isIOS) {
+            // Delay focus slightly to allow panel to open
+            setTimeout(() => {
+                inputElement.focus();
+                // Scroll input into view if needed
+                setTimeout(() => {
+                    if (inputElement && inputElement.scrollIntoView) {
+                        inputElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }, 100);
+            }, 100);
+        } else {
+            inputElement.focus();
+        }
+        
+        // Update viewport sizing
+        handleViewportResize();
     }
     
     // Close chat
