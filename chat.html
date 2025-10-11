@@ -8,9 +8,16 @@
     <link rel="stylesheet" href="libs/golden-layout-dark.css">
     <link rel="stylesheet" href="libs/mermaid.min.css">
     <style>
-        body {
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
             margin: 0;
             padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             font-size: 14px;
             line-height: 1.5;
@@ -21,18 +28,78 @@
         }
 
         #layout-container {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
-            right: 0;
-            bottom: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .lm_root {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .lm_item_container {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .lm_content {
+            height: 100% !important;
+        }
+
+        .lm_item {
+            height: 100% !important;
+        }
+
+        .lm_splitter {
+            background: #555 !important;
+            opacity: 0.8;
+        }
+
+        .lm_splitter:hover {
+            background: #4a9eff !important;
+            opacity: 1;
+        }
+
+        .lm_splitter.lm_horizontal {
+            height: 5px !important;
+            cursor: ns-resize !important;
+        }
+
+        .lm_splitter.lm_vertical {
+            width: 5px !important;
+            cursor: ew-resize !important;
+        }
+
+        .lm_header {
+            background: #404040 !important;
+            border-bottom: 1px solid #555 !important;
+        }
+
+        .lm_header .lm_tab {
+            background: #2d2d2d !important;
+            color: #e0e0e0 !important;
+        }
+
+        .lm_header .lm_tab.lm_active {
+            background: #4a9eff !important;
+            color: white !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown {
+            background: #2d2d2d !important;
+            color: #e0e0e0 !important;
         }
 
         .chat-panel {
             display: flex;
             flex-direction: column;
             height: 100%;
+            width: 100%;
             background: #2d2d2d;
+            overflow: hidden;
         }
 
         .chat-header {
@@ -53,6 +120,19 @@
         .chat-controls {
             display: flex;
             gap: 10px;
+            align-items: center;
+        }
+
+        .settings-gear {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            fill: #4a9eff;
+            transition: fill 0.2s;
+        }
+
+        .settings-gear:hover {
+            fill: #6bb6ff;
         }
 
         .btn {
@@ -87,10 +167,12 @@
         .chat-messages {
             flex: 1;
             overflow-y: auto;
+            overflow-x: hidden;
             padding: 15px;
             display: flex;
             flex-direction: column;
             gap: 10px;
+            min-height: 0;
         }
 
         .message {
@@ -131,6 +213,8 @@
             border-top: 1px solid #555;
             display: flex;
             gap: 10px;
+            flex-shrink: 0;
+            min-height: 80px;
         }
 
         .chat-input {
@@ -144,6 +228,9 @@
             resize: none;
             position: relative;
             z-index: 1000;
+            min-height: 50px;
+            max-height: 120px;
+            font-family: inherit;
         }
 
         .chat-input:focus {
@@ -171,24 +258,12 @@
             cursor: not-allowed;
         }
 
-        .status-panel {
-            padding: 15px;
-            background: #2d2d2d;
-            border-bottom: 1px solid #555;
-        }
-
-        .status-item {
-            margin: 5px 0;
-            font-size: 14px;
-        }
-
-        .status-item strong {
-            color: #4a9eff;
-        }
 
         .features-panel {
             padding: 15px;
             background: #2d2d2d;
+            height: 100%;
+            overflow-y: auto;
         }
 
         .feature-toggle {
@@ -278,6 +353,79 @@
             border-radius: 4px;
             margin: 5px 0;
         }
+
+        /* Dark mode styles */
+        .dark-mode {
+            background: #0a0a0a !important;
+            color: #f0f0f0 !important;
+        }
+
+        .dark-mode .chat-panel {
+            background: #1a1a1a;
+        }
+
+        .dark-mode .chat-header {
+            background: #2a2a2a;
+            border-bottom-color: #444;
+        }
+
+        .dark-mode .chat-input-container {
+            background: #2a2a2a;
+            border-top-color: #444;
+        }
+
+        .dark-mode .chat-input {
+            background: #1a1a1a;
+            border-color: #444;
+            color: #f0f0f0;
+        }
+
+        .dark-mode .features-panel {
+            background: #1a1a1a;
+        }
+
+        .dark-mode .feature-toggle {
+            background: #2a2a2a;
+        }
+
+        .dark-mode .message.assistant {
+            background: #2a2a2a;
+            color: #f0f0f0;
+        }
+
+        .dark-mode .syzychat-html-content,
+        .dark-mode .syzychat-markdown-content,
+        .dark-mode .syzychat-mermaid-content {
+            background: #1a1a1a !important;
+            color: #f0f0f0 !important;
+            border-color: #2a2a2a !important;
+        }
+
+        .settings-panel {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            width: 300px;
+            background: #2d2d2d;
+            border: 1px solid #555;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .settings-content {
+            padding: 20px;
+        }
+
+        .settings-content h3 {
+            margin: 0 0 15px 0;
+            color: #ffffff;
+        }
+
+        .settings-content h4 {
+            margin: 15px 0 10px 0;
+            color: #4a9eff;
+        }
     </style>
 </head>
 <body>
@@ -287,21 +435,26 @@
     <script src="libs/golden-layout.min.js"></script>
     <script src="libs/marked.min.js"></script>
     <script src="libs/mermaid.min.js"></script>
+    <script src="config.js"></script>
     <script src="syzychat.js"></script>
     <script>
         // Initialize Mermaid
-        mermaid.initialize({ 
-            startOnLoad: true,
-            theme: 'dark',
-            themeVariables: {
-                primaryColor: '#4a9eff',
-                primaryTextColor: '#e0e0e0',
-                primaryBorderColor: '#404040',
-                lineColor: '#555',
-                secondaryColor: '#2d2d2d',
-                tertiaryColor: '#1a1a1a'
-            }
-        });
+        if (typeof mermaid !== 'undefined') {
+            mermaid.initialize({ 
+                startOnLoad: true,
+                theme: 'dark',
+                themeVariables: {
+                    primaryColor: '#4a9eff',
+                    primaryTextColor: '#e0e0e0',
+                    primaryBorderColor: '#404040',
+                    lineColor: '#555',
+                    secondaryColor: '#2d2d2d',
+                    tertiaryColor: '#1a1a1a'
+                }
+            });
+        } else {
+            console.warn('Mermaid library not loaded');
+        }
 
         // Initialize SyzyChat
         const chat = new SyzyChat({
@@ -311,7 +464,9 @@
             enableHTML: true,
             enableDarkMode: true,
             darkMode: true,
-            openRouterApiKey: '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'
+            openRouterApiKey: localStorage.getItem('openrouter_api_key') || 
+                              (window.SYZYCHAT_CONFIG && window.SYZYCHAT_CONFIG.openRouterApiKey) || 
+                              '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'
         });
 
         let layout;
@@ -319,36 +474,47 @@
 
         // Initialize the application
         async function init() {
-            await chat.initialize();
-            setupGoldenLayout();
-            setupEventListeners();
-            addSystemMessage('Welcome to SyzyChat! 🌙 Dark mode is enabled by default.');
+            try {
+                await chat.initialize();
+                setupGoldenLayout();
+                setupEventListeners();
+                addSystemMessage('Welcome to SyzyChat! 🌙 Dark mode is enabled by default.');
+            } catch (error) {
+                console.error('Error initializing SyzyChat:', error);
+                addSystemMessage(`Initialization error: ${error.message}`);
+            }
         }
 
         // Setup GoldenLayout
         function setupGoldenLayout() {
-            const config = {
+            try {
+                const config = {
                 settings: {
                     hasHeaders: true,
                     constrainHeadersToContainer: false,
                     reorderEnabled: true,
                     selectionEnabled: true,
                     popoutWholeStack: false,
-                    blockedPopoutsThrowError: true,
+                    blockedPopoutsThrowError: false,
                     closePopoutsOnUnload: true,
                     showPopoutIcon: true,
                     showMaximiseIcon: true,
                     showCloseIcon: true,
-                    responsiveMode: 'onload',
+                    responsiveMode: 'always',
                     tabOverlapAllowance: 0,
                     reorderOnTabMenuClick: true,
-                    tabControlOffset: 10
+                    tabControlOffset: 10,
+                    showPopoutIcon: true,
+                    showMaximiseIcon: true,
+                    showCloseIcon: true,
+                    dragProxyOpacity: 0.5,
+                    showDragProxy: true
                 },
                 dimensions: {
                     borderWidth: 5,
-                    borderGrabWidth: 5,
-                    minItemHeight: 30,
-                    minItemWidth: 30,
+                    borderGrabWidth: 8,
+                    minItemHeight: 50,
+                    minItemWidth: 100,
                     headerHeight: 30,
                     dragProxyWidth: 300,
                     dragProxyHeight: 200
@@ -363,44 +529,23 @@
                 },
                 content: [{
                     type: 'row',
-                    content: [
-                        {
-                            type: 'column',
-                            width: 25,
-                            content: [
-                                {
-                                    type: 'component',
-                                    componentName: 'statusPanel',
-                                    title: 'Status',
-                                    componentState: {},
-                                    isClosable: true,
-                                    reorderEnabled: true
-                                },
-                                {
-                                    type: 'component',
-                                    componentName: 'featuresPanel',
-                                    title: 'Features',
-                                    componentState: {},
-                                    isClosable: true,
-                                    reorderEnabled: true
-                                }
-                            ]
-                        },
-                        {
-                            type: 'column',
-                            width: 75,
-                            content: [
-                                {
-                                    type: 'component',
-                                    componentName: 'chatPanel',
-                                    title: 'Chat',
-                                    componentState: {},
-                                    isClosable: false,
-                                    reorderEnabled: true
-                                }
-                            ]
-                        }
-                    ]
+                    content: [{
+                        type: 'component',
+                        componentName: 'chatPanel',
+                        title: 'SyzyChat',
+                        componentState: {},
+                        isClosable: false,
+                        reorderEnabled: true,
+                        width: 80
+                    }, {
+                        type: 'component',
+                        componentName: 'testPanel',
+                        title: 'Test Panel',
+                        componentState: {},
+                        isClosable: true,
+                        reorderEnabled: true,
+                        width: 20
+                    }]
                 }]
             };
 
@@ -408,10 +553,13 @@
             
             // Register components
             layout.registerComponent('chatPanel', createChatPanel);
-            layout.registerComponent('statusPanel', createStatusPanel);
-            layout.registerComponent('featuresPanel', createFeaturesPanel);
+            layout.registerComponent('testPanel', createTestPanel);
             
             layout.init();
+            } catch (error) {
+                console.error('Error setting up GoldenLayout:', error);
+                addSystemMessage(`Layout error: ${error.message}`);
+            }
         }
 
         // Create chat panel component
@@ -422,8 +570,42 @@
                     <div class="chat-header">
                         <div class="chat-title">SyzyChat</div>
                         <div class="chat-controls">
+                            <svg class="settings-gear" onclick="toggleSettings()" viewBox="0 0 24 24">
+                                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                            </svg>
+                            <button class="btn btn-secondary" onclick="testMessage()">Test</button>
                             <button class="btn btn-secondary" onclick="clearChat()">Clear</button>
-                            <button class="btn btn-primary" onclick="toggleDarkMode()">Toggle Theme</button>
+                            <button class="btn btn-primary" onclick="toggleDarkMode()">Theme</button>
+                        </div>
+                    </div>
+                    <div class="settings-panel" id="settings-panel" style="display: none;">
+                        <div class="settings-content">
+                            <h3>Settings</h3>
+                            <div class="feature-toggle">
+                                <span>Emoji</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('emoji')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>Markdown</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('markdown')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>Mermaid</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('mermaid')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>HTML</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('html')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>Dark Mode</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('darkMode')"></div>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <h4>API Key</h4>
+                                <input type="password" id="api-key-input" placeholder="OpenRouter API Key" style="width: 100%; padding: 8px; margin: 5px 0; background: #404040; border: 1px solid #555; color: #e0e0e0; border-radius: 4px;">
+                                <button class="btn btn-primary" onclick="saveApiKey()" style="width: 100%; margin-top: 5px;">Save Key</button>
+                            </div>
                         </div>
                     </div>
                     <div class="chat-messages" id="chat-messages"></div>
@@ -435,51 +617,26 @@
             `);
         }
 
-        // Create status panel component
-        function createStatusPanel(container, componentState) {
+        // Create test panel component
+        function createTestPanel(container, componentState) {
             const element = container.getElement();
             element.html(`
-                <div class="status-panel">
-                    <h3>System Status</h3>
-                    <div id="status-content"></div>
+                <div style="padding: 15px; background: #2d2d2d; height: 100%; color: #e0e0e0;">
+                    <h3>Test Panel</h3>
+                    <p>This panel can be:</p>
+                    <ul>
+                        <li>Dragged to reorder</li>
+                        <li>Resized by dragging the splitter</li>
+                        <li>Closed using the X button</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="addTestMessage()" style="width: 100%; margin-top: 10px;">Add Test Message</button>
                 </div>
             `);
-            updateStatus();
         }
 
-        // Create features panel component
-        function createFeaturesPanel(container, componentState) {
-            const element = container.getElement();
-            element.html(`
-                <div class="features-panel">
-                    <h3>Features</h3>
-                    <div class="feature-toggle">
-                        <span>Emoji</span>
-                        <div class="toggle-switch active" onclick="toggleFeature('emoji')"></div>
-                    </div>
-                    <div class="feature-toggle">
-                        <span>Markdown</span>
-                        <div class="toggle-switch active" onclick="toggleFeature('markdown')"></div>
-                    </div>
-                    <div class="feature-toggle">
-                        <span>Mermaid</span>
-                        <div class="toggle-switch active" onclick="toggleFeature('mermaid')"></div>
-                    </div>
-                    <div class="feature-toggle">
-                        <span>HTML</span>
-                        <div class="toggle-switch active" onclick="toggleFeature('html')"></div>
-                    </div>
-                    <div class="feature-toggle">
-                        <span>Dark Mode</span>
-                        <div class="toggle-switch active" onclick="toggleFeature('darkMode')"></div>
-                    </div>
-                    <div style="margin-top: 20px;">
-                        <h4>API Key</h4>
-                        <input type="password" id="api-key-input" placeholder="OpenRouter API Key" style="width: 100%; padding: 8px; margin: 5px 0; background: #404040; border: 1px solid #555; color: #e0e0e0; border-radius: 4px;">
-                        <button class="btn btn-primary" onclick="saveApiKey()" style="width: 100%; margin-top: 5px;">Save Key</button>
-                    </div>
-                </div>
-            `);
+        // Add test message function
+        function addTestMessage() {
+            addMessage('assistant', 'This is a test message from the test panel!');
         }
 
         // Setup event listeners
@@ -504,6 +661,18 @@
                     apiKeyInput.value = savedKey;
                 }
             }
+
+            // Close settings panel when clicking outside
+            document.addEventListener('click', (e) => {
+                const settingsPanel = document.getElementById('settings-panel');
+                const settingsGear = document.querySelector('.settings-gear');
+                
+                if (settingsPanel && settingsPanel.style.display === 'block') {
+                    if (!settingsPanel.contains(e.target) && !settingsGear.contains(e.target)) {
+                        settingsPanel.style.display = 'none';
+                    }
+                }
+            });
         }
 
         // Send message function
@@ -514,6 +683,9 @@
 
             if (!message) return;
 
+            console.log('Sending message:', message);
+            console.log('Chat options:', chat.options);
+
             // Add user message
             addMessage('user', message);
             input.value = '';
@@ -523,23 +695,37 @@
             try {
                 // Process message with SyzyChat
                 const processedMessage = chat.processMessage(message, 'markdown');
+                console.log('Processed message:', processedMessage);
                 
                 // Send to OpenRouter if API key is available
                 if (chat.options.openRouterApiKey) {
-                    const response = await chat.sendToOpenRouter(message, {
-                        model: 'openai/gpt-3.5-turbo',
-                        maxTokens: 1000
-                    });
-                    
-                    if (response.error) {
-                        addMessage('system', `API Error: ${response.error}`);
-                    } else {
-                        addMessage('assistant', response.message);
+                    console.log('API key available, sending to OpenRouter...');
+                    try {
+                        const response = await chat.sendToOpenRouter(message, {
+                            model: 'openai/gpt-3.5-turbo',
+                            maxTokens: 1000
+                        });
+                        
+                        console.log('OpenRouter response:', response);
+                        
+                        if (response.error) {
+                            addMessage('system', `API Error: ${response.error}`);
+                        } else {
+                            addMessage('assistant', response.message);
+                        }
+                    } catch (apiError) {
+                        console.error('API Error:', apiError);
+                        addMessage('system', `API Error: ${apiError.message}`);
                     }
                 } else {
-                    addMessage('assistant', `Processed: ${message}\n\n(Add your OpenRouter API key to get AI responses)`);
+                    console.log('No API key, showing placeholder response');
+                    // Simulate a response for testing
+                    setTimeout(() => {
+                        addMessage('assistant', `I received your message: "${message}"\n\nTo get AI responses, please add your OpenRouter API key in the Settings panel.`);
+                    }, 1000);
                 }
             } catch (error) {
+                console.error('General error:', error);
                 addMessage('system', `Error: ${error.message}`);
             } finally {
                 sendBtn.disabled = false;
@@ -558,7 +744,11 @@
             if (type === 'assistant' && chat.options.enableMarkdown) {
                 // Render markdown for assistant messages
                 const rendered = chat.renderMarkdown(content);
-                messageDiv.appendChild(rendered);
+                if (rendered instanceof Element) {
+                    messageDiv.appendChild(rendered);
+                } else {
+                    messageDiv.innerHTML = rendered;
+                }
             } else {
                 messageDiv.textContent = content;
             }
@@ -588,7 +778,25 @@
         // Toggle dark mode
         function toggleDarkMode() {
             chat.toggleDarkMode();
-            updateStatus();
+        }
+
+        // Toggle settings panel
+        function toggleSettings() {
+            const settingsPanel = document.getElementById('settings-panel');
+            if (settingsPanel) {
+                if (settingsPanel.style.display === 'none') {
+                    settingsPanel.style.display = 'block';
+                } else {
+                    settingsPanel.style.display = 'none';
+                }
+            }
+        }
+
+        // Test message function
+        function testMessage() {
+            const testMessage = "Hello! This is a test message.";
+            document.getElementById('chat-input').value = testMessage;
+            sendMessage();
         }
 
         // Toggle feature
@@ -603,8 +811,6 @@
                 toggle.classList.add('active');
                 chat.options[`enable${feature.charAt(0).toUpperCase() + feature.slice(1)}`] = true;
             }
-            
-            updateStatus();
         }
 
         // Save API key
@@ -616,7 +822,6 @@
                 localStorage.setItem('openrouter_api_key', key);
                 chat.options.openRouterApiKey = key;
                 addSystemMessage('API key saved successfully!');
-                updateStatus();
             }
         }
 

@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/danielmcshan/GitHub/syzychat/logs/.9e93b174a3342cca34ccd365fff09db5567fba18-audit.json",
+    "files": [
+        {
+            "date": 1760192062462,
+            "name": "/Users/danielmcshan/GitHub/syzychat/logs/mcp-puppeteer-2025-10-11.log",
+            "hash": "d8af03fe2cf0b9693ddacf6b8f801095e0b1de2dfc279254dfcf1b7809da57bc"
+        }
+    ],
+    "hashType": "sha256"
+}

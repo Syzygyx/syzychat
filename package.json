@@ -4,7 +4,10 @@
   "description": "Syzygyx Chat - A comprehensive chat library with Rocket.Chat, GoldenLayout, OpenRouter AI, LangChain.js, emoji, and rendering support",
   "main": "syzychat.js",
   "scripts": {
-    "test": "echo \"No tests specified\" && exit 0"
+    "test": "echo \"No tests specified\" && exit 0",
+    "setup-api-key": "node setup-local.js",
+    "dev": "python3 -m http.server 8000",
+    "start": "python3 -m http.server 8000"
   },
   "keywords": [
     "chat",

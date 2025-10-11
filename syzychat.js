@@ -484,14 +484,49 @@ class SyzyChat {
     const maskedKey = this.configManager.mask(this.options.openRouterApiKey);
     console.log(`Sending message to OpenRouter AI with key: ${maskedKey}`);
     
-    // This is a placeholder for actual OpenRouter API integration
-    const response = {
-      message: `AI Response to: ${message}`,
-      model: options.model || 'openai/gpt-3.5-turbo',
-      timestamp: new Date().toISOString()
-    };
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.options.openRouterApiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': window.location.origin,
+          'X-Title': 'SyzyChat'
+        },
+        body: JSON.stringify({
+          model: options.model || 'openai/gpt-3.5-turbo',
+          messages: [
+            {
+              role: 'user',
+              content: message
+            }
+          ],
+          max_tokens: options.maxTokens || 1000,
+          temperature: options.temperature || 0.7
+        })
+      });
 
-    return response;
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(`API Error: ${response.status} - ${errorData.error?.message || response.statusText}`);
+      }
+
+      const data = await response.json();
+      
+      if (data.choices && data.choices.length > 0) {
+        return {
+          message: data.choices[0].message.content,
+          model: data.model,
+          usage: data.usage,
+          timestamp: new Date().toISOString()
+        };
+      } else {
+        throw new Error('No response from AI model');
+      }
+    } catch (error) {
+      console.error('OpenRouter API Error:', error);
+      throw error;
+    }
   }
 
   /**
@@ -537,22 +572,39 @@ class SyzyChat {
       return content;
     }
 
-    // Markdown rendering placeholder
-    // In a real implementation, this would use the 'marked' library
     const wrapper = document.createElement('div');
     wrapper.className = 'syzychat-markdown-content';
     
-    // Basic markdown transformations
-    let html = content
+    // Use marked library if available, otherwise fallback to basic transformations
+    if (typeof marked !== 'undefined') {
+      try {
+        wrapper.innerHTML = marked.parse(content);
+      } catch (error) {
+        console.warn('Error parsing markdown with marked library:', error);
+        // Fallback to basic transformations
+        wrapper.innerHTML = this._basicMarkdownTransform(content);
+      }
+    } else {
+      // Fallback to basic markdown transformations
+      wrapper.innerHTML = this._basicMarkdownTransform(content);
+    }
+    
+    return wrapper;
+  }
+
+  /**
+   * Basic markdown transformations (fallback)
+   */
+  _basicMarkdownTransform(content) {
+    return content
       .replace(/^### (.*$)/gim, '<h3>$1</h3>')
       .replace(/^## (.*$)/gim, '<h2>$1</h2>')
       .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-      .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
-      .replace(/\*(.*)\*/gim, '<em>$1</em>')
+      .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+      .replace(/`(.*?)`/gim, '<code>$1</code>')
+      .replace(/```([\s\S]*?)```/gim, '<pre><code>$1</code></pre>')
       .replace(/\n/g, '<br>');
-    
-    wrapper.innerHTML = html;
-    return wrapper;
   }
 
   /**
@@ -563,14 +615,31 @@ class SyzyChat {
       return content;
     }
 
-    // Mermaid rendering placeholder
     const wrapper = document.createElement('div');
     wrapper.className = 'syzychat-mermaid-content';
-    wrapper.setAttribute('data-mermaid', content);
-    wrapper.textContent = content;
     
-    // In a real implementation, this would initialize mermaid.js
-    console.log('Mermaid diagram queued for rendering');
+    // Use Mermaid library if available
+    if (typeof mermaid !== 'undefined') {
+      try {
+        // Create a unique ID for the diagram
+        const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        wrapper.id = diagramId;
+        wrapper.textContent = content;
+        
+        // Queue for rendering
+        mermaid.render(diagramId, content).then(({ svg }) => {
+          wrapper.innerHTML = svg;
+        }).catch(error => {
+          console.warn('Error rendering Mermaid diagram:', error);
+          wrapper.textContent = `Mermaid Error: ${error.message}\n\n${content}`;
+        });
+      } catch (error) {
+        console.warn('Error initializing Mermaid diagram:', error);
+        wrapper.textContent = `Mermaid Error: ${error.message}\n\n${content}`;
+      }
+    } else {
+      wrapper.textContent = `Mermaid not available: ${content}`;
+    }
     
     return wrapper;
   }
@@ -1491,6 +1560,20 @@ class SyzyChat {
       context: conv.context,
       metadata: conv.metadata
     };
+  }
+
+  /**
+   * Toggle dark mode
+   */
+  toggleDarkMode() {
+    this.options.darkMode = !this.options.darkMode;
+    
+    if (typeof document !== 'undefined') {
+      document.body.classList.toggle('dark-mode', this.options.darkMode);
+    }
+    
+    console.log(`Dark mode ${this.options.darkMode ? 'enabled' : 'disabled'}`);
+    return this.options.darkMode;
   }
 
   /**
