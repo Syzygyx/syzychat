@@ -6,6 +6,7 @@
  * - Popup chat interface
  * - OpenRouter AI integration
  * - Mermaid diagram support
+ * - Molecular structure visualization (SMILES, InChI, formulas)
  * - Dark mode
  * - Responsive design
  */
@@ -836,16 +837,45 @@
         const messageDiv = document.createElement('div');
         messageDiv.className = `syzychat-message ${type}`;
         
+        let hasSpecialContent = false;
+        
         // Process content for Mermaid diagrams
         if (content.includes('```mermaid')) {
+            hasSpecialContent = true;
             // Replace Mermaid code blocks with proper div elements
-            const processedContent = content.replace(/```mermaid\n([\s\S]*?)\n```/g, (match, diagram) => {
+            content = content.replace(/```mermaid\n([\s\S]*?)\n```/g, (match, diagram) => {
                 const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
                 return `<div class="mermaid" id="${diagramId}">${diagram.trim()}</div>`;
             });
-            
+        }
+        
+        // Process content for Molecular structures
+        if (content.includes('```molecular') || content.includes('```smiles')) {
+            hasSpecialContent = true;
+            // Replace molecular code blocks with rendered structures
+            content = content.replace(/```(?:molecular|smiles)\n([\s\S]*?)\n```/g, (match, molecularData) => {
+                const cleanData = molecularData.trim();
+                // Use SyzyChat if available, otherwise show placeholder
+                if (typeof SyzyChat !== 'undefined') {
+                    try {
+                        const chat = new SyzyChat({ enableMolecular: true });
+                        const rendered = chat.renderMolecular(cleanData);
+                        const tempDiv = document.createElement('div');
+                        tempDiv.appendChild(rendered);
+                        return tempDiv.innerHTML;
+                    } catch (error) {
+                        console.error('Error rendering molecular structure:', error);
+                        return `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Error rendering molecular structure: ${error.message}</pre>`;
+                    }
+                } else {
+                    return `<pre style="color: #666; border: 1px solid #ccc; padding: 10px; border-radius: 4px;">Molecular Structure:\n${cleanData}</pre>`;
+                }
+            });
+        }
+        
+        if (hasSpecialContent) {
             // Set innerHTML with processed content
-            messageDiv.innerHTML = processedContent;
+            messageDiv.innerHTML = content;
             
             // Render Mermaid diagrams if available
             if (typeof mermaid !== 'undefined') {
