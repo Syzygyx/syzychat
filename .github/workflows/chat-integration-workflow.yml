@@ -1,0 +1,60 @@
+name: Chat Integration Workflow
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  handle_commands:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '14'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Parse command and take action
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          const { exec } = require('child_process');
+          const issueComment = '${{ github.event.comment.body }}';
+          const issueNumber = '${{ github.event.issue.number }}';
+          const repo = '${{ github.repository }}';
+
+          if (issueComment.startsWith('/create-pr')) {
+            // Logic to create a pull request
+            exec(`node create-pr.js ${repo} ${issueNumber}`, (err, stdout, stderr) => {
+              if (err) {
+                console.error(`Error creating PR: ${stderr}`);
+              } else {
+                console.log(`Pull request created: ${stdout}`);
+              }
+            });
+          } else if (issueComment.startsWith('/review-pr')) {
+            // Logic to review a pull request
+            exec(`node review-pr.js ${repo} ${issueNumber}`, (err, stdout, stderr) => {
+              if (err) {
+                console.error(`Error reviewing PR: ${stderr}`);
+              } else {
+                console.log(`Pull request reviewed: ${stdout}`);
+              }
+            });
+          } else if (issueComment.startsWith('/fix-issue')) {
+            // Logic to fix an issue
+            exec(`node fix-issue.js ${repo} ${issueNumber}`, (err, stdout, stderr) => {
+              if (err) {
+                console.error(`Error fixing issue: ${stderr}`);
+              } else {
+                console.log(`Issue fixed: ${stdout}`);
+              }
+            });
+          } else {
+            console.log('No valid command found.');
+          }
