@@ -1,7 +1,0 @@
-{
-    "FunctionName": "syzychat-backend-1760197178",
-    "StatementId": "allow-function-url-4",
-    "Action": "lambda:InvokeFunctionUrl",
-    "Principal": "*",
-    "FunctionUrlAuthType": "NONE"
-}

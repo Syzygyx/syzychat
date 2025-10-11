@@ -20,3 +20,8 @@ Thumbs.db
 # Environment
 .env
 .env.local
+# Sensitive files with API keys
+lambda-*.json
+add-permission.json
+lambda-permission.json
+lambda-env*.json
