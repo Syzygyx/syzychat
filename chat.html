@@ -804,8 +804,43 @@
                 const processedMessage = chat.processMessage(message, 'markdown');
                 console.log('Processed message:', processedMessage);
                 
-                // Send to OpenRouter if API key is available
-                if (chat.options.openRouterApiKey) {
+                // Send to backend if configured
+                if (chat.options.backendUrl) {
+                    console.log('Backend URL available, sending to backend...');
+                    try {
+                        const response = await fetch(`${chat.options.backendUrl}/api/chat`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ message: message })
+                        });
+                        
+                        console.log('Backend response status:', response.status);
+                        
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                        }
+                        
+                        const data = await response.json();
+                        console.log('Backend response data:', data);
+                        
+                        if (data.error) {
+                            addMessage('system', `API Error: ${data.error}`);
+                        } else if (data.reply) {
+                            addMessage('assistant', data.reply);
+                        } else {
+                            addMessage('assistant', 'Received response from backend but no message content.');
+                        }
+                    } catch (apiError) {
+                        console.error('Backend API Error:', apiError);
+                        // Show a helpful error message and fallback response
+                        addMessage('system', `Backend API Error: ${apiError.message}`);
+                        setTimeout(() => {
+                            addMessage('assistant', `I received your message: "${message}"\n\nThere was an issue with the backend service. Please try again later.`);
+                        }, 1000);
+                    }
+                } else if (chat.options.openRouterApiKey) {
                     console.log('API key available, sending to OpenRouter...');
                     try {
                         const response = await chat.sendToOpenRouter(message, {
@@ -829,10 +864,10 @@
                         }, 1000);
                     }
                 } else {
-                    console.log('No API key, showing placeholder response');
+                    console.log('No backend or API key, showing placeholder response');
                     // Simulate a response for testing
                     setTimeout(() => {
-                        addMessage('assistant', `I received your message: "${message}"\n\nTo get AI responses, please add your OpenRouter API key in the Settings panel.`);
+                        addMessage('assistant', `I received your message: "${message}"\n\nTo get AI responses, please configure a backend URL or add your OpenRouter API key in the Settings panel.`);
                     }, 1000);
                 }
             } catch (error) {
