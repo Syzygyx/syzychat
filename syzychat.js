@@ -513,7 +513,21 @@ class SyzyChat {
           statusText: response.statusText,
           error: errorData
         });
-        throw new Error(`API Error: ${response.status} - ${errorData.error?.message || response.statusText}`);
+        
+        // Provide specific error messages for common issues
+        if (response.status === 401) {
+          if (errorData.error?.message?.includes('User not found')) {
+            throw new Error('Invalid API key. Please check your OpenRouter API key in Settings.');
+          } else {
+            throw new Error('Authentication failed. Please check your API key.');
+          }
+        } else if (response.status === 429) {
+          throw new Error('Rate limit exceeded. Please try again later.');
+        } else if (response.status === 402) {
+          throw new Error('Insufficient credits. Please add funds to your OpenRouter account.');
+        } else {
+          throw new Error(`API Error: ${response.status} - ${errorData.error?.message || response.statusText}`);
+        }
       }
 
       const data = await response.json();

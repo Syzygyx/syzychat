@@ -76,16 +76,37 @@
         .lm_header {
             background: #404040 !important;
             border-bottom: 1px solid #555 !important;
+            height: 30px !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 !important;
         }
 
         .lm_header .lm_tab {
             background: #2d2d2d !important;
             color: #e0e0e0 !important;
+            border: 1px solid #555 !important;
+            border-radius: 3px 3px 0 0 !important;
+            padding: 6px 12px !important;
+            margin-right: 2px !important;
+            cursor: pointer !important;
+            user-select: none !important;
+            transition: all 0.2s !important;
+        }
+
+        .lm_header .lm_tab:hover {
+            background: #555 !important;
+            border-color: #666 !important;
         }
 
         .lm_header .lm_tab.lm_active {
             background: #4a9eff !important;
             color: white !important;
+            border-color: #4a9eff !important;
+        }
+
+        .lm_header .lm_tab.lm_active:hover {
+            background: #6bb6ff !important;
         }
 
         .lm_header .lm_controls .lm_tabdropdown {
@@ -95,37 +116,31 @@
 
         .lm_header .lm_controls {
             background: #404040 !important;
+            display: flex !important;
+            align-items: center !important;
         }
 
-        .lm_header .lm_controls .lm_tabdropdown:before {
+        .lm_header .lm_controls .lm_tabdropdown {
+            background: #555 !important;
             color: #e0e0e0 !important;
-        }
-
-        .lm_header .lm_controls .lm_tabdropdown:after {
-            color: #e0e0e0 !important;
+            border: 1px solid #666 !important;
+            border-radius: 3px !important;
+            padding: 4px 8px !important;
+            margin: 2px !important;
+            cursor: pointer !important;
+            font-size: 12px !important;
+            min-width: 20px !important;
+            text-align: center !important;
         }
 
         .lm_header .lm_controls .lm_tabdropdown:hover {
-            background: #555 !important;
+            background: #666 !important;
+            border-color: #4a9eff !important;
         }
 
-        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list {
-            background: #2d2d2d !important;
-            border: 1px solid #555 !important;
-        }
-
-        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item {
-            color: #e0e0e0 !important;
-        }
-
-        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:hover {
-            background: #555 !important;
-        }
-
-        /* Control buttons styling */
         .lm_header .lm_controls .lm_tabdropdown:before {
             content: "⋮" !important;
-            font-size: 16px !important;
+            font-size: 14px !important;
             line-height: 1 !important;
             padding: 0 !important;
             margin: 0 !important;
@@ -135,9 +150,35 @@
             display: none !important;
         }
 
-        /* Individual control buttons */
-        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:before {
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list {
+            background: #2d2d2d !important;
+            border: 1px solid #555 !important;
+            border-radius: 4px !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+            min-width: 120px !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item {
             color: #e0e0e0 !important;
+            padding: 8px 12px !important;
+            cursor: pointer !important;
+            font-size: 12px !important;
+            border-bottom: 1px solid #444 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:last-child {
+            border-bottom: none !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:hover {
+            background: #555 !important;
+            color: #4a9eff !important;
+        }
+
+        /* Individual control buttons with icons */
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:before {
+            content: "" !important;
+            margin-right: 8px !important;
             font-size: 12px !important;
         }
 
@@ -533,8 +574,8 @@
             enableDarkMode: true,
             darkMode: true,
             openRouterApiKey: localStorage.getItem('openrouter_api_key') || 
-                              (window.SYZYCHAT_CONFIG && window.SYZYCHAT_CONFIG.openRouterApiKey) || 
-                              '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'
+                              (window.SYZYCHAT_CONFIG && window.SYZYCHAT_CONFIG.openRouterApiKey && window.SYZYCHAT_CONFIG.openRouterApiKey !== 'OPENROUTER_API_KEY_PLACEHOLDER') || 
+                              null
         });
 
         // Debug API key loading
@@ -577,11 +618,11 @@
                     tabOverlapAllowance: 0,
                     reorderOnTabMenuClick: true,
                     tabControlOffset: 10,
-                    showPopoutIcon: true,
-                    showMaximiseIcon: true,
-                    showCloseIcon: true,
                     dragProxyOpacity: 0.5,
-                    showDragProxy: true
+                    showDragProxy: true,
+                    enablePopout: true,
+                    enableMaximise: true,
+                    enableMinimise: true
                 },
                 dimensions: {
                     borderWidth: 5,
@@ -629,6 +670,18 @@
             layout.registerComponent('testPanel', createTestPanel);
             
             layout.init();
+            
+            // Add event listeners for better panel control
+            layout.on('itemCreated', function(item) {
+                if (item.isComponent) {
+                    console.log('Component created:', item.config.componentName);
+                }
+            });
+            
+            layout.on('itemDestroyed', function(item) {
+                console.log('Component destroyed:', item.config.componentName);
+            });
+            
             } catch (error) {
                 console.error('Error setting up GoldenLayout:', error);
                 addSystemMessage(`Layout error: ${error.message}`);
@@ -703,6 +756,7 @@
                         <li>Closed using the X button</li>
                     </ul>
                     <button class="btn btn-primary" onclick="addTestMessage()" style="width: 100%; margin-top: 10px;">Add Test Message</button>
+                    <button class="btn btn-secondary" onclick="showApiKeyHelp()" style="width: 100%; margin-top: 5px;">API Key Help</button>
                 </div>
             `);
         }
@@ -710,6 +764,11 @@
         // Add test message function
         function addTestMessage() {
             addMessage('assistant', 'This is a test message from the test panel!');
+        }
+
+        // Function to help users get API key
+        function showApiKeyHelp() {
+            addMessage('system', 'To get a working API key:\n\n1. Go to https://openrouter.ai/\n2. Sign up for an account\n3. Go to API Keys section\n4. Create a new API key\n5. Copy the key (starts with sk-or-v1-)\n6. Click the settings gear (⚙️) in this chat\n7. Paste your API key and click "Save Key"');
         }
 
         // Setup event listeners
