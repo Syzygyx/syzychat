@@ -8,15 +8,9 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
-<<<<<<< HEAD
-<<<<<<< HEAD
+- **GitHub Copilot Commands** - Execute GitHub operations (create PRs, review PRs, fix issues) via chat commands
 - **Google Docs Integration** - Create, read, and update Google Docs using natural language commands
-=======
 - **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> 6c90828 (Changes before error encountered)
-=======
-- **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
@@ -219,6 +213,45 @@ Process a message using LangChain.js.
 
 ```javascript
 const result = await chat.processWithLangChain('Analyze this text');
+```
+
+### GitHub Copilot Commands
+
+Execute GitHub operations through LangChain.js using special commands. See [GITHUB_COPILOT_INTEGRATION.md](GITHUB_COPILOT_INTEGRATION.md) for detailed documentation.
+
+#### Configuration
+
+```javascript
+chat.configureLangChain({
+    model: 'gpt-3.5-turbo',
+    enableGitHubCommands: true,
+    githubToken: 'your-github-token',
+    githubOwner: 'your-username',
+    githubRepo: 'your-repo'
+});
+```
+
+#### Available Commands
+
+**Create Pull Request:**
+```javascript
+await chat.processWithLangChain(
+    '/create-pr Feature Update | Added new feature | main | feature-branch'
+);
+```
+
+**Review Pull Request:**
+```javascript
+await chat.processWithLangChain(
+    '/review-pr 123 | Looks good to me! LGTM 👍'
+);
+```
+
+**Comment on Issue:**
+```javascript
+await chat.processWithLangChain(
+    '/fix-issue 456 | Working on this issue now'
+);
 ```
 
 <<<<<<< HEAD

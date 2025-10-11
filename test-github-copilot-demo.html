@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Copilot Commands Demo - SyzyChat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            color: #333;
+            margin: 0 0 10px 0;
+            font-size: 2em;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+            margin: 0;
+        }
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .panel h2 {
+            color: #333;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            min-height: 50px;
+        }
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #e8f4fd;
+            color: #004085;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 GitHub Copilot Commands Demo</h1>
+            <p>Test GitHub integration with LangChain.js in SyzyChat</p>
+        </div>
+
+        <div class="panel">
+            <h2>📋 Configuration</h2>
+            <p>Configure LangChain with GitHub credentials:</p>
+            <div>
+                <label>GitHub Token: <input type="text" id="githubToken" placeholder="ghp_..." style="width: 300px; padding: 8px; margin: 10px 0;"></label><br>
+                <label>Owner: <input type="text" id="githubOwner" placeholder="username or org" style="width: 200px; padding: 8px;"></label>
+                <label>Repo: <input type="text" id="githubRepo" placeholder="repository name" style="width: 200px; padding: 8px;"></label><br>
+                <button onclick="configureLangChainWithGitHub()">Configure</button>
+            </div>
+            <div id="configOutput" class="output"></div>
+        </div>
+
+        <div class="panel">
+            <h2>🚀 Available Commands</h2>
+            <div class="info">
+                <strong>Command Syntax:</strong>
+                <ul>
+                    <li><code>/create-pr &lt;title&gt; | &lt;body&gt; | &lt;base&gt; | &lt;head&gt;</code></li>
+                    <li><code>/review-pr &lt;pr_number&gt; | &lt;comment&gt;</code></li>
+                    <li><code>/fix-issue &lt;issue_number&gt; | &lt;comment&gt;</code></li>
+                </ul>
+            </div>
+            <button onclick="testCreatePR()">Test /create-pr</button>
+            <button onclick="testReviewPR()">Test /review-pr</button>
+            <button onclick="testFixIssue()">Test /fix-issue</button>
+            <button onclick="testRegularMessage()">Test Regular Message</button>
+        </div>
+
+        <div class="panel">
+            <h2>📊 Test Results</h2>
+            <div id="testOutput" class="output">Results will appear here...</div>
+        </div>
+
+        <div class="panel">
+            <h2>💡 Usage Examples</h2>
+            <pre><code>// Configure LangChain with GitHub
+chat.configureLangChain({
+    model: 'gpt-3.5-turbo',
+    enableGitHubCommands: true,
+    githubToken: 'your-token',
+    githubOwner: 'your-username',
+    githubRepo: 'your-repo'
+});
+
+// Create a pull request
+await chat.processWithLangChain(
+    '/create-pr Feature Update | Added new feature | main | feature-branch'
+);
+
+// Review a PR
+await chat.processWithLangChain(
+    '/review-pr 123 | Looks good to me! LGTM 👍'
+);
+
+// Comment on an issue
+await chat.processWithLangChain(
+    '/fix-issue 456 | Working on this issue now'
+);</code></pre>
+        </div>
+    </div>
+
+    <script src="syzychat.js"></script>
+    <script>
+        // Initialize SyzyChat
+        const chat = new SyzyChat();
+        
+        // Helper to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function configureLangChainWithGitHub() {
+            const token = document.getElementById('githubToken').value || 'demo-token';
+            const owner = document.getElementById('githubOwner').value || 'demo-owner';
+            const repo = document.getElementById('githubRepo').value || 'demo-repo';
+            
+            chat.configureLangChain({
+                model: 'gpt-3.5-turbo',
+                temperature: 0.7,
+                maxTokens: 1000,
+                enableGitHubCommands: true,
+                githubToken: token,
+                githubOwner: owner,
+                githubRepo: repo
+            });
+            
+            const output = document.getElementById('configOutput');
+            output.innerHTML = `<div class="success">
+                ✅ <strong>Configuration Updated!</strong><br>
+                GitHub Commands: Enabled<br>
+                Owner: ${escapeHtml(owner)}<br>
+                Repo: ${escapeHtml(repo)}<br>
+                Token: ${escapeHtml(token.substring(0, 10))}...
+            </div>`;
+        }
+        
+        async function testCreatePR() {
+            const output = document.getElementById('testOutput');
+            output.innerHTML = '<div style="color: #666;">⏳ Testing /create-pr command...</div>';
+            
+            try {
+                const response = await chat.processWithLangChain(
+                    '/create-pr Test Feature | This is a test PR | main | test-branch'
+                );
+                
+                displayResult(output, response);
+            } catch (error) {
+                output.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function testReviewPR() {
+            const output = document.getElementById('testOutput');
+            output.innerHTML = '<div style="color: #666;">⏳ Testing /review-pr command...</div>';
+            
+            try {
+                const response = await chat.processWithLangChain(
+                    '/review-pr 123 | Looks good to me! LGTM 👍'
+                );
+                
+                displayResult(output, response);
+            } catch (error) {
+                output.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function testFixIssue() {
+            const output = document.getElementById('testOutput');
+            output.innerHTML = '<div style="color: #666;">⏳ Testing /fix-issue command...</div>';
+            
+            try {
+                const response = await chat.processWithLangChain(
+                    '/fix-issue 456 | Working on this issue now'
+                );
+                
+                displayResult(output, response);
+            } catch (error) {
+                output.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function testRegularMessage() {
+            const output = document.getElementById('testOutput');
+            output.innerHTML = '<div style="color: #666;">⏳ Testing regular message processing...</div>';
+            
+            try {
+                const response = await chat.processWithLangChain(
+                    'This is a regular message, not a GitHub command'
+                );
+                
+                displayResult(output, response);
+            } catch (error) {
+                output.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        function displayResult(output, response) {
+            const resultType = response.type === 'github-command-error' ? 'warning' : 
+                              response.type === 'github-command' ? 'success' : 'info';
+            
+            let html = `<div class="${resultType}">`;
+            html += `<strong>📤 Input:</strong> ${escapeHtml(response.input)}<br><br>`;
+            html += `<strong>📥 Output:</strong><br>${escapeHtml(response.output).replace(/\n/g, '<br>')}<br><br>`;
+            
+            if (response.type) {
+                html += `<strong>Type:</strong> ${escapeHtml(response.type)}<br>`;
+            }
+            if (response.command) {
+                html += `<strong>Command:</strong> ${escapeHtml(response.command)}<br>`;
+            }
+            if (response.error) {
+                html += `<strong>Error:</strong> ${escapeHtml(response.error)}<br>`;
+            }
+            
+            html += `</div>`;
+            
+            html += `<details style="margin-top: 10px;">
+                <summary style="cursor: pointer; font-weight: bold;">🔍 Full Response Object</summary>
+                <pre style="margin-top: 10px;">${escapeHtml(JSON.stringify(response, null, 2))}</pre>
+            </details>`;
+            
+            output.innerHTML = html;
+        }
+        
+        // Auto-configure with demo values on load
+        window.addEventListener('load', () => {
+            configureLangChainWithGitHub();
+        });
+    </script>
+</body>
+</html>
