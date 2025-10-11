@@ -22,6 +22,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
 - **Electronic Schematics** - Generate and view circuit diagrams from text descriptions
+- **Molecular Visualization** - Render molecular structures from SMILES, InChI, and molecular formulas
 - **HTML Rendering** - Safely render HTML content
 
 ## Installation
@@ -49,19 +50,9 @@ const chat = new SyzyChat({
     enableMarkdown: true,
     enableMermaid: true,
     enableHTML: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    enableRAG: true  // Enable RAG features
-=======
-    enableSchematic: true
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> origin/copilot/add-schematic-editing-rendering
+    enableRAG: true,  // Enable RAG features
+    enableSchematic: true,
+    enableMolecular: true  // Enable molecular visualization
 });
 
 // Initialize the library
@@ -585,6 +576,43 @@ Supported component types:
 - `GROUND` or `GND` - Ground connection
 - Custom components are rendered as generic boxes
 
+#### `renderMolecular(content)`
+Render molecular structures from SMILES notation, InChI identifiers, or molecular formulas.
+
+```javascript
+// Render SMILES notation
+const structure = chat.renderMolecular('CCO');  // Ethanol
+
+// Render molecular formula
+const formula = chat.renderMolecular('C6H12O6');  // Glucose
+
+// Render InChI identifier
+const inchi = chat.renderMolecular('InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3');
+```
+
+**Features:**
+- Automatic format detection (SMILES, InChI, Molecular Formula)
+- 2D structure visualization with proper atom coloring
+- Error handling for invalid molecular data
+- Support for aromatic compounds (lowercase SMILES notation)
+- Embedded in Markdown via ` ```smiles ` or ` ```molecular ` code blocks
+
+**Supported Formats:**
+- **SMILES**: Simplified Molecular Input Line Entry System
+  - Example: `CCO` (ethanol), `c1ccccc1` (benzene), `CN1C=NC2=C1C(=O)N(C(=O)N2C)C` (caffeine)
+- **InChI**: International Chemical Identifier
+  - Example: `InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3`
+- **Molecular Formula**: Standard chemical notation
+  - Example: `H2O`, `C6H12O6`, `NaCl`
+
+**Error Handling:**
+
+Invalid molecular data displays a user-friendly error message:
+```javascript
+const invalid = chat.renderMolecular('invalid data');
+// Shows: "Invalid Molecular Data: Unsupported format..."
+```
+
 ### Event Handling
 
 #### `onMessage(handler)`
@@ -804,7 +832,62 @@ await chat.sendMessage(circuit, { type: 'schematic' });
 >>>>>>> origin/copilot/add-schematic-editing-rendering
 ```
 
-### Example 6: File Uploads for Projects
+### Example 6: Molecular Visualization
+
+SyzyChat supports rendering molecular structures from SMILES notation, InChI identifiers, and molecular formulas:
+
+```javascript
+const chat = new SyzyChat({ 
+    enableMolecular: true,
+    enableMarkdown: true
+});
+await chat.initialize();
+
+// Render a SMILES notation directly
+const ethanol = await chat.sendMessage('CCO', { type: 'molecular' });
+// Displays: 2D molecular structure of ethanol
+
+// Render a molecular formula
+const glucose = await chat.sendMessage('C6H12O6', { type: 'molecular' });
+// Displays: Text representation of glucose formula
+
+// Embed molecular structures in Markdown
+const message = `
+## Chemical Structure Analysis
+
+Here is the structure of caffeine:
+
+\`\`\`smiles
+CN1C=NC2=C1C(=O)N(C(=O)N2C)C
+\`\`\`
+
+And benzene (aromatic):
+
+\`\`\`molecular
+c1ccccc1
+\`\`\`
+`;
+
+const rendered = chat.renderMarkdown(message);
+// Molecular structures are automatically rendered in the markdown!
+```
+
+**Supported Formats:**
+- **SMILES** - Simplified Molecular Input Line Entry System
+- **InChI** - International Chemical Identifier (e.g., `InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3`)
+- **Molecular Formulas** - Standard chemical formulas (e.g., `C6H12O6`, `H2O`)
+
+**Error Handling:**
+
+Invalid molecular data is handled gracefully with user-friendly error messages:
+
+```javascript
+// Invalid input
+const invalid = await chat.sendMessage('Not a valid molecule!', { type: 'molecular' });
+// Displays: Error message explaining unsupported format
+```
+
+### Example 7: File Uploads for Projects
 
 ```javascript
 const chat = new SyzyChat({ 

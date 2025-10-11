@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat - Molecular Visualization Tests</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .test-case {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-case h2 {
+            color: #2980b9;
+            margin-top: 0;
+        }
+        .test-input {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .test-output {
+            margin: 15px 0;
+            padding: 15px;
+            background: #fff;
+            border: 2px solid #3498db;
+            border-radius: 4px;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 12px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 SyzyChat - Molecular Visualization Tests</h1>
+        
+        <div class="info-box">
+            <strong>ℹ️ About Molecular Visualization:</strong><br>
+            This test suite validates the molecular structure rendering capabilities of SyzyChat.
+            Supported formats: SMILES, InChI, and Molecular Formulas.
+        </div>
+
+        <div id="test-results"></div>
+
+        <button onclick="runAllTests()">▶️ Run All Tests</button>
+        <button onclick="clearResults()">🗑️ Clear Results</button>
+    </div>
+
+    <script src="syzychat.js"></script>
+    <script>
+        let chat;
+
+        // Test cases for molecular visualization
+        const tests = [
+            {
+                id: 'test1',
+                name: 'Simple SMILES - Water (H2O)',
+                description: 'Testing basic SMILES notation for water molecule',
+                input: 'O',
+                type: 'molecular'
+            },
+            {
+                id: 'test2',
+                name: 'SMILES - Ethanol',
+                description: 'Testing SMILES notation for ethanol (C2H5OH)',
+                input: 'CCO',
+                type: 'molecular'
+            },
+            {
+                id: 'test3',
+                name: 'SMILES - Benzene',
+                description: 'Testing aromatic SMILES notation',
+                input: 'c1ccccc1',
+                type: 'molecular'
+            },
+            {
+                id: 'test4',
+                name: 'SMILES - Caffeine',
+                description: 'Testing complex SMILES notation',
+                input: 'CN1C=NC2=C1C(=O)N(C(=O)N2C)C',
+                type: 'molecular'
+            },
+            {
+                id: 'test5',
+                name: 'Molecular Formula - Glucose',
+                description: 'Testing molecular formula representation',
+                input: 'C6H12O6',
+                type: 'molecular'
+            },
+            {
+                id: 'test6',
+                name: 'InChI Format',
+                description: 'Testing InChI identifier format',
+                input: 'InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3',
+                type: 'molecular'
+            },
+            {
+                id: 'test7',
+                name: 'Invalid Molecular Data',
+                description: 'Testing error handling for invalid input',
+                input: 'This is not a valid molecular structure!',
+                type: 'molecular'
+            },
+            {
+                id: 'test8',
+                name: 'Markdown with Embedded Molecular Structure',
+                description: 'Testing molecular structure in markdown code block',
+                input: `# Chemical Structure Example
+
+Here is the structure of ethanol:
+
+\`\`\`smiles
+CCO
+\`\`\`
+
+And here is glucose:
+
+\`\`\`molecular
+C6H12O6
+\`\`\``,
+                type: 'markdown'
+            }
+        ];
+
+        // Initialize SyzyChat
+        async function initChat() {
+            chat = new SyzyChat({
+                enableMolecular: true,
+                enableMarkdown: true,
+                enableMermaid: false
+            });
+            
+            try {
+                await chat.initialize();
+                console.log('✅ SyzyChat initialized with molecular visualization support');
+                return true;
+            } catch (error) {
+                console.error('❌ Failed to initialize SyzyChat:', error);
+                return false;
+            }
+        }
+
+        // Run all tests
+        async function runAllTests() {
+            const resultsContainer = document.getElementById('test-results');
+            resultsContainer.innerHTML = '<p>⏳ Running tests...</p>';
+            
+            const initialized = await initChat();
+            if (!initialized) {
+                resultsContainer.innerHTML = '<p class="status error">Failed to initialize SyzyChat</p>';
+                return;
+            }
+
+            resultsContainer.innerHTML = '';
+
+            for (const test of tests) {
+                try {
+                    console.log(`🧪 Testing: ${test.name}`);
+                    
+                    const testCase = document.createElement('div');
+                    testCase.className = 'test-case';
+                    testCase.innerHTML = `
+                        <h2>${test.name}<span class="status" id="${test.id}-status">⏳ Running...</span></h2>
+                        <p>${test.description}</p>
+                        <div class="test-input">
+                            <strong>Input (${test.type}):</strong><br>
+                            <pre>${escapeHtml(test.input)}</pre>
+                        </div>
+                        <div class="test-output" id="${test.id}-output">
+                            <strong>Output:</strong><br>
+                            <div id="${test.id}-content"></div>
+                        </div>
+                    `;
+                    resultsContainer.appendChild(testCase);
+
+                    // Render the molecular structure
+                    const rendered = chat.processMessage(test.input, test.type);
+                    const container = document.getElementById(`${test.id}-content`);
+                    
+                    if (rendered instanceof Element) {
+                        container.appendChild(rendered);
+                    } else {
+                        container.textContent = rendered;
+                    }
+
+                    // Update status
+                    const statusEl = document.getElementById(`${test.id}-status`);
+                    statusEl.textContent = '✅ Passed';
+                    statusEl.className = 'status success';
+                    
+                    console.log(`✅ Test passed: ${test.name}`);
+
+                } catch (error) {
+                    console.error(`❌ Test failed: ${test.name}`, error);
+                    const statusEl = document.getElementById(`${test.id}-status`);
+                    if (statusEl) {
+                        statusEl.textContent = '❌ Failed';
+                        statusEl.className = 'status error';
+                    }
+                }
+            }
+
+            console.log('✅ All tests completed');
+        }
+
+        // Clear results
+        function clearResults() {
+            document.getElementById('test-results').innerHTML = '';
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            console.log('🚀 Molecular Visualization Test Suite Ready');
+            console.log('Click "Run All Tests" to begin');
+        });
+    </script>
+</body>
+</html>
