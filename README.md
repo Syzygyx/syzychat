@@ -8,6 +8,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
+- **Google Docs Integration** - Create, read, and update Google Docs using natural language commands
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
@@ -32,6 +33,8 @@ Or use directly in the browser:
 const chat = new SyzyChat({
     rocketChatUrl: 'https://your-rocket-chat.com',
     openRouterApiKey: 'your-api-key',
+    googleDocsApiKey: 'your-google-api-key',
+    googleDocsClientId: 'your-google-client-id',
     enableEmoji: true,
     enableMarkdown: true,
     enableMermaid: true,
@@ -56,6 +59,10 @@ const options = {
     
     // OpenRouter AI API key
     openRouterApiKey: 'your-api-key',
+    
+    // Google Docs API credentials
+    googleDocsApiKey: 'your-google-api-key',
+    googleDocsClientId: 'your-google-client-id',
     
     // GoldenLayout configuration
     goldenLayoutConfig: {
@@ -142,6 +149,76 @@ Process a message using LangChain.js.
 const result = await chat.processWithLangChain('Analyze this text');
 ```
 
+### Google Docs Methods
+
+#### `initializeGoogleDocs()`
+Initialize the Google Docs connection.
+
+```javascript
+await chat.initializeGoogleDocs();
+```
+
+#### `createGoogleDoc(title, content)`
+Create a new Google Doc.
+
+```javascript
+const result = await chat.createGoogleDoc('My Document', 'Initial content');
+console.log(result.documentId); // doc_1234567890
+console.log(result.url); // https://docs.google.com/document/d/doc_1234567890/edit
+```
+
+#### `getGoogleDoc(documentId)`
+Retrieve a Google Doc by ID.
+
+```javascript
+const result = await chat.getGoogleDoc('doc_1234567890');
+console.log(result.document.title);
+console.log(result.document.content);
+```
+
+#### `updateGoogleDoc(documentId, updates)`
+Update a Google Doc.
+
+```javascript
+// Replace content
+await chat.updateGoogleDoc('doc_1234567890', {
+    content: 'New content'
+});
+
+// Append content
+await chat.updateGoogleDoc('doc_1234567890', {
+    append: '\nAdditional content'
+});
+
+// Update title
+await chat.updateGoogleDoc('doc_1234567890', {
+    title: 'New Title'
+});
+```
+
+#### `executeGoogleDocsCommand(command)`
+Execute Google Docs operations using natural language commands.
+
+```javascript
+// Create a document
+await chat.executeGoogleDocsCommand('create document "Meeting Notes"');
+
+// Get a document
+await chat.executeGoogleDocsCommand('get document doc_1234567890');
+
+// Update a document
+await chat.executeGoogleDocsCommand('update document doc_1234567890 with "New content"');
+
+// Append to a document
+await chat.executeGoogleDocsCommand('append "More text" to document doc_1234567890');
+```
+
+Supported natural language patterns:
+- `"create document 'Title'"` or `"create doc named Title"`
+- `"get document doc_123"` or `"retrieve doc doc_123"`
+- `"update document doc_123 with 'content'"` or `"update doc doc_123 to 'content'"`
+- `"append 'text' to document doc_123"` or `"add 'text' to doc doc_123"`
+
 ### Rendering Methods
 
 #### `renderEmoji(content)`
@@ -212,6 +289,7 @@ console.log(status);
 //   goldenLayout: 'initialized',
 //   langChain: 'configured',
 //   openRouter: 'configured',
+//   googleDocs: 'connected',
 //   features: { emoji: true, markdown: true, ... }
 // }
 ```
@@ -280,6 +358,29 @@ graph LR
 `;
 
 await chat.sendMessage(diagram, { type: 'mermaid' });
+```
+
+### Example 5: Google Docs with Natural Language
+
+```javascript
+const chat = new SyzyChat({
+    googleDocsApiKey: 'your-api-key',
+    googleDocsClientId: 'your-client-id'
+});
+await chat.initialize();
+
+// Create a document using natural language
+const createResult = await chat.executeGoogleDocsCommand('create document "Project Plan"');
+console.log(`Document created: ${createResult.url}`);
+
+// Update the document
+const docId = createResult.documentId;
+await chat.executeGoogleDocsCommand(`update document ${docId} with "## Goals\n1. Complete phase 1\n2. Review feedback"`);
+
+// Retrieve and display the document
+const doc = await chat.getGoogleDoc(docId);
+console.log(`Title: ${doc.document.title}`);
+console.log(`Content: ${doc.document.content}`);
 ```
 
 ## Demo

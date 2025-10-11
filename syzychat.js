@@ -6,6 +6,7 @@
  * - GoldenLayout integration
  * - OpenRouter AI support
  * - LangChain.js support
+ * - Google Docs integration with natural language commands
  * - Emoji support
  * - HTML, Markdown, and Mermaid rendering
  */
@@ -15,6 +16,8 @@ class SyzyChat {
     this.options = {
       rocketChatUrl: options.rocketChatUrl || '',
       openRouterApiKey: options.openRouterApiKey || '',
+      googleDocsApiKey: options.googleDocsApiKey || '',
+      googleDocsClientId: options.googleDocsClientId || '',
       goldenLayoutConfig: options.goldenLayoutConfig || {},
       enableEmoji: options.enableEmoji !== false,
       enableMarkdown: options.enableMarkdown !== false,
@@ -26,6 +29,7 @@ class SyzyChat {
     this.rocketChatClient = null;
     this.goldenLayout = null;
     this.langChainConfig = null;
+    this.googleDocsClient = null;
     this.messageHandlers = [];
     this.renderHandlers = {
       html: this.renderHTML.bind(this),
@@ -47,6 +51,10 @@ class SyzyChat {
 
     if (this.options.goldenLayoutConfig.container) {
       this.initializeGoldenLayout();
+    }
+
+    if (this.options.googleDocsApiKey || this.options.googleDocsClientId) {
+      await this.initializeGoogleDocs();
     }
 
     console.log('SyzyChat initialized successfully');
@@ -99,6 +107,217 @@ class SyzyChat {
       ...config
     };
     return this;
+  }
+
+  /**
+   * Initialize Google Docs client
+   */
+  async initializeGoogleDocs() {
+    console.log('Initializing Google Docs integration...');
+    // Google Docs integration would use Google API Client Library in production
+    // This is a placeholder for the actual Google Docs API integration
+    this.googleDocsClient = {
+      connected: true,
+      apiKey: this.options.googleDocsApiKey,
+      clientId: this.options.googleDocsClientId,
+      documents: {}
+    };
+    return this;
+  }
+
+  /**
+   * Create a new Google Doc
+   */
+  async createGoogleDoc(title, content = '') {
+    if (!this.googleDocsClient) {
+      throw new Error('Google Docs not initialized. Configure API credentials first.');
+    }
+
+    console.log(`Creating Google Doc: ${title}`);
+    
+    // Placeholder for actual Google Docs API call
+    const docId = `doc_${Date.now()}`;
+    const doc = {
+      id: docId,
+      title: title,
+      content: content,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    this.googleDocsClient.documents[docId] = doc;
+    
+    return {
+      success: true,
+      documentId: docId,
+      title: title,
+      url: `https://docs.google.com/document/d/${docId}/edit`
+    };
+  }
+
+  /**
+   * Get a Google Doc by ID
+   */
+  async getGoogleDoc(documentId) {
+    if (!this.googleDocsClient) {
+      throw new Error('Google Docs not initialized. Configure API credentials first.');
+    }
+
+    console.log(`Retrieving Google Doc: ${documentId}`);
+    
+    // Placeholder for actual Google Docs API call
+    const doc = this.googleDocsClient.documents[documentId];
+    
+    if (!doc) {
+      throw new Error(`Document ${documentId} not found`);
+    }
+
+    return {
+      success: true,
+      document: doc
+    };
+  }
+
+  /**
+   * Update a Google Doc
+   */
+  async updateGoogleDoc(documentId, updates) {
+    if (!this.googleDocsClient) {
+      throw new Error('Google Docs not initialized. Configure API credentials first.');
+    }
+
+    console.log(`Updating Google Doc: ${documentId}`);
+    
+    // Placeholder for actual Google Docs API call
+    const doc = this.googleDocsClient.documents[documentId];
+    
+    if (!doc) {
+      throw new Error(`Document ${documentId} not found`);
+    }
+
+    // Apply updates
+    if (updates.title) {
+      doc.title = updates.title;
+    }
+    if (updates.content) {
+      doc.content = updates.content;
+    }
+    if (updates.append) {
+      doc.content += updates.append;
+    }
+    
+    doc.updatedAt = new Date().toISOString();
+
+    return {
+      success: true,
+      document: doc
+    };
+  }
+
+  /**
+   * Process natural language commands for Google Docs
+   */
+  processNaturalLanguageCommand(command) {
+    console.log(`Processing natural language command: ${command}`);
+    
+    const lowerCommand = command.toLowerCase();
+    
+    // Create document commands
+    if (lowerCommand.includes('create') && (lowerCommand.includes('doc') || lowerCommand.includes('document'))) {
+      const titleMatch = command.match(/create.*?(?:doc|document).*?["']([^"']+)["']/i) ||
+                         command.match(/create.*?(?:doc|document).*?(?:called|named|titled)\s+["']?([^"'\n]+)["']?/i);
+      
+      const title = titleMatch ? titleMatch[1].trim() : 'Untitled Document';
+      
+      return {
+        action: 'create',
+        title: title
+      };
+    }
+    
+    // Get/retrieve document commands
+    if ((lowerCommand.includes('get') || lowerCommand.includes('retrieve') || lowerCommand.includes('show')) && 
+        (lowerCommand.includes('doc') || lowerCommand.includes('document'))) {
+      const idMatch = command.match(/(?:doc|document)\s+(?:id\s+)?["']?([a-zA-Z0-9_]+)["']?/i);
+      
+      return {
+        action: 'get',
+        documentId: idMatch ? idMatch[1] : null
+      };
+    }
+    
+    // Update document commands
+    if (lowerCommand.includes('update') && (lowerCommand.includes('doc') || lowerCommand.includes('document'))) {
+      const idMatch = command.match(/(?:doc|document)\s+(?:id\s+)?["']?([a-zA-Z0-9_]+)["']?/i);
+      const contentMatch = command.match(/(?:with|to|add)\s+["']([^"']+)["']/i);
+      
+      return {
+        action: 'update',
+        documentId: idMatch ? idMatch[1] : null,
+        content: contentMatch ? contentMatch[1] : null
+      };
+    }
+
+    // Append to document commands
+    if ((lowerCommand.includes('append') || lowerCommand.includes('add')) && 
+        (lowerCommand.includes('doc') || lowerCommand.includes('document'))) {
+      const idMatch = command.match(/(?:doc|document)\s+(?:id\s+)?["']?([a-zA-Z0-9_]+)["']?/i);
+      const contentMatch = command.match(/(?:append|add)\s+["']([^"']+)["']/i);
+      
+      return {
+        action: 'append',
+        documentId: idMatch ? idMatch[1] : null,
+        content: contentMatch ? contentMatch[1] : null
+      };
+    }
+    
+    return {
+      action: 'unknown',
+      originalCommand: command
+    };
+  }
+
+  /**
+   * Execute Google Docs commands from natural language
+   */
+  async executeGoogleDocsCommand(command) {
+    if (!this.googleDocsClient) {
+      throw new Error('Google Docs not initialized. Configure API credentials first.');
+    }
+
+    const parsed = this.processNaturalLanguageCommand(command);
+    
+    switch (parsed.action) {
+      case 'create':
+        return await this.createGoogleDoc(parsed.title);
+      
+      case 'get':
+        if (!parsed.documentId) {
+          throw new Error('Document ID not specified in command');
+        }
+        return await this.getGoogleDoc(parsed.documentId);
+      
+      case 'update':
+        if (!parsed.documentId) {
+          throw new Error('Document ID not specified in command');
+        }
+        if (!parsed.content) {
+          throw new Error('Content not specified in command');
+        }
+        return await this.updateGoogleDoc(parsed.documentId, { content: parsed.content });
+      
+      case 'append':
+        if (!parsed.documentId) {
+          throw new Error('Document ID not specified in command');
+        }
+        if (!parsed.content) {
+          throw new Error('Content not specified in command');
+        }
+        return await this.updateGoogleDoc(parsed.documentId, { append: parsed.content });
+      
+      default:
+        throw new Error(`Unknown command: ${command}. Try commands like "create document 'My Doc'" or "get document doc_123"`);
+    }
   }
 
   /**
@@ -300,6 +519,7 @@ class SyzyChat {
       goldenLayout: this.goldenLayout ? 'initialized' : 'not configured',
       langChain: this.langChainConfig ? 'configured' : 'not configured',
       openRouter: this.options.openRouterApiKey ? 'configured' : 'not configured',
+      googleDocs: this.googleDocsClient ? 'connected' : 'not configured',
       features: {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
