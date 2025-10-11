@@ -350,9 +350,39 @@ Enforce style guidelines such as maximum message length, required formatting, or
 
 Ensure that test data is always clearly marked and distinguished from production data.
 
+## Testing
+
+The library includes comprehensive unit tests. To run the tests:
+
+```bash
+# Run all tests
+python -m unittest discover -s tests -p "test_*.py" -v
+
+# Or use the test runner script
+./run_tests.sh
+
+# Run specific test file
+python -m unittest tests.test_rule
+python -m unittest tests.test_rule_manager
+python -m unittest tests.test_validators
+```
+
+The test suite covers:
+- Rule creation and management
+- Rule validation logic
+- RuleManager functionality
+- Configuration file handling
+- All built-in validators
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
+
+When contributing:
+1. Add tests for new features
+2. Ensure all tests pass
+3. Update documentation as needed
+4. Follow existing code style
 
 ## License
 

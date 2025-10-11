@@ -40,6 +40,9 @@ env/
 .pytest_cache/
 .coverage
 htmlcov/
+.tox/
+*.cover
+.hypothesis/
 
 # Generated rule configuration files in examples
 examples/.syzychat-rules.json
