@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KiCAD Schematic Test - SyzyChat</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #4a9eff;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 25px;
+            background: #2d2d3d;
+            border-radius: 12px;
+            border: 1px solid #444;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        .test-section h2 {
+            color: #6bb6ff;
+            margin-top: 0;
+            border-bottom: 2px solid #444;
+            padding-bottom: 10px;
+        }
+        .test-section h3 {
+            color: #8dc8ff;
+            margin-top: 20px;
+        }
+        .input-section {
+            margin: 15px 0;
+            padding: 15px;
+            background: #1a1a2a;
+            border-radius: 8px;
+            border: 1px solid #555;
+        }
+        .input-section h4 {
+            color: #9dd;
+            margin-top: 0;
+        }
+        .message {
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 8px;
+            background: #2a2a3a;
+        }
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        .status.success {
+            background: #2d5016;
+            border: 1px solid #4caf50;
+            color: #4caf50;
+        }
+        .status.error {
+            background: #5c1a1a;
+            border: 1px solid #f44336;
+            color: #f44336;
+        }
+        .status.info {
+            background: #1a3d5c;
+            border: 1px solid #2196F3;
+            color: #64b5f6;
+        }
+        pre {
+            background: #1a1a2a;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            border: 1px solid #444;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        code {
+            color: #ffa726;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .syzychat-kicad-content {
+            margin: 15px 0;
+        }
+        .kicad-viewer-container {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔌 KiCAD Schematic Generator Test</h1>
+    <p class="subtitle">Testing KiCAD schematic generation with KiCanvas visualization</p>
+    
+    <div class="test-section">
+        <h2>📖 Input Format Guide</h2>
+        <div class="input-section">
+            <h4>Component Syntax:</h4>
+            <pre><code># Title (optional)
+COMPONENT_TYPE reference [value] [x y]
+
+Supported types:
+- RESISTOR or R: reference value [x y]
+- CAPACITOR or C: reference value [x y]
+- INDUCTOR or L: reference value [x y]
+- LED: reference [color] [x y]
+- BATTERY or V: reference value [x y]
+- GROUND or GND: reference [x y]
+
+Examples:
+# Simple LED Circuit
+BATTERY V1 9V 50 100
+RESISTOR R1 220Ω 100 100
+LED D1 Red 150 100
+GROUND GND 200 100</code></pre>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 1: Simple LED Circuit</h2>
+        <div id="test1-status" class="status info">Ready to test...</div>
+        <button onclick="runTest1()">▶️ Run Test 1</button>
+        <div id="test1-content" class="message"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 2: RC Filter Circuit</h2>
+        <div id="test2-status" class="status info">Ready to test...</div>
+        <button onclick="runTest2()">▶️ Run Test 2</button>
+        <div id="test2-content" class="message"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 3: Power Supply Circuit</h2>
+        <div id="test3-status" class="status info">Ready to test...</div>
+        <button onclick="runTest3()">▶️ Run Test 3</button>
+        <div id="test3-content" class="message"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 4: Complex Circuit</h2>
+        <div id="test4-status" class="status info">Ready to test...</div>
+        <button onclick="runTest4()">▶️ Run Test 4</button>
+        <div id="test4-content" class="message"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 5: Custom Input</h2>
+        <div id="test5-status" class="status info">Ready to test...</div>
+        <textarea id="custom-input" rows="10" style="width: 100%; padding: 10px; background: #1a1a2a; color: #e0e0e0; border: 1px solid #444; border-radius: 6px; font-family: monospace; font-size: 13px;"># My Custom Circuit
+BATTERY V1 9V 50 100
+RESISTOR R1 1kΩ 100 100
+LED D1 Blue 150 100
+GROUND GND 200 100</textarea>
+        <button onclick="runTest5()">▶️ Run Custom Test</button>
+        <div id="test5-content" class="message"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔬 Test All</h2>
+        <button onclick="runAllTests()">▶️ Run All Tests</button>
+    </div>
+
+    <!-- Load required libraries -->
+    <script src="kicad-generator.js"></script>
+    <script src="libs/kicanvas-stub.js"></script>
+    <script src="syzychat.js"></script>
+    
+    <script>
+        // Initialize SyzyChat with KiCAD enabled
+        const chat = new SyzyChat({
+            enableKiCAD: true,
+            enableMarkdown: false,
+            enableMermaid: false
+        });
+
+        // Test cases
+        const testCases = {
+            test1: {
+                name: 'Simple LED Circuit',
+                input: `# Simple LED Circuit
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND`
+            },
+            test2: {
+                name: 'RC Filter Circuit',
+                input: `# RC Low-Pass Filter
+RESISTOR R1 10kΩ
+CAPACITOR C1 100nF
+GROUND GND`
+            },
+            test3: {
+                name: 'Power Supply',
+                input: `# Basic Power Supply
+BATTERY V1 12V
+CAPACITOR C1 1000µF
+CAPACITOR C2 100nF
+RESISTOR R1 100Ω
+LED D1 Green
+GROUND GND`
+            },
+            test4: {
+                name: 'Complex Circuit',
+                input: `# Multi-stage Circuit
+BATTERY V1 9V 50 50
+RESISTOR R1 1kΩ 100 50
+RESISTOR R2 2.2kΩ 150 50
+CAPACITOR C1 100µF 200 50
+LED D1 Red 250 50
+LED D2 Green 250 100
+RESISTOR R3 220Ω 200 100
+INDUCTOR L1 10mH 150 100
+GROUND GND 100 150`
+            }
+        };
+
+        async function runTest(testNum, input) {
+            const statusEl = document.getElementById(`test${testNum}-status`);
+            const contentEl = document.getElementById(`test${testNum}-content`);
+            
+            try {
+                statusEl.textContent = '⏳ Generating KiCAD schematic...';
+                statusEl.className = 'status info';
+                
+                // Clear previous content
+                contentEl.innerHTML = '';
+                
+                // Render the schematic
+                const rendered = chat.renderKiCADSchematic(input);
+                
+                if (rendered instanceof Element) {
+                    contentEl.appendChild(rendered);
+                } else {
+                    contentEl.innerHTML = rendered;
+                }
+                
+                // Wait a bit for rendering
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // Check if rendering was successful
+                const kicadContent = contentEl.querySelector('.syzychat-kicad-content');
+                if (kicadContent) {
+                    statusEl.textContent = '✅ Success: KiCAD schematic generated';
+                    statusEl.className = 'status success';
+                    console.log(`✅ Test ${testNum} passed`);
+                } else {
+                    statusEl.textContent = '⚠️ Warning: Content rendered but format unexpected';
+                    statusEl.className = 'status error';
+                    console.warn(`⚠️ Test ${testNum}: Unexpected format`);
+                }
+            } catch (error) {
+                statusEl.textContent = `❌ Error: ${error.message}`;
+                statusEl.className = 'status error';
+                console.error(`❌ Test ${testNum} failed:`, error);
+                
+                contentEl.innerHTML = `<pre style="color: #f44336;">${error.stack || error.message}</pre>`;
+            }
+        }
+
+        function runTest1() {
+            runTest(1, testCases.test1.input);
+        }
+
+        function runTest2() {
+            runTest(2, testCases.test2.input);
+        }
+
+        function runTest3() {
+            runTest(3, testCases.test3.input);
+        }
+
+        function runTest4() {
+            runTest(4, testCases.test4.input);
+        }
+
+        function runTest5() {
+            const customInput = document.getElementById('custom-input').value;
+            runTest(5, customInput);
+        }
+
+        async function runAllTests() {
+            console.log('🧪 Running all KiCAD schematic tests...');
+            
+            for (let i = 1; i <= 4; i++) {
+                const testCase = testCases[`test${i}`];
+                await runTest(i, testCase.input);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            
+            console.log('✅ All tests complete!');
+        }
+
+        // Initialize
+        chat.initialize().then(() => {
+            console.log('✅ SyzyChat initialized with KiCAD support');
+            console.log('Available render handlers:', Object.keys(chat.renderHandlers));
+        }).catch(error => {
+            console.error('❌ Failed to initialize SyzyChat:', error);
+        });
+    </script>
+</body>
+</html>
