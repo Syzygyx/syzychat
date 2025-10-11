@@ -23,16 +23,66 @@ class KiCADGenerator {
   }
 
   /**
-   * Parse structured schematic input
+   * Sanitize input string to prevent injection
+   * @param {string} str - Input string
+   * @returns {string} Sanitized string
+   */
+  sanitizeInput(str) {
+    if (typeof str !== 'string') {
+      return '';
+    }
+    // Remove potentially dangerous characters for S-expression format
+    return str.replace(/[<>{}[\]]/g, '').trim();
+  }
+
+  /**
+   * Validate component reference
+   * @param {string} reference - Component reference (e.g., R1, C2)
+   * @returns {boolean} True if valid
+   */
+  validateReference(reference) {
+    // Must start with letter, can contain letters, numbers, underscores
+    return /^[A-Za-z][A-Za-z0-9_]{0,15}$/.test(reference);
+  }
+
+  /**
+   * Validate coordinate value
+   * @param {number} coord - Coordinate value
+   * @returns {boolean} True if valid
+   */
+  validateCoordinate(coord) {
+    return typeof coord === 'number' && 
+           !isNaN(coord) && 
+           isFinite(coord) && 
+           coord >= -10000 && 
+           coord <= 10000;
+  }
+
+  /**
+   * Parse structured schematic input with validation
    * @param {string} input - Structured text input
    * @returns {Object} Parsed schematic data
+   * @throws {Error} If input is invalid
    */
   parseSchematicInput(input) {
+    if (typeof input !== 'string') {
+      throw new Error('Input must be a string');
+    }
+    
+    if (input.length > 100000) {
+      throw new Error('Input too large (max 100KB)');
+    }
+
     const lines = input.trim().split('\n');
     const components = [];
     const wires = [];
     const labels = [];
     let title = 'Untitled Schematic';
+    
+    // Limits to prevent abuse
+    const MAX_COMPONENTS = 100;
+    const MAX_WIRES = 200;
+    const MAX_LABELS = 50;
     
     let currentY = 100;
     const xSpacing = 30;
@@ -48,7 +98,11 @@ class KiCADGenerator {
       
       // Parse title
       if (trimmed.startsWith('#')) {
-        title = trimmed.substring(1).trim();
+        const rawTitle = trimmed.substring(1).trim();
+        title = this.sanitizeInput(rawTitle);
+        if (title.length > 100) {
+          title = title.substring(0, 100);
+        }
         continue;
       }
       
@@ -56,12 +110,39 @@ class KiCADGenerator {
       const componentMatch = trimmed.match(/^(RESISTOR|R|CAPACITOR|C|INDUCTOR|L|LED|BATTERY|V|GROUND|GND|IC|TRANSISTOR|Q)\s+(\S+)(?:\s+(\S+))?(?:\s+(\d+)\s+(\d+))?$/i);
       if (componentMatch) {
         const [, type, reference, value, x, y] = componentMatch;
+        
+        // Validate reference
+        if (!this.validateReference(reference)) {
+          console.warn(`Invalid component reference: ${reference}, skipping`);
+          continue;
+        }
+        
+        // Check for duplicate references
+        if (components.some(c => c.reference === reference)) {
+          console.warn(`Duplicate component reference: ${reference}, skipping`);
+          continue;
+        }
+        
+        // Parse and validate coordinates
+        const xCoord = x ? parseInt(x) : (components.length * xSpacing + 50);
+        const yCoord = y ? parseInt(y) : currentY;
+        
+        if (!this.validateCoordinate(xCoord) || !this.validateCoordinate(yCoord)) {
+          console.warn(`Invalid coordinates for ${reference}: (${xCoord}, ${yCoord}), using defaults`);
+        }
+        
+        // Check component limit
+        if (components.length >= MAX_COMPONENTS) {
+          console.warn(`Maximum number of components (${MAX_COMPONENTS}) reached, skipping remaining`);
+          continue;
+        }
+        
         components.push({
           type: type.toUpperCase(),
-          reference: reference,
-          value: value || '',
-          x: x ? parseInt(x) : (components.length * xSpacing + 50),
-          y: y ? parseInt(y) : currentY,
+          reference: this.sanitizeInput(reference),
+          value: this.sanitizeInput(value || ''),
+          x: xCoord,
+          y: yCoord,
           uuid: this.generateUUID()
         });
         currentY += ySpacing;
@@ -72,13 +153,24 @@ class KiCADGenerator {
       const wireMatch = trimmed.match(/^WIRE\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/i);
       if (wireMatch) {
         const [, x1, y1, x2, y2] = wireMatch;
-        wires.push({
-          x1: parseInt(x1),
-          y1: parseInt(y1),
-          x2: parseInt(x2),
-          y2: parseInt(y2),
-          uuid: this.generateUUID()
-        });
+        const coords = [parseInt(x1), parseInt(y1), parseInt(x2), parseInt(y2)];
+        
+        if (wires.length >= MAX_WIRES) {
+          console.warn(`Maximum number of wires (${MAX_WIRES}) reached, skipping remaining`);
+          continue;
+        }
+        
+        if (coords.every(c => this.validateCoordinate(c))) {
+          wires.push({
+            x1: coords[0],
+            y1: coords[1],
+            x2: coords[2],
+            y2: coords[3],
+            uuid: this.generateUUID()
+          });
+        } else {
+          console.warn(`Invalid wire coordinates: ${coords.join(', ')}, skipping`);
+        }
         continue;
       }
       
@@ -86,12 +178,24 @@ class KiCADGenerator {
       const labelMatch = trimmed.match(/^LABEL\s+"([^"]+)"\s+(\d+)\s+(\d+)$/i);
       if (labelMatch) {
         const [, text, x, y] = labelMatch;
-        labels.push({
-          text: text,
-          x: parseInt(x),
-          y: parseInt(y),
-          uuid: this.generateUUID()
-        });
+        const xCoord = parseInt(x);
+        const yCoord = parseInt(y);
+        
+        if (labels.length >= MAX_LABELS) {
+          console.warn(`Maximum number of labels (${MAX_LABELS}) reached, skipping remaining`);
+          continue;
+        }
+        
+        if (this.validateCoordinate(xCoord) && this.validateCoordinate(yCoord)) {
+          labels.push({
+            text: this.sanitizeInput(text),
+            x: xCoord,
+            y: yCoord,
+            uuid: this.generateUUID()
+          });
+        } else {
+          console.warn(`Invalid label coordinates: (${xCoord}, ${yCoord}), skipping`);
+        }
       }
     }
     
