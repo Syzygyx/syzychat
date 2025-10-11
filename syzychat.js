@@ -21,6 +21,8 @@ class SyzyChat {
       enableMarkdown: options.enableMarkdown !== false,
       enableMermaid: options.enableMermaid !== false,
       enableHTML: options.enableHTML !== false,
+      enableDarkMode: options.enableDarkMode !== false,
+      darkMode: options.darkMode || false,
       ...options
     };
 
@@ -36,6 +38,11 @@ class SyzyChat {
       mermaid: this.renderMermaid.bind(this),
       emoji: this.renderEmoji.bind(this)
     };
+
+    // Initialize dark mode if enabled
+    if (this.options.enableDarkMode && this.options.darkMode) {
+      this.enableDarkMode();
+    }
   }
 
   /**
@@ -493,6 +500,218 @@ class SyzyChat {
   }
 
   /**
+   * Enable dark mode
+   */
+  enableDarkMode() {
+    if (!this.options.enableDarkMode) {
+      console.warn('Dark mode is not enabled. Set enableDarkMode: true in options.');
+      return this;
+    }
+
+    this.options.darkMode = true;
+    this.applyDarkModeStyles();
+    console.log('Dark mode enabled');
+    return this;
+  }
+
+  /**
+   * Disable dark mode
+   */
+  disableDarkMode() {
+    if (!this.options.enableDarkMode) {
+      console.warn('Dark mode is not enabled. Set enableDarkMode: true in options.');
+      return this;
+    }
+
+    this.options.darkMode = false;
+    this.removeDarkModeStyles();
+    console.log('Dark mode disabled');
+    return this;
+  }
+
+  /**
+   * Toggle dark mode
+   */
+  toggleDarkMode() {
+    if (!this.options.enableDarkMode) {
+      console.warn('Dark mode is not enabled. Set enableDarkMode: true in options.');
+      return this;
+    }
+
+    if (this.options.darkMode) {
+      this.disableDarkMode();
+    } else {
+      this.enableDarkMode();
+    }
+    return this;
+  }
+
+  /**
+   * Check if dark mode is active
+   */
+  isDarkMode() {
+    return this.options.enableDarkMode && this.options.darkMode;
+  }
+
+  /**
+   * Apply dark mode styles to the page
+   */
+  applyDarkModeStyles() {
+    if (typeof document === 'undefined') {
+      return; // Not in browser environment
+    }
+
+    // Create or update dark mode stylesheet
+    let darkModeStyle = document.getElementById('syzychat-dark-mode');
+    if (!darkModeStyle) {
+      darkModeStyle = document.createElement('style');
+      darkModeStyle.id = 'syzychat-dark-mode';
+      document.head.appendChild(darkModeStyle);
+    }
+
+    darkModeStyle.textContent = `
+      /* SyzyChat Dark Mode Styles */
+      .syzychat-dark-mode {
+        background-color: #1a1a1a !important;
+        color: #e0e0e0 !important;
+      }
+      
+      .syzychat-dark-mode .syzychat-html-content {
+        background-color: #2d2d2d !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #404040 !important;
+        border-radius: 4px !important;
+        padding: 10px !important;
+        margin: 5px 0 !important;
+      }
+      
+      .syzychat-dark-mode .syzychat-markdown-content {
+        background-color: #2d2d2d !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #404040 !important;
+        border-radius: 4px !important;
+        padding: 10px !important;
+        margin: 5px 0 !important;
+      }
+      
+      .syzychat-dark-mode .syzychat-mermaid-content {
+        background-color: #2d2d2d !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #404040 !important;
+        border-radius: 4px !important;
+        padding: 10px !important;
+        margin: 5px 0 !important;
+      }
+      
+      .syzychat-dark-mode .syzychat-schematic-content {
+        background-color: #2d2d2d !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #404040 !important;
+        border-radius: 4px !important;
+        padding: 10px !important;
+        margin: 5px 0 !important;
+      }
+      
+      .syzychat-dark-mode .syzychat-pdf-viewer,
+      .syzychat-dark-mode .syzychat-markdown-file-viewer {
+        background-color: #2d2d2d !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #404040 !important;
+        border-radius: 4px !important;
+        padding: 10px !important;
+        margin: 5px 0 !important;
+      }
+      
+      .syzychat-dark-mode h1,
+      .syzychat-dark-mode h2,
+      .syzychat-dark-mode h3,
+      .syzychat-dark-mode h4,
+      .syzychat-dark-mode h5,
+      .syzychat-dark-mode h6 {
+        color: #ffffff !important;
+      }
+      
+      .syzychat-dark-mode a {
+        color: #4a9eff !important;
+      }
+      
+      .syzychat-dark-mode a:hover {
+        color: #6bb6ff !important;
+      }
+      
+      .syzychat-dark-mode code {
+        background-color: #404040 !important;
+        color: #f8f8f2 !important;
+        padding: 2px 4px !important;
+        border-radius: 3px !important;
+      }
+      
+      .syzychat-dark-mode pre {
+        background-color: #404040 !important;
+        color: #f8f8f2 !important;
+        border: 1px solid #555555 !important;
+        border-radius: 4px !important;
+        padding: 10px !important;
+      }
+      
+      .syzychat-dark-mode blockquote {
+        border-left: 4px solid #4a9eff !important;
+        background-color: #2d2d2d !important;
+        color: #e0e0e0 !important;
+        padding: 10px !important;
+        margin: 10px 0 !important;
+      }
+      
+      .syzychat-dark-mode table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      
+      .syzychat-dark-mode th,
+      .syzychat-dark-mode td {
+        border: 1px solid #404040 !important;
+        padding: 8px !important;
+        text-align: left !important;
+      }
+      
+      .syzychat-dark-mode th {
+        background-color: #404040 !important;
+        color: #ffffff !important;
+        font-weight: bold !important;
+      }
+      
+      .syzychat-dark-mode tr:nth-child(even) {
+        background-color: #2d2d2d !important;
+      }
+      
+      .syzychat-dark-mode tr:nth-child(odd) {
+        background-color: #1a1a1a !important;
+      }
+    `;
+
+    // Apply dark mode class to body
+    document.body.classList.add('syzychat-dark-mode');
+  }
+
+  /**
+   * Remove dark mode styles from the page
+   */
+  removeDarkModeStyles() {
+    if (typeof document === 'undefined') {
+      return; // Not in browser environment
+    }
+
+    // Remove dark mode stylesheet
+    const darkModeStyle = document.getElementById('syzychat-dark-mode');
+    if (darkModeStyle) {
+      darkModeStyle.remove();
+    }
+
+    // Remove dark mode class from body
+    document.body.classList.remove('syzychat-dark-mode');
+  }
+
+  /**
    * Get chat status
    */
   getStatus() {
@@ -502,12 +721,14 @@ class SyzyChat {
       langChain: this.langChainConfig ? 'configured' : 'not configured',
       langGraph: this.langGraphConfig ? 'configured' : 'not configured',
       openRouter: this.options.openRouterApiKey ? 'configured' : 'not configured',
+      darkMode: this.options.enableDarkMode ? (this.options.darkMode ? 'enabled' : 'disabled') : 'not enabled',
       conversationHistory: this.conversationHistory.length,
       features: {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
         mermaid: this.options.enableMermaid,
-        html: this.options.enableHTML
+        html: this.options.enableHTML,
+        darkMode: this.options.enableDarkMode
       }
     };
   }

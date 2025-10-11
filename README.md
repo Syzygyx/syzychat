@@ -12,6 +12,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
 - **HTML Rendering** - Safely render HTML content
+- **Dark Mode** - Toggle between light and dark themes with comprehensive styling
 
 ## Installation
 
@@ -35,7 +36,9 @@ const chat = new SyzyChat({
     enableEmoji: true,
     enableMarkdown: true,
     enableMermaid: true,
-    enableHTML: true
+    enableHTML: true,
+    enableDarkMode: true,
+    darkMode: false
 });
 
 // Initialize the library
@@ -45,6 +48,9 @@ await chat.initialize();
 await chat.sendMessage('Hello :rocket: This is **markdown**!', {
     type: 'markdown'
 });
+
+// Toggle dark mode
+chat.toggleDarkMode();
 ```
 
 ## Configuration Options
@@ -67,7 +73,9 @@ const options = {
     enableEmoji: true,      // Enable emoji shortcode rendering
     enableMarkdown: true,   // Enable markdown rendering
     enableMermaid: true,    // Enable Mermaid diagram rendering
-    enableHTML: true        // Enable HTML rendering
+    enableHTML: true,       // Enable HTML rendering
+    enableDarkMode: true,   // Enable dark mode functionality
+    darkMode: false         // Start in dark mode (requires enableDarkMode: true)
 };
 
 const chat = new SyzyChat(options);
@@ -237,6 +245,37 @@ chat.onMessage((message, options) => {
 });
 ```
 
+### Dark Mode Methods
+
+#### `enableDarkMode()`
+Enable dark mode for the chat interface.
+
+```javascript
+chat.enableDarkMode();
+```
+
+#### `disableDarkMode()`
+Disable dark mode and return to light theme.
+
+```javascript
+chat.disableDarkMode();
+```
+
+#### `toggleDarkMode()`
+Toggle between light and dark modes.
+
+```javascript
+chat.toggleDarkMode();
+```
+
+#### `isDarkMode()`
+Check if dark mode is currently active.
+
+```javascript
+const isDark = chat.isDarkMode();
+console.log(isDark); // true or false
+```
+
 ### Status Methods
 
 #### `getStatus()`
@@ -250,7 +289,8 @@ console.log(status);
 //   goldenLayout: 'initialized',
 //   langChain: 'configured',
 //   openRouter: 'configured',
-//   features: { emoji: true, markdown: true, ... }
+//   darkMode: 'enabled',
+//   features: { emoji: true, markdown: true, darkMode: true, ... }
 // }
 ```
 
@@ -320,7 +360,29 @@ graph LR
 await chat.sendMessage(diagram, { type: 'mermaid' });
 ```
 
-### Example 8: LangGraph Visualizations
+### Example 8: Dark Mode
+
+```javascript
+const chat = new SyzyChat({
+    enableDarkMode: true,
+    darkMode: false  // Start in light mode
+});
+await chat.initialize();
+
+// Toggle dark mode
+chat.toggleDarkMode();
+console.log('Dark mode:', chat.isDarkMode()); // true
+
+// Check status
+const status = chat.getStatus();
+console.log('Dark mode status:', status.darkMode); // 'enabled'
+
+// Disable dark mode
+chat.disableDarkMode();
+console.log('Dark mode:', chat.isDarkMode()); // false
+```
+
+### Example 9: LangGraph Visualizations
 
 ```javascript
 const chat = new SyzyChat();

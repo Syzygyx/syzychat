@@ -145,6 +145,14 @@
         </div>
 
         <div class="demo-section">
+            <h2>🌙 Dark Mode</h2>
+            <p>Toggle between light and dark themes:</p>
+            <button onclick="demoDarkMode()">Toggle Dark Mode</button>
+            <button onclick="demoDarkModeContent()">Demo Dark Mode Content</button>
+            <div id="darkModeOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
             <h2>Message Handling</h2>
             <p>Send and process messages:</p>
             <button onclick="demoSendMessage()">Send Message</button>
@@ -161,7 +169,9 @@
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
-            enableHTML: true
+            enableHTML: true,
+            enableDarkMode: true,
+            darkMode: false
         });
 
         // Initialize and display status
@@ -178,12 +188,14 @@
                 <div class="status-item"><strong>GoldenLayout:</strong> ${status.goldenLayout}</div>
                 <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
                 <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
+                <div class="status-item"><strong>Dark Mode:</strong> ${status.darkMode}</div>
                 <div class="status-item"><strong>Features:</strong></div>
                 <div style="margin-left: 20px;">
                     <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
                     <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+                    <div>• Dark Mode: ${status.features.darkMode ? '✅' : '❌'}</div>
                 </div>
             `;
         }
@@ -292,6 +304,69 @@ This is **bold** and this is *italic*.
                 `;
             } catch (error) {
                 document.getElementById('langGraphOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        function demoDarkMode() {
+            try {
+                chat.toggleDarkMode();
+                const isDark = chat.isDarkMode();
+                const status = chat.getStatus();
+                
+                document.getElementById('darkModeOutput').innerHTML = `
+                    <strong>Dark Mode Status:</strong> ${isDark ? '🌙 Enabled' : '☀️ Disabled'}<br><br>
+                    <strong>Current Theme:</strong> ${isDark ? 'Dark' : 'Light'}<br><br>
+                    <strong>Status:</strong> ${status.darkMode}<br><br>
+                    <em>Notice how the page background and content styling changes!</em>
+                `;
+            } catch (error) {
+                document.getElementById('darkModeOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        function demoDarkModeContent() {
+            try {
+                // Create sample content to demonstrate dark mode styling
+                const sampleContent = `
+                    <div class="syzychat-html-content">
+                        <h3>Sample HTML Content</h3>
+                        <p>This is a <strong>sample paragraph</strong> with <em>various formatting</em>.</p>
+                        <ul>
+                            <li>List item 1</li>
+                            <li>List item 2</li>
+                            <li>List item 3</li>
+                        </ul>
+                        <blockquote>This is a blockquote to show dark mode styling.</blockquote>
+                        <code>console.log('Hello, Dark Mode!');</code>
+                    </div>
+                `;
+                
+                const markdownContent = chat.renderMarkdown(`
+                    # Markdown Content
+                    This is **bold text** and *italic text*.
+                    
+                    ## Code Block
+                    \`\`\`javascript
+                    function hello() {
+                        console.log('Dark mode is awesome!');
+                    }
+                    \`\`\`
+                    
+                    > This is a blockquote in markdown
+                `);
+                
+                document.getElementById('darkModeOutput').innerHTML = `
+                    <strong>Dark Mode Content Demo:</strong><br><br>
+                    ${sampleContent}
+                    <br>
+                    ${markdownContent.outerHTML}
+                `;
+            } catch (error) {
+                document.getElementById('darkModeOutput').innerHTML = `
                     <strong>Error:</strong> ${error.message}
                 `;
             }
