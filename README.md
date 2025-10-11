@@ -12,6 +12,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
 - **HTML Rendering** - Safely render HTML content
+- **File Viewer** - View PDF and Markdown files directly within the chat interface
 
 ## Installation
 
@@ -35,7 +36,8 @@ const chat = new SyzyChat({
     enableEmoji: true,
     enableMarkdown: true,
     enableMermaid: true,
-    enableHTML: true
+    enableHTML: true,
+    enableFileViewer: true
 });
 
 // Initialize the library
@@ -67,7 +69,9 @@ const options = {
     enableEmoji: true,      // Enable emoji shortcode rendering
     enableMarkdown: true,   // Enable markdown rendering
     enableMermaid: true,    // Enable Mermaid diagram rendering
-    enableHTML: true        // Enable HTML rendering
+    enableHTML: true,       // Enable HTML rendering
+    enableFileViewer: true, // Enable file viewing capabilities
+    supportedFileTypes: ['pdf', 'md', 'markdown']  // Supported file types for viewing
 };
 
 const chat = new SyzyChat(options);
@@ -188,6 +192,36 @@ graph TD
 `);
 ```
 
+#### `renderPDF(fileUrl)`
+Render a PDF file viewer.
+
+```javascript
+const viewer = chat.renderPDF('https://example.com/document.pdf');
+```
+
+#### `renderMarkdownFile(content, filename)`
+Render a Markdown file with proper formatting.
+
+```javascript
+const viewer = chat.renderMarkdownFile('# Hello\nMarkdown content', 'readme.md');
+```
+
+#### `viewFile(fileUrl, options)`
+View a file with automatic type detection. Supports PDF and Markdown files.
+
+```javascript
+// View a PDF file
+const pdfViewer = chat.viewFile('document.pdf');
+
+// View a Markdown file (content must be provided)
+const mdViewer = chat.viewFile('readme.md', {
+    content: '# Title\n\nMarkdown content here'
+});
+
+// Explicitly specify file type
+const viewer = chat.viewFile('file.pdf', { type: 'pdf' });
+```
+
 ### Event Handling
 
 #### `onMessage(handler)`
@@ -280,6 +314,39 @@ graph LR
 `;
 
 await chat.sendMessage(diagram, { type: 'mermaid' });
+```
+
+### Example 5: File Viewing
+
+```javascript
+const chat = new SyzyChat({ 
+    enableFileViewer: true,
+    enableMarkdown: true
+});
+await chat.initialize();
+
+// View a PDF file
+const pdfViewer = chat.viewFile('https://example.com/report.pdf');
+document.body.appendChild(pdfViewer);
+
+// View a Markdown file
+const markdownContent = `
+# Project Documentation
+
+## Overview
+This is a comprehensive guide to our project.
+
+### Features
+- Feature 1
+- Feature 2
+
+**Note:** This document is updated regularly.
+`;
+
+const mdViewer = chat.viewFile('documentation.md', {
+    content: markdownContent
+});
+document.body.appendChild(mdViewer);
 ```
 
 ## Demo

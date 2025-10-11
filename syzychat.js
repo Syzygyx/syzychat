@@ -8,6 +8,7 @@
  * - LangChain.js support
  * - Emoji support
  * - HTML, Markdown, and Mermaid rendering
+ * - File viewing (PDF and Markdown)
  */
 
 class SyzyChat {
