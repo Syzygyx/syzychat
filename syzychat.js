@@ -165,6 +165,7 @@ class SyzyChat {
       enableHTML: options.enableHTML !== false,
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       enableRAG: options.enableRAG !== false,
 =======
       enableSchematic: options.enableSchematic !== false,
@@ -172,6 +173,9 @@ class SyzyChat {
 =======
       enableSchematic: options.enableSchematic !== false,
 >>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
+=======
+      enableSchematic: options.enableSchematic !== false,
+>>>>>>> origin/copilot/add-schematic-editing-rendering
       ...options
     };
 
@@ -1539,6 +1543,7 @@ class SyzyChat {
         html: this.options.enableHTML,
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         rag: this.options.enableRAG
 =======
         schematic: this.options.enableSchematic
@@ -1546,6 +1551,9 @@ class SyzyChat {
 =======
         schematic: this.options.enableSchematic
 >>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
+=======
+        schematic: this.options.enableSchematic
+>>>>>>> origin/copilot/add-schematic-editing-rendering
       }
     };
 

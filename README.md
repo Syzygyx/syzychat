@@ -50,6 +50,7 @@ const chat = new SyzyChat({
     enableHTML: true,
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     enableRAG: true  // Enable RAG features
 =======
     enableSchematic: true
@@ -57,6 +58,9 @@ const chat = new SyzyChat({
 =======
     enableSchematic: true
 >>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
+=======
+    enableSchematic: true
+>>>>>>> origin/copilot/add-schematic-editing-rendering
 });
 
 // Initialize the library
@@ -125,6 +129,7 @@ const options = {
     enableHTML: true,       // Enable HTML rendering
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     enableRAG: true         // Enable RAG (Retrieval-Augmented Generation)
 =======
     enableSchematic: true   // Enable electronic schematic rendering
@@ -132,6 +137,9 @@ const options = {
 =======
     enableSchematic: true   // Enable electronic schematic rendering
 >>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
+=======
+    enableSchematic: true   // Enable electronic schematic rendering
+>>>>>>> origin/copilot/add-schematic-editing-rendering
 };
 
 const chat = new SyzyChat(options);
@@ -594,6 +602,7 @@ await chat.sendMessage(diagram, { type: 'mermaid' });
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 ### Example 5: Google Docs with Natural Language
 
 ```javascript
@@ -618,6 +627,8 @@ console.log(`Content: ${doc.document.content}`);
 =======
 =======
 >>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
+=======
+>>>>>>> origin/copilot/add-schematic-editing-rendering
 ### Example 5: Electronic Schematics
 
 ```javascript
@@ -634,9 +645,12 @@ GROUND GND
 
 await chat.sendMessage(circuit, { type: 'schematic' });
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
 =======
 >>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
+=======
+>>>>>>> origin/copilot/add-schematic-editing-rendering
 ```
 
 ## Demo
