@@ -49,6 +49,36 @@ await chat.sendMessage('Hello :rocket: This is **markdown**!', {
 
 ## Configuration Options
 
+### Secure Configuration Management
+
+SyzyChat includes built-in secure configuration management for API keys and secrets with the following features:
+
+- **Environment Variable Support** - Load configuration from environment variables (Node.js)
+- **Secret Masking** - Automatically masks sensitive values in logs
+- **Configuration Validation** - Validates URLs and detects placeholder API keys
+- **Priority System** - Options > Environment Variables
+
+#### Using Environment Variables
+
+Create a `.env` file (see `.env.example`):
+
+```bash
+SYZYCHAT_ROCKET_CHAT_URL=https://your-rocket-chat.com
+SYZYCHAT_OPEN_ROUTER_API_KEY=your-actual-api-key
+```
+
+Then initialize without passing sensitive values:
+
+```javascript
+// API keys automatically loaded from environment
+const chat = new SyzyChat({
+    enableEmoji: true,
+    enableMarkdown: true
+});
+```
+
+#### Using Options (Direct Configuration)
+
 ```javascript
 const options = {
     // Rocket.Chat configuration
@@ -72,6 +102,13 @@ const options = {
 
 const chat = new SyzyChat(options);
 ```
+
+### Security Best Practices
+
+1. **Never commit API keys** - Use environment variables or `.env` files (already in `.gitignore`)
+2. **Use `.env.example`** - Document required environment variables
+3. **Masked Logging** - All sensitive values are automatically masked in console output
+4. **Validation** - Configuration values are validated on initialization
 
 ## API Reference
 
@@ -212,8 +249,41 @@ console.log(status);
 //   goldenLayout: 'initialized',
 //   langChain: 'configured',
 //   openRouter: 'configured',
+//   openRouterKey: 'sk-o***r123',  // Masked for security
 //   features: { emoji: true, markdown: true, ... }
 // }
+```
+
+### ConfigManager Methods
+
+The `ConfigManager` class is used internally but can also be accessed directly:
+
+#### `mask(value)`
+Mask a sensitive value for safe logging.
+
+```javascript
+const configManager = new SyzyConfigManager();
+const masked = configManager.mask('sk-or-v1-secret123456');
+console.log(masked); // 'sk-o***3456'
+```
+
+#### `isSensitive(key)`
+Check if a configuration key contains sensitive information.
+
+```javascript
+configManager.isSensitive('openRouterApiKey'); // true
+configManager.isSensitive('enableEmoji');       // false
+```
+
+#### `createSafeLogObject(obj)`
+Create a logging-safe version of an object with masked sensitive values.
+
+```javascript
+const safe = configManager.createSafeLogObject({
+    openRouterApiKey: 'secret-key',
+    rocketChatUrl: 'https://chat.example.com'
+});
+// { openRouterApiKey: 'sec***key', rocketChatUrl: 'https://chat.example.com' }
 ```
 
 ## Usage Examples
@@ -249,12 +319,12 @@ const markdown = `
 await chat.sendMessage(markdown, { type: 'markdown' });
 ```
 
-### Example 3: AI-Powered Chat
+### Example 3: AI-Powered Chat (Secure Configuration)
 
 ```javascript
-const chat = new SyzyChat({
-    openRouterApiKey: 'your-key'
-});
+// Using environment variables (recommended)
+// Set SYZYCHAT_OPEN_ROUTER_API_KEY in your environment
+const chat = new SyzyChat();
 await chat.initialize();
 
 const response = await chat.sendMessage('What is quantum computing?', {
@@ -263,6 +333,7 @@ const response = await chat.sendMessage('What is quantum computing?', {
 });
 
 console.log(response);
+// API key is automatically masked in logs: "Sending message to OpenRouter AI with key: sk-o***r123"
 ```
 
 ### Example 4: Mermaid Diagrams
