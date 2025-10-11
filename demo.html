@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyzyChat Demo - LLM Chat with Pyodide</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 900px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .chat-screen {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f8f9fa;
+    }
+
+    .message {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message.user {
+      align-items: flex-end;
+    }
+
+    .message.assistant {
+      align-items: flex-start;
+    }
+
+    .message-content {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      word-wrap: break-word;
+    }
+
+    .message.user .message-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .message.assistant .message-content {
+      background: white;
+      border: 1px solid #e0e0e0;
+      color: #333;
+    }
+
+    .message-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .tool-call {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 8px 0;
+      font-size: 13px;
+      max-width: 70%;
+    }
+
+    .tool-call code {
+      display: block;
+      background: #f8f9fa;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 5px;
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+    }
+
+    .tool-result {
+      background: #d1ecf1;
+      border: 1px solid #17a2b8;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 8px 0;
+      font-size: 13px;
+      max-width: 70%;
+    }
+
+    .tool-result pre {
+      background: #f8f9fa;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 5px;
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+    }
+
+    .input-area {
+      padding: 20px;
+      background: white;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .input-container {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-container textarea {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      min-height: 50px;
+    }
+
+    .input-container textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .input-container button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .input-container button:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🌟 SyzyChat</h1>
+      <p>AI Chat with Python Code Execution via Pyodide</p>
+    </div>
+
+    <div class="chat-screen">
+      <div class="messages" id="messages">
+        <!-- Assistant Welcome Message -->
+        <div class="message assistant">
+          <div class="message-label">Assistant</div>
+          <div class="message-content">
+            Hello! I'm ready to help you. I can execute Python code using Pyodide. Try asking me to calculate something, analyze data, or generate content!
+          </div>
+        </div>
+
+        <!-- User Message -->
+        <div class="message user">
+          <div class="message-label">You</div>
+          <div class="message-content">
+            What is 2 to the power of 100?
+          </div>
+        </div>
+
+        <!-- Tool Call -->
+        <div class="tool-call">
+          <strong>🐍 Executing Python Code:</strong>
+          <code>result = 2**100
+print(f"2^100 = {result}")</code>
+        </div>
+
+        <!-- Tool Result -->
+        <div class="tool-result">
+          <strong>✅ Result:</strong>
+          <pre>Execution successful.
+Output: 2^100 = 1267650600228229401496703205376
+Result: None</pre>
+        </div>
+
+        <!-- Assistant Response -->
+        <div class="message assistant">
+          <div class="message-label">Assistant</div>
+          <div class="message-content">
+            2 to the power of 100 equals 1267650600228229401496703205376. That's a 31-digit number!
+          </div>
+        </div>
+
+        <!-- User Message 2 -->
+        <div class="message user">
+          <div class="message-label">You</div>
+          <div class="message-content">
+            Generate the first 10 Fibonacci numbers
+          </div>
+        </div>
+
+        <!-- Tool Call 2 -->
+        <div class="tool-call">
+          <strong>🐍 Executing Python Code:</strong>
+          <code>def fibonacci(n):
+    fib = [0, 1]
+    for i in range(2, n):
+        fib.append(fib[-1] + fib[-2])
+    return fib[:n]
+
+result = fibonacci(10)
+print(f"First 10 Fibonacci numbers: {result}")</code>
+        </div>
+
+        <!-- Tool Result 2 -->
+        <div class="tool-result">
+          <strong>✅ Result:</strong>
+          <pre>Execution successful.
+Output: First 10 Fibonacci numbers: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+Result: None</pre>
+        </div>
+
+        <!-- Assistant Response 2 -->
+        <div class="message assistant">
+          <div class="message-label">Assistant</div>
+          <div class="message-content">
+            Here are the first 10 Fibonacci numbers: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34. Each number is the sum of the two preceding numbers!
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-container">
+          <textarea 
+            placeholder="Ask me to calculate something, analyze data, or run Python code..."
+            rows="1"
+          ></textarea>
+          <button>Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
