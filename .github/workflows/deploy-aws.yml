@@ -33,7 +33,7 @@ jobs:
           
           echo "📋 Service Name: $SERVICE_NAME"
           
-          # Create App Runner service
+          # Create App Runner service using apprunner.yaml
           aws apprunner create-service \
             --service-name "$SERVICE_NAME" \
             --source-configuration '{
