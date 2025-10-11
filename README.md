@@ -433,14 +433,55 @@ const element = chat.renderHTML('<div>HTML content</div>');
 ```
 
 #### `renderMermaid(content)`
-Prepare Mermaid diagram for rendering.
+Render Mermaid diagrams with full support for various diagram types.
 
+**Features:**
+- Supports all Mermaid diagram types (flowchart, sequence, class, Gantt, state, etc.)
+- Automatic rendering when embedded in Markdown (```mermaid blocks)
+- Modern Mermaid API (mermaid.run) for better performance
+- Error handling with detailed error messages
+- Dark mode support with custom theme variables
+- Responsive design
+
+**Usage:**
+
+Direct rendering:
 ```javascript
 const diagram = chat.renderMermaid(`
 graph TD
-    A[Start] --> B[End]
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Success]
+    B -->|No| D[Retry]
 `);
 ```
+
+In Markdown (automatic detection):
+```javascript
+const content = chat.renderMarkdown(`
+Here's a diagram:
+
+\`\`\`mermaid
+sequenceDiagram
+    User->>App: Request
+    App->>Server: API Call
+    Server-->>App: Response
+    App-->>User: Display
+\`\`\`
+
+Text continues here.
+`);
+```
+
+**Supported Diagram Types:**
+- Flowcharts (`graph`, `flowchart`)
+- Sequence diagrams (`sequenceDiagram`)
+- Class diagrams (`classDiagram`)
+- State diagrams (`stateDiagram`, `stateDiagram-v2`)
+- Entity Relationship diagrams (`erDiagram`)
+- Gantt charts (`gantt`)
+- Pie charts (`pie`)
+- Git graphs (`gitGraph`)
+- And more...
 
 #### `renderSchematic(content)`
 Render electronic circuit schematics from text descriptions.
@@ -585,19 +626,49 @@ console.log(response);
 
 ### Example 4: Mermaid Diagrams
 
+SyzyChat now has full support for Mermaid diagrams with automatic detection in Markdown:
+
 ```javascript
-const chat = new SyzyChat({ enableMermaid: true });
+const chat = new SyzyChat({ 
+    enableMarkdown: true,
+    enableMermaid: true 
+});
 await chat.initialize();
 
-const diagram = `
+// Diagrams are automatically detected and rendered in Markdown
+const message = `
+Here's a system architecture:
+
+\`\`\`mermaid
 graph LR
-    A[Client] --> B[Server]
-    B --> C[Database]
-    C --> B
-    B --> A
+    A[Client] --> B[Load Balancer]
+    B --> C[Server 1]
+    B --> D[Server 2]
+    C --> E[Database]
+    D --> E
+\`\`\`
+
+Multiple diagram types are supported:
+
+\`\`\`mermaid
+sequenceDiagram
+    User->>App: Login Request
+    App->>Auth: Validate
+    Auth-->>App: Token
+    App-->>User: Success
+\`\`\`
 `;
 
-await chat.sendMessage(diagram, { type: 'mermaid' });
+// Render the markdown with embedded diagrams
+const rendered = chat.renderMarkdown(message);
+// Diagrams will be automatically rendered!
+
+// Or render a diagram directly
+const diagram = chat.renderMermaid(`
+graph TD
+    Start --> Process
+    Process --> End
+`);
 ```
 
 <<<<<<< HEAD
