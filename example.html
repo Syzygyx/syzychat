@@ -436,6 +436,13 @@
         </div>
 
         <div class="demo-section">
+            <h2>Electronic Schematics ⚡</h2>
+            <p>Render electronic circuit diagrams from text descriptions:</p>
+            <button onclick="demoSchematic()">Demo Schematic</button>
+            <div id="schematicOutput"></div>
+        </div>
+
+        <div class="demo-section">
             <h2>OpenRouter AI Integration</h2>
             <p>Send messages to OpenRouter AI (requires API key):</p>
             <button onclick="demoOpenRouter()">Demo OpenRouter</button>
@@ -534,6 +541,7 @@
             enableMarkdown: true,
             enableMermaid: true,
 <<<<<<< HEAD
+<<<<<<< HEAD
             enableHTML: true,
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -549,6 +557,10 @@
 =======
             enableHTML: true
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
+=======
+            enableHTML: true,
+            enableSchematic: true
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
         });
 
         // Initialize and display status
@@ -615,6 +627,7 @@
                     <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+<<<<<<< HEAD
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
                 </div>
                 <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px;">
@@ -662,6 +675,9 @@
 =======
                     <div>• RAG: ${status.features.rag ? '✅' : '❌'}</div>
 >>>>>>> origin/copilot/add-multi-conversation-rag-chat
+=======
+                    <div>• Schematic: ${status.features.schematic ? '✅' : '❌'}</div>
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
                 </div>
             `;
         }
@@ -878,6 +894,18 @@ The library supports multiple **integration points** for *maximum flexibility*.`
             const output = document.getElementById('mermaidOutput');
             output.innerHTML = '<div style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 10px;"><strong>📊 Input:</strong><pre style="background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto;">' + 
                 mermaid + '</pre></div><div style="background: white; padding: 15px; border-radius: 6px;"><strong>✨ Output:</strong><br><em style="color: #666;">In production, this would be rendered as an interactive diagram using Mermaid.js</em></div>';
+            output.appendChild(rendered);
+        }
+
+        function demoSchematic() {
+            const schematic = `# Simple LED Circuit
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND`;
+            const rendered = chat.processMessage(schematic, 'schematic');
+            const output = document.getElementById('schematicOutput');
+            output.innerHTML = '<strong>Input:</strong><pre>' + schematic + '</pre><strong>Output:</strong>';
             output.appendChild(rendered);
         }
 

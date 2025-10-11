@@ -164,10 +164,14 @@ class SyzyChat {
       enableMermaid: options.enableMermaid !== false,
       enableHTML: options.enableHTML !== false,
 <<<<<<< HEAD
+<<<<<<< HEAD
       enableRAG: options.enableRAG !== false,
 =======
       enableSchematic: options.enableSchematic !== false,
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
+=======
+      enableSchematic: options.enableSchematic !== false,
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
       ...options
     };
 
@@ -1534,10 +1538,14 @@ class SyzyChat {
         mermaid: this.options.enableMermaid,
         html: this.options.enableHTML,
 <<<<<<< HEAD
+<<<<<<< HEAD
         rag: this.options.enableRAG
 =======
         schematic: this.options.enableSchematic
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
+=======
+        schematic: this.options.enableSchematic
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
       }
     };
 

@@ -49,10 +49,14 @@ const chat = new SyzyChat({
     enableMermaid: true,
     enableHTML: true,
 <<<<<<< HEAD
+<<<<<<< HEAD
     enableRAG: true  // Enable RAG features
 =======
     enableSchematic: true
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
+=======
+    enableSchematic: true
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
 });
 
 // Initialize the library
@@ -120,10 +124,14 @@ const options = {
     enableMermaid: true,    // Enable Mermaid diagram rendering
     enableHTML: true,       // Enable HTML rendering
 <<<<<<< HEAD
+<<<<<<< HEAD
     enableRAG: true         // Enable RAG (Retrieval-Augmented Generation)
 =======
     enableSchematic: true   // Enable electronic schematic rendering
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
+=======
+    enableSchematic: true   // Enable electronic schematic rendering
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
 };
 
 const chat = new SyzyChat(options);
@@ -585,6 +593,7 @@ await chat.sendMessage(diagram, { type: 'mermaid' });
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ### Example 5: Google Docs with Natural Language
 
 ```javascript
@@ -607,6 +616,8 @@ const doc = await chat.getGoogleDoc(docId);
 console.log(`Title: ${doc.document.title}`);
 console.log(`Content: ${doc.document.content}`);
 =======
+=======
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
 ### Example 5: Electronic Schematics
 
 ```javascript
@@ -622,7 +633,10 @@ GROUND GND
 `;
 
 await chat.sendMessage(circuit, { type: 'schematic' });
+<<<<<<< HEAD
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
+=======
+>>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
 ```
 
 ## Demo
