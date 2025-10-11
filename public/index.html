@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyzyChat - Google Docs Integration Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.5rem; font-weight: 500;">SyzyChat</div>
+            <div style="font-size: 0.9rem; opacity: 0.9; font-weight: 300;">
+              Google Docs Integration Demo
+            </div>
+          </div>
+          <div id="auth-status" style="font-size: 0.85rem; background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 16px;">
+            Not Authenticated
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="message assistant">
+          <div class="message-content">
+            <strong>👋 Welcome to SyzyChat!</strong><br><br>
+            This demo shows the Google Docs integration capabilities.<br><br>
+            <strong>Available Commands:</strong><br>
+            • <code>help</code> - Show all commands<br>
+            • <code>Create a Google Doc titled "Meeting Notes"</code><br>
+            • <code>List all Google Docs</code><br>
+            • <code>Show Google Doc "Meeting Notes"</code><br>
+            • <code>Update Google Doc "Meeting Notes" with "New content"</code><br>
+            • <code>Search Google Docs "Project"</code><br>
+            • <code>Delete Google Doc "Old Notes"</code><br><br>
+            <em>Note: To use real Google Docs features, you need to configure OAuth2 credentials.</em>
+          </div>
+          <div class="message-time">Just now</div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="chat-input-wrapper">
+          <input 
+            type="text" 
+            class="chat-input" 
+            id="chatInput" 
+            placeholder="Type a command... (e.g., 'help' or 'Create a Google Doc titled Test')"
+            autocomplete="off"
+          >
+          <button class="btn-send" id="sendBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { CommandParser } from '../src/utils/commandParser.js';
+
+    // Initialize
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const parser = new CommandParser();
+
+    // Demo mode - just parse commands without executing
+    let messageCount = 1;
+
+    function addMessage(role, content) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${role}`;
+      
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'message-content';
+      contentDiv.innerHTML = content.replace(/\n/g, '<br>');
+      
+      const timeDiv = document.createElement('div');
+      timeDiv.className = 'message-time';
+      timeDiv.textContent = new Date().toLocaleTimeString();
+      
+      messageDiv.appendChild(contentDiv);
+      messageDiv.appendChild(timeDiv);
+      chatMessages.appendChild(messageDiv);
+      
+      // Scroll to bottom
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function handleMessage() {
+      const input = chatInput.value.trim();
+      if (!input) return;
+
+      // Add user message
+      addMessage('user', input);
+      chatInput.value = '';
+
+      // Parse command
+      const command = parser.parse(input);
+      
+      let response;
+      if (command.action === 'help') {
+        response = parser.getHelpText();
+      } else if (command.action === 'unknown') {
+        response = "❓ I didn't understand that command. Type 'help' to see available commands.";
+      } else {
+        response = `✅ <strong>Command Parsed Successfully!</strong><br><br>` +
+                  `<strong>Action:</strong> ${command.action}<br>` +
+                  `<strong>Parameters:</strong><br>` +
+                  `<pre style="background: #f0f0f0; padding: 8px; border-radius: 4px; margin-top: 8px;">${JSON.stringify(command.params, null, 2)}</pre><br>` +
+                  `⚠️ <em>Note: This is a demo. To execute commands, configure the library with Google OAuth credentials.</em>`;
+      }
+
+      // Add assistant response
+      setTimeout(() => {
+        addMessage('assistant', response);
+      }, 300);
+    }
+
+    // Event listeners
+    sendBtn.addEventListener('click', handleMessage);
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        handleMessage();
+      }
+    });
+
+    // Focus input
+    chatInput.focus();
+  </script>
+</body>
+</html>
