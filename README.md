@@ -4,9 +4,10 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 
 ## Features
 
+- **Extensible Chat Provider Framework** - Easily integrate multiple AI chat providers
+- **OpenRouter AI with Model Selection** - Switch between different AI models dynamically
 - **Rocket.Chat Integration** - Connect to Rocket.Chat servers
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
-- **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
@@ -28,10 +29,11 @@ Or use directly in the browser:
 ## Quick Start
 
 ```javascript
-// Initialize SyzyChat
+// Initialize SyzyChat with OpenRouter
 const chat = new SyzyChat({
     rocketChatUrl: 'https://your-rocket-chat.com',
     openRouterApiKey: 'your-api-key',
+    defaultModel: 'openai/gpt-4',  // Optional: specify default model
     enableEmoji: true,
     enableMarkdown: true,
     enableMermaid: true,
@@ -45,6 +47,12 @@ await chat.initialize();
 await chat.sendMessage('Hello :rocket: This is **markdown**!', {
     type: 'markdown'
 });
+
+// Send to AI with specific model
+const response = await chat.sendMessage('What is AI?', {
+    sendToAI: true,
+    model: 'anthropic/claude-3-opus'
+});
 ```
 
 ## Configuration Options
@@ -54,8 +62,10 @@ const options = {
     // Rocket.Chat configuration
     rocketChatUrl: 'https://demo.rocket.chat',
     
-    // OpenRouter AI API key
+    // OpenRouter AI configuration
     openRouterApiKey: 'your-api-key',
+    defaultModel: 'openai/gpt-3.5-turbo',  // Default AI model
+    defaultProvider: 'openrouter',          // Default chat provider
     
     // GoldenLayout configuration
     goldenLayoutConfig: {
@@ -111,10 +121,74 @@ Initialize the Rocket.Chat connection.
 await chat.initializeRocketChat();
 ```
 
+### Chat Provider Framework Methods
+
+#### `registerProvider(name, provider)`
+Register a custom chat provider.
+
+```javascript
+// Create a custom provider
+class MyCustomProvider extends ChatProvider {
+    async sendMessage(message, options) {
+        // Your implementation
+        return { response: 'Custom response' };
+    }
+}
+
+chat.registerProvider('mycustom', new MyCustomProvider({ apiKey: 'key' }));
+```
+
+#### `setActiveProvider(name)`
+Set the active chat provider.
+
+```javascript
+chat.setActiveProvider('openrouter');
+```
+
+#### `getActiveProvider()`
+Get the current active provider instance.
+
+```javascript
+const provider = chat.getActiveProvider();
+console.log(provider.name); // 'OpenRouter'
+```
+
+#### `getAvailableModels()`
+Get list of available models for the active provider.
+
+```javascript
+const models = await chat.getAvailableModels();
+// ['openai/gpt-4', 'openai/gpt-3.5-turbo', 'anthropic/claude-3-opus', ...]
+```
+
+#### `setModel(model)`
+Switch to a different AI model.
+
+```javascript
+chat.setModel('anthropic/claude-3-opus');
+```
+
+#### `getModel()`
+Get the current active model.
+
+```javascript
+const currentModel = chat.getModel();
+console.log(currentModel); // 'anthropic/claude-3-opus'
+```
+
+#### `sendToProvider(message, options)`
+Send a message using the active provider.
+
+```javascript
+const response = await chat.sendToProvider('Hello AI!', {
+    model: 'openai/gpt-4'  // Optional: override current model
+});
+```
+
 ### OpenRouter AI Methods
 
 #### `sendToOpenRouter(message, options)`
-Send a message to OpenRouter AI.
+Send a message to OpenRouter AI. (Deprecated: use `sendToProvider()` instead)
 
 ```javascript
 const response = await chat.sendToOpenRouter('What is AI?', {
