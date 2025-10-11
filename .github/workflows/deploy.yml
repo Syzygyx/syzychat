@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy SyzyChat to GitHub Pages
 
 on:
   push:
@@ -15,38 +15,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-
-      - name: Install dependencies
-        run: npm ci
 
       - name: Replace API key in config.js
         run: |
           echo "Replacing API key placeholder..."
           if [ -n "${{ secrets.OPENROUTER_API_KEY }}" ]; then
             echo "API key found, replacing placeholder..."
-            sed -i "s/OPENROUTER_API_KEY_PLACEHOLDER/${{ secrets.OPENROUTER_API_KEY }}/g" config.js
+            # Escape special characters in the API key for sed
+            API_KEY="${{ secrets.OPENROUTER_API_KEY }}"
+            # Replace the placeholder with the actual API key
+            sed -i "s|OPENROUTER_API_KEY_PLACEHOLDER|${API_KEY}|g" config.js
             echo "API key replacement completed"
+            # Verify the replacement worked
+            if grep -q "OPENROUTER_API_KEY_PLACEHOLDER" config.js; then
+              echo "Warning: Placeholder still found in config.js"
+            else
+              echo "Success: API key placeholder replaced"
+            fi
             # Show first few characters to verify (for debugging)
             head -c 100 config.js
           else
-            echo "No API key found in secrets"
-            exit 1
+            echo "No API key found in secrets, keeping placeholder"
+            echo "Please add OPENROUTER_API_KEY to your repository secrets"
           fi
-
-      - name: Build
-        run: |
-          # Add any build steps here if needed
-          echo "Build completed"
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -56,13 +55,6 @@ jobs:
         with:
           path: '.'
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

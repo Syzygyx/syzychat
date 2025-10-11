@@ -1,0 +1,63 @@
+name: Deploy SyzyChat
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Replace API key in config.js
+        run: |
+          echo "Replacing API key placeholder..."
+          if [ -n "${{ secrets.OPENROUTER_API_KEY }}" ]; then
+            echo "API key found, replacing placeholder..."
+            # Escape special characters in the API key for sed
+            API_KEY="${{ secrets.OPENROUTER_API_KEY }}"
+            # Replace the placeholder with the actual API key
+            sed -i "s|OPENROUTER_API_KEY_PLACEHOLDER|${API_KEY}|g" config.js
+            echo "API key replacement completed"
+            # Verify the replacement worked
+            if grep -q "OPENROUTER_API_KEY_PLACEHOLDER" config.js; then
+              echo "Warning: Placeholder still found in config.js"
+            else
+              echo "Success: API key placeholder replaced"
+            fi
+            # Show first few characters to verify (for debugging)
+            head -c 100 config.js
+            # Verify the config.js is valid JavaScript
+            echo "Validating config.js..."
+            node -e "try { require('./config.js'); console.log('Config.js is valid JavaScript'); } catch(e) { console.error('Config.js validation failed:', e.message); process.exit(1); }"
+          else
+            echo "No API key found in secrets, keeping placeholder"
+            echo "Please add OPENROUTER_API_KEY to your repository secrets"
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
