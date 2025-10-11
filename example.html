@@ -649,6 +649,13 @@
         </div>
 
         <div class="demo-section">
+            <h2>GitHub Copilot Commands</h2>
+            <p>Execute GitHub operations via LangChain.js integration:</p>
+            <button onclick="demoGitHubCommands()">Demo GitHub Commands</button>
+            <div id="githubCommandsOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
             <h2>Google Docs Integration</h2>
             <p>Interact with Google Docs using natural language commands:</p>
             <button onclick="demoGoogleDocsCreate()">Create Document</button>
@@ -1136,6 +1143,73 @@ GROUND GND`;
 <strong style="display: block; margin-top: 15px;">⚙️ Configuration:</strong>
 <pre style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-top: 10px; overflow-x: auto;">${JSON.stringify(response.config, null, 2)}</pre>
 </div>`;
+            } catch (error) {
+                output.innerHTML = `<div style="background: #f8d7da; padding: 15px; border-radius: 6px; color: #721c24;">
+                    <strong>❌ Error:</strong> ${error.message}
+                </div>`;
+            }
+        }
+
+        // GitHub Copilot Commands Demo
+        async function demoGitHubCommands() {
+            const output = document.getElementById('githubCommandsOutput');
+            output.innerHTML = '<div style="color: #666;">⏳ Testing GitHub Copilot commands...</div>';
+            
+            // Configure LangChain with GitHub integration (demo mode)
+            chat.configureLangChain({
+                model: 'gpt-3.5-turbo',
+                temperature: 0.7,
+                maxTokens: 500,
+                enableGitHubCommands: true,
+                githubToken: 'demo-token-not-real',
+                githubOwner: 'example-owner',
+                githubRepo: 'example-repo'
+            });
+
+            try {
+                // Demo: Show command usage without making actual API calls
+                const demoCommands = [
+                    {
+                        cmd: '/create-pr New Feature | Add awesome feature | main | feature-branch',
+                        desc: 'Create a new pull request'
+                    },
+                    {
+                        cmd: '/review-pr 123 | Looks good to me! LGTM 👍',
+                        desc: 'Review pull request #123'
+                    },
+                    {
+                        cmd: '/fix-issue 456 | Working on this issue now',
+                        desc: 'Comment on issue #456'
+                    }
+                ];
+
+                let htmlOutput = '<div style="background: white; padding: 20px; border-radius: 6px;">';
+                htmlOutput += '<h3 style="margin-top: 0;">📋 Available GitHub Commands</h3>';
+                htmlOutput += '<div style="background: #e8f4fd; padding: 15px; border-radius: 4px; margin-bottom: 20px;">';
+                htmlOutput += '<strong>ℹ️ Configuration Required:</strong><br>';
+                htmlOutput += 'To use GitHub commands, configure LangChain with:<br>';
+                htmlOutput += '<code style="display: block; margin-top: 10px; padding: 10px; background: white; border-radius: 4px;">chat.configureLangChain({<br>';
+                htmlOutput += '&nbsp;&nbsp;enableGitHubCommands: true,<br>';
+                htmlOutput += '&nbsp;&nbsp;githubToken: "your-github-token",<br>';
+                htmlOutput += '&nbsp;&nbsp;githubOwner: "your-username",<br>';
+                htmlOutput += '&nbsp;&nbsp;githubRepo: "your-repo"<br>';
+                htmlOutput += '});</code>';
+                htmlOutput += '</div>';
+
+                demoCommands.forEach((item, index) => {
+                    htmlOutput += `<div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 4px;">`;
+                    htmlOutput += `<strong style="color: #667eea;">Command ${index + 1}:</strong> ${item.desc}<br>`;
+                    htmlOutput += `<code style="display: block; margin-top: 10px; padding: 10px; background: white; border-radius: 4px; word-break: break-all;">${item.cmd}</code>`;
+                    htmlOutput += `</div>`;
+                });
+
+                htmlOutput += '<div style="background: #fff3cd; padding: 15px; border-radius: 4px; color: #856404; margin-top: 20px;">';
+                htmlOutput += '<strong>⚠️ Note:</strong> This is a demo showing command syntax. ';
+                htmlOutput += 'Actual GitHub API calls require valid credentials and will interact with real repositories.';
+                htmlOutput += '</div>';
+                htmlOutput += '</div>';
+
+                output.innerHTML = htmlOutput;
             } catch (error) {
                 output.innerHTML = `<div style="background: #f8d7da; padding: 15px; border-radius: 6px; color: #721c24;">
                     <strong>❌ Error:</strong> ${error.message}

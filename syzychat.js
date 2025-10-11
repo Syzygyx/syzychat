@@ -257,6 +257,11 @@ class SyzyChat {
       model: config.model || 'gpt-3.5-turbo',
       temperature: config.temperature || 0.7,
       maxTokens: config.maxTokens || 1000,
+      // GitHub Copilot integration
+      githubToken: config.githubToken || '',
+      githubOwner: config.githubOwner || '',
+      githubRepo: config.githubRepo || '',
+      enableGitHubCommands: config.enableGitHubCommands || false,
       ...config
     };
     return this;
@@ -558,6 +563,11 @@ class SyzyChat {
 
     console.log('Processing message with LangChain.js...');
     
+    // Check if this is a GitHub Copilot command
+    if (this.langChainConfig.enableGitHubCommands && this._isGitHubCommand(message)) {
+      return await this._processGitHubCommand(message);
+    }
+    
     // Placeholder for LangChain.js integration
     const response = {
       input: message,
@@ -566,6 +576,242 @@ class SyzyChat {
     };
 
     return response;
+  }
+
+  /**
+   * Check if message is a GitHub Copilot command
+   */
+  _isGitHubCommand(message) {
+    const commands = ['/create-pr', '/review-pr', '/fix-issue'];
+    return commands.some(cmd => message.trim().toLowerCase().startsWith(cmd));
+  }
+
+  /**
+   * Process GitHub Copilot commands
+   */
+  async _processGitHubCommand(message) {
+    const trimmedMessage = message.trim();
+    const parts = trimmedMessage.split(/\s+/);
+    const command = parts[0].toLowerCase();
+    
+    try {
+      let result;
+      
+      switch (command) {
+        case '/create-pr':
+          result = await this._handleCreatePR(parts.slice(1).join(' '));
+          break;
+        case '/review-pr':
+          result = await this._handleReviewPR(parts.slice(1).join(' '));
+          break;
+        case '/fix-issue':
+          result = await this._handleFixIssue(parts.slice(1).join(' '));
+          break;
+        default:
+          throw new Error(`Unknown GitHub command: ${command}`);
+      }
+      
+      return {
+        input: message,
+        output: result.message,
+        type: 'github-command',
+        command: command,
+        data: result.data,
+        config: this.langChainConfig
+      };
+    } catch (error) {
+      return {
+        input: message,
+        output: `Error executing GitHub command: ${error.message}`,
+        type: 'github-command-error',
+        command: command,
+        error: error.message,
+        config: this.langChainConfig
+      };
+    }
+  }
+
+  /**
+   * Handle /create-pr command
+   */
+  async _handleCreatePR(args) {
+    if (!this.langChainConfig.githubToken) {
+      throw new Error('GitHub token not configured. Set githubToken in configureLangChain().');
+    }
+    
+    // Parse arguments: /create-pr <title> | <body> | <base> | <head>
+    const argParts = args.split('|').map(p => p.trim());
+    const title = argParts[0] || 'New Pull Request';
+    const body = argParts[1] || 'Pull request created via SyzyChat';
+    const base = argParts[2] || 'main';
+    const head = argParts[3];
+    
+    if (!head) {
+      throw new Error('Branch name (head) is required. Usage: /create-pr <title> | <body> | <base> | <head>');
+    }
+    
+    const result = await this._createPullRequest({
+      title,
+      body,
+      base,
+      head
+    });
+    
+    return {
+      message: `✅ Pull request created successfully!\n\nTitle: ${title}\nURL: ${result.html_url}\nNumber: #${result.number}`,
+      data: result
+    };
+  }
+
+  /**
+   * Handle /review-pr command
+   */
+  async _handleReviewPR(args) {
+    if (!this.langChainConfig.githubToken) {
+      throw new Error('GitHub token not configured. Set githubToken in configureLangChain().');
+    }
+    
+    // Parse arguments: /review-pr <pr_number> | <comment>
+    const argParts = args.split('|').map(p => p.trim());
+    const prNumber = parseInt(argParts[0]);
+    const comment = argParts[1] || 'Review completed via SyzyChat';
+    
+    if (!prNumber || isNaN(prNumber)) {
+      throw new Error('Valid PR number is required. Usage: /review-pr <pr_number> | <comment>');
+    }
+    
+    const result = await this._reviewPullRequest(prNumber, comment);
+    
+    return {
+      message: `✅ Review submitted for PR #${prNumber}!\n\nComment: ${comment}\nReview ID: ${result.id}`,
+      data: result
+    };
+  }
+
+  /**
+   * Handle /fix-issue command
+   */
+  async _handleFixIssue(args) {
+    if (!this.langChainConfig.githubToken) {
+      throw new Error('GitHub token not configured. Set githubToken in configureLangChain().');
+    }
+    
+    // Parse arguments: /fix-issue <issue_number> | <comment>
+    const argParts = args.split('|').map(p => p.trim());
+    const issueNumber = parseInt(argParts[0]);
+    const comment = argParts[1] || 'Working on fixing this issue via SyzyChat';
+    
+    if (!issueNumber || isNaN(issueNumber)) {
+      throw new Error('Valid issue number is required. Usage: /fix-issue <issue_number> | <comment>');
+    }
+    
+    const result = await this._commentOnIssue(issueNumber, comment);
+    
+    return {
+      message: `✅ Comment added to issue #${issueNumber}!\n\nComment: ${comment}\nComment ID: ${result.id}`,
+      data: result
+    };
+  }
+
+  /**
+   * Create a pull request on GitHub
+   */
+  async _createPullRequest(params) {
+    const { title, body, base, head } = params;
+    const { githubToken, githubOwner, githubRepo } = this.langChainConfig;
+    
+    if (!githubOwner || !githubRepo) {
+      throw new Error('GitHub owner and repo must be configured.');
+    }
+    
+    const url = `https://api.github.com/repos/${githubOwner}/${githubRepo}/pulls`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `token ${githubToken}`,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        title,
+        body,
+        base,
+        head
+      })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `GitHub API error: ${response.status}`);
+    }
+    
+    return await response.json();
+  }
+
+  /**
+   * Review a pull request on GitHub
+   */
+  async _reviewPullRequest(prNumber, comment) {
+    const { githubToken, githubOwner, githubRepo } = this.langChainConfig;
+    
+    if (!githubOwner || !githubRepo) {
+      throw new Error('GitHub owner and repo must be configured.');
+    }
+    
+    const url = `https://api.github.com/repos/${githubOwner}/${githubRepo}/pulls/${prNumber}/reviews`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `token ${githubToken}`,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        body: comment,
+        event: 'COMMENT'
+      })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `GitHub API error: ${response.status}`);
+    }
+    
+    return await response.json();
+  }
+
+  /**
+   * Comment on a GitHub issue
+   */
+  async _commentOnIssue(issueNumber, comment) {
+    const { githubToken, githubOwner, githubRepo } = this.langChainConfig;
+    
+    if (!githubOwner || !githubRepo) {
+      throw new Error('GitHub owner and repo must be configured.');
+    }
+    
+    const url = `https://api.github.com/repos/${githubOwner}/${githubRepo}/issues/${issueNumber}/comments`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `token ${githubToken}`,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        body: comment
+      })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `GitHub API error: ${response.status}`);
+    }
+    
+    return await response.json();
   }
 
   /**
