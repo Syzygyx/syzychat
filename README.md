@@ -21,6 +21,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
 - **Electronic Schematics** - Generate and view circuit diagrams from text descriptions
+- **Molecular Visualization** - Display 2D and 3D molecular structures with support for SMILES, PDB, and UniProt
 - **HTML Rendering** - Safely render HTML content
 
 ## Installation
@@ -48,19 +49,9 @@ const chat = new SyzyChat({
     enableMarkdown: true,
     enableMermaid: true,
     enableHTML: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
+    enableSchematic: true,
+    enableMolecule: true,
     enableRAG: true  // Enable RAG features
-=======
-    enableSchematic: true
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> origin/copilot/add-schematic-editing-rendering
 });
 
 // Initialize the library
@@ -127,19 +118,9 @@ const options = {
     enableMarkdown: true,   // Enable markdown rendering
     enableMermaid: true,    // Enable Mermaid diagram rendering
     enableHTML: true,       // Enable HTML rendering
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
+    enableSchematic: true,  // Enable electronic schematic rendering
+    enableMolecule: true,   // Enable molecular visualization (2D/3D)
     enableRAG: true         // Enable RAG (Retrieval-Augmented Generation)
-=======
-    enableSchematic: true   // Enable electronic schematic rendering
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true   // Enable electronic schematic rendering
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true   // Enable electronic schematic rendering
->>>>>>> origin/copilot/add-schematic-editing-rendering
 };
 
 const chat = new SyzyChat(options);
@@ -505,6 +486,47 @@ Supported component types:
 - `GROUND` or `GND` - Ground connection
 - Custom components are rendered as generic boxes
 
+#### `renderMolecule(content)`
+Render 2D and 3D molecular structures with support for SMILES, PDB, and UniProt.
+
+```javascript
+const molecule = chat.renderMolecule(`
+name: Limonene
+type: 2d
+source: smiles
+smiles: CC(=C)C1CCC(=C)CC1
+controls: true
+`);
+```
+
+**Configuration Options:**
+- `name:` - Name of the molecule (displayed as title)
+- `type:` - Visualization type: `2d` or `3d`
+- `source:` - Data source: `smiles`, `pdb`, or `uniprot`
+- `smiles:` - SMILES string for the molecule
+- `pdb:` - PDB ID or file content
+- `uniprot:` - UniProt protein ID
+- `controls:` - Show/hide interactive controls (`true` or `false`)
+
+**Features:**
+- 2D/3D view toggle button
+- Auto-rotation control (3D view)
+- Built-in 2D renderer for common molecules (limonene, etc.)
+- Integration with 3Dmol.js for advanced 3D visualization
+- Support for protein-ligand docking visualization
+- PDB and UniProt database integration
+
+**Example - PDB Protein Docking:**
+```javascript
+const pdbMolecule = chat.renderMolecule(`
+name: Protein-Ligand Complex
+type: 3d
+source: pdb
+pdb: 1ABC
+controls: true
+`);
+```
+
 ### Event Handling
 
 #### `onMessage(handler)`
@@ -715,13 +737,61 @@ GROUND GND
 `;
 
 await chat.sendMessage(circuit, { type: 'schematic' });
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
->>>>>>> origin/copilot/add-schematic-editing-rendering
+```
+
+### Example 6: Molecular Visualization
+
+SyzyChat supports 2D and 3D molecular structure visualization with support for SMILES strings, PDB files, and UniProt integration.
+
+```javascript
+const chat = new SyzyChat({ enableMolecule: true });
+await chat.initialize();
+
+// Display limonene in 2D
+const limonene = `
+name: Limonene
+type: 2d
+source: smiles
+smiles: CC(=C)C1CCC(=C)CC1
+controls: true
+`;
+
+await chat.sendMessage(limonene, { type: 'molecule' });
+
+// Display protein-ligand docking from PDB
+const proteinDocking = `
+name: Protein-Ligand Complex
+type: 3d
+source: pdb
+pdb: 1ABC
+controls: true
+`;
+
+await chat.sendMessage(proteinDocking, { type: 'molecule' });
+
+// Load protein structure from UniProt
+const uniprotProtein = `
+name: Protein Structure
+type: 3d
+source: uniprot
+uniprot: P12345
+controls: true
+`;
+
+await chat.sendMessage(uniprotProtein, { type: 'molecule' });
+```
+
+**Features:**
+- Toggle between 2D and 3D views
+- Interactive controls (rotation, zoom)
+- Support for SMILES strings
+- PDB file integration
+- UniProt protein database support
+- Ligand-protein docking visualization
+
+**Note:** For full 3D visualization support, include the 3Dmol.js library:
+```html
+<script src="https://3dmol.csb.pitt.edu/build/3Dmol-min.js"></script>
 ```
 
 ## Demo
@@ -744,6 +814,7 @@ SyzyChat works in all modern browsers that support ES6+:
 - `marked` - Markdown parsing
 - `mermaid` - Mermaid diagram rendering
 - `emoji-regex` - Emoji detection and handling
+- `3Dmol.js` - (Optional) For 3D molecular visualization
 
 ## License
 

@@ -150,12 +150,34 @@
         .syzychat-html-content,
         .syzychat-markdown-content,
         .syzychat-mermaid-content,
-        .syzychat-schematic-content {
+        .syzychat-schematic-content,
+        .syzychat-molecule-content {
             padding: 15px;
             background: #e8f4fd;
             border-radius: 6px;
             margin: 10px 0;
             border-left: 4px solid #667eea;
+        }
+        
+        .molecule-viewer-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .molecule-controls button {
+            transition: all 0.2s;
+        }
+        
+        .molecule-controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .molecule-viewer {
+            position: relative;
+            overflow: hidden;
         }
         .status {
             background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
@@ -519,6 +541,11 @@
                     <h4>Flexible Layout</h4>
                     <p>GoldenLayout support</p>
                 </div>
+                <div class="feature-card">
+                    <div class="icon">🧬</div>
+                    <h4>Molecules</h4>
+                    <p>2D/3D molecular visualization</p>
+                </div>
             </div>
         </div>
 
@@ -605,6 +632,15 @@
             <p>Render electronic circuit diagrams from text descriptions:</p>
             <button onclick="demoSchematic()">Demo Schematic</button>
             <div id="schematicOutput"></div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Molecular Visualization 🧬</h2>
+            <p>Display 2D and 3D molecular structures with interactive controls:</p>
+            <button onclick="demoMoleculeLimonene()">Demo Limonene</button>
+            <button onclick="demoMoleculePDB()">Demo PDB Docking</button>
+            <button onclick="demoMoleculeUniProt()">Demo UniProt</button>
+            <div id="moleculeOutput"></div>
         </div>
 
         <div class="demo-section">
@@ -705,31 +741,10 @@
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
             enableHTML: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-            goldenLayoutConfig: {
-                container: '#layout-container'
-            }
-=======
+            enableSchematic: true,
+            enableMolecule: true,
             enableRAG: true
->>>>>>> 6c90828 (Changes before error encountered)
-=======
-            enableRAG: true
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
-=======
-            enableHTML: true
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-            enableHTML: true,
-            enableSchematic: true
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-            enableSchematic: true
->>>>>>> origin/copilot/add-schematic-editing-rendering
         });
 
         // Initialize and display status
@@ -804,6 +819,7 @@
 >>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
 =======
                     <div>• Schematic: ${status.features.schematic ? '✅' : '❌'}</div>
+                    <div>• Molecule: ${status.features.molecule ? '✅' : '❌'}</div>
 >>>>>>> origin/copilot/add-schematic-editing-rendering
                 </div>
                 <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px;">
@@ -853,6 +869,7 @@
 >>>>>>> origin/copilot/add-multi-conversation-rag-chat
 =======
                     <div>• Schematic: ${status.features.schematic ? '✅' : '❌'}</div>
+                    <div>• Molecule: ${status.features.molecule ? '✅' : '❌'}</div>
 >>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
                 </div>
             `;
@@ -1082,6 +1099,43 @@ GROUND GND`;
             const rendered = chat.processMessage(schematic, 'schematic');
             const output = document.getElementById('schematicOutput');
             output.innerHTML = '<strong>Input:</strong><pre>' + schematic + '</pre><strong>Output:</strong>';
+            output.appendChild(rendered);
+        }
+
+        // Molecular Visualization Demos
+        function demoMoleculeLimonene() {
+            const moleculeData = `name: Limonene
+type: 2d
+source: smiles
+smiles: CC(=C)C1CCC(=C)CC1
+controls: true`;
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('moleculeOutput');
+            output.innerHTML = '<strong>Limonene Molecular Structure:</strong>';
+            output.appendChild(rendered);
+        }
+
+        function demoMoleculePDB() {
+            const moleculeData = `name: Protein-Ligand Docking
+type: 3d
+source: pdb
+pdb: 1ABC
+controls: true`;
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('moleculeOutput');
+            output.innerHTML = '<strong>PDB Protein-Ligand Docking:</strong>';
+            output.appendChild(rendered);
+        }
+
+        function demoMoleculeUniProt() {
+            const moleculeData = `name: Protein from UniProt
+type: 3d
+source: uniprot
+uniprot: P12345
+controls: true`;
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('moleculeOutput');
+            output.innerHTML = '<strong>UniProt Protein Structure:</strong>';
             output.appendChild(rendered);
         }
 

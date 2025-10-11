@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat Molecular Visualization Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .test-section h2 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+        .syzychat-molecule-content {
+            margin: 20px 0;
+        }
+        .molecule-viewer-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .molecule-controls button {
+            transition: all 0.2s;
+        }
+        .molecule-controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .status {
+            padding: 15px;
+            background: #e8f4fd;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        .status-item {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+        }
+        .status-item strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧬 SyzyChat Molecular Visualization Test</h1>
+        
+        <div class="status" id="status">
+            <strong>Status:</strong> Initializing...
+        </div>
+
+        <div class="test-section">
+            <h2>Test 1: Limonene 2D Structure</h2>
+            <p>Display the 2D molecular structure of limonene (a terpene found in citrus fruits).</p>
+            <button onclick="testLimonene2D()">Render Limonene 2D</button>
+            <div class="output" id="output1"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 2: Generic Molecule 2D</h2>
+            <p>Display a generic 2D molecular structure.</p>
+            <button onclick="testGenericMolecule()">Render Generic Molecule</button>
+            <div class="output" id="output2"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 3: PDB Protein (3D Placeholder)</h2>
+            <p>Display a PDB protein structure (placeholder when 3Dmol.js is not loaded).</p>
+            <button onclick="testPDBMolecule()">Render PDB Structure</button>
+            <div class="output" id="output3"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 4: UniProt Protein (3D Placeholder)</h2>
+            <p>Display a UniProt protein structure (placeholder when 3Dmol.js is not loaded).</p>
+            <button onclick="testUniProtMolecule()">Render UniProt Structure</button>
+            <div class="output" id="output4"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 5: Toggle 2D/3D View</h2>
+            <p>Test the view toggle functionality.</p>
+            <button onclick="testToggleView()">Render with Toggle</button>
+            <div class="output" id="output5"></div>
+        </div>
+    </div>
+
+    <script src="syzychat.js"></script>
+    <script>
+        // Initialize SyzyChat
+        const chat = new SyzyChat({
+            enableMolecule: true,
+            enableEmoji: true
+        });
+
+        async function init() {
+            await chat.initialize();
+            const status = chat.getStatus();
+            document.getElementById('status').innerHTML = `
+                <div class="status-item"><strong>SyzyChat Initialized:</strong> ✅</div>
+                <div class="status-item"><strong>Molecular Visualization:</strong> ${status.features.molecule ? '✅ Enabled' : '❌ Disabled'}</div>
+                <div class="status-item"><strong>3Dmol.js Loaded:</strong> ${typeof $3Dmol !== 'undefined' ? '✅ Yes' : '⚠️ No (will use placeholders for 3D)'}</div>
+            `;
+        }
+
+        function testLimonene2D() {
+            const moleculeData = `name: Limonene
+type: 2d
+source: smiles
+smiles: limonene
+controls: true`;
+            
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('output1');
+            output.innerHTML = '';
+            output.appendChild(rendered);
+        }
+
+        function testGenericMolecule() {
+            const moleculeData = `name: Cyclobutane
+type: 2d
+source: smiles
+data: C1CCC1
+controls: true`;
+            
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('output2');
+            output.innerHTML = '';
+            output.appendChild(rendered);
+        }
+
+        function testPDBMolecule() {
+            const moleculeData = `name: Hemoglobin
+type: 3d
+source: pdb
+pdb: 1HHO
+controls: true`;
+            
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('output3');
+            output.innerHTML = '';
+            output.appendChild(rendered);
+        }
+
+        function testUniProtMolecule() {
+            const moleculeData = `name: Insulin
+type: 3d
+source: uniprot
+uniprot: P01308
+controls: true`;
+            
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('output4');
+            output.innerHTML = '';
+            output.appendChild(rendered);
+        }
+
+        function testToggleView() {
+            const moleculeData = `name: Benzene
+type: 2d
+source: smiles
+data: c1ccccc1
+controls: true`;
+            
+            const rendered = chat.processMessage(moleculeData, 'molecule');
+            const output = document.getElementById('output5');
+            output.innerHTML = '<p><em>Click the "3D" button to toggle between 2D and 3D views.</em></p>';
+            output.appendChild(rendered);
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
