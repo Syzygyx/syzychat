@@ -93,6 +93,74 @@
             color: #e0e0e0 !important;
         }
 
+        .lm_header .lm_controls {
+            background: #404040 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown:before {
+            color: #e0e0e0 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown:after {
+            color: #e0e0e0 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown:hover {
+            background: #555 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list {
+            background: #2d2d2d !important;
+            border: 1px solid #555 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item {
+            color: #e0e0e0 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:hover {
+            background: #555 !important;
+        }
+
+        /* Control buttons styling */
+        .lm_header .lm_controls .lm_tabdropdown:before {
+            content: "⋮" !important;
+            font-size: 16px !important;
+            line-height: 1 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown:after {
+            display: none !important;
+        }
+
+        /* Individual control buttons */
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:before {
+            color: #e0e0e0 !important;
+            font-size: 12px !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="close"]:before {
+            content: "✕" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="maximise"]:before {
+            content: "⧠" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="minimise"]:before {
+            content: "⊟" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="popout"]:before {
+            content: "⧉" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="popin"]:before {
+            content: "⧈" !important;
+        }
+
         .chat-panel {
             display: flex;
             flex-direction: column;
@@ -472,6 +540,7 @@
         // Debug API key loading
         console.log('API Key loaded:', chat.options.openRouterApiKey ? 'Yes' : 'No');
         console.log('Config available:', window.SYZYCHAT_CONFIG ? 'Yes' : 'No');
+        console.log('API Key value:', chat.options.openRouterApiKey ? chat.options.openRouterApiKey.substring(0, 10) + '...' : 'None');
 
         let layout;
         let currentConversation = [];

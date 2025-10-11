@@ -31,10 +31,17 @@ jobs:
 
       - name: Replace API key in config.js
         run: |
-          # Replace the placeholder with the actual API key from secrets
-          sed -i "s/OPENROUTER_API_KEY_PLACEHOLDER/${{ secrets.OPENROUTER_API_KEY }}/g" config.js
-          # Also replace the hardcoded key with the secret
-          sed -i "s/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/${{ secrets.OPENROUTER_API_KEY }}/g" config.js
+          echo "Replacing API key placeholder..."
+          if [ -n "${{ secrets.OPENROUTER_API_KEY }}" ]; then
+            echo "API key found, replacing placeholder..."
+            sed -i "s/OPENROUTER_API_KEY_PLACEHOLDER/${{ secrets.OPENROUTER_API_KEY }}/g" config.js
+            echo "API key replacement completed"
+            # Show first few characters to verify (for debugging)
+            head -c 100 config.js
+          else
+            echo "No API key found in secrets"
+            exit 1
+          fi
 
       - name: Build
         run: |
