@@ -59,16 +59,15 @@ const ALLOWED_FILE_TYPES = [
 ];
 
 // Configure multer for file uploads
+// Use a temporary location and move file to project directory after upload
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const projectId = req.body.projectId || 'default';
-    const projectDir = path.join(UPLOAD_DIR, projectId);
-    
-    if (!fs.existsSync(projectDir)) {
-      fs.mkdirSync(projectDir, { recursive: true });
+    // Store in temp directory first
+    const tempDir = path.join(UPLOAD_DIR, 'temp');
+    if (!fs.existsSync(tempDir)) {
+      fs.mkdirSync(tempDir, { recursive: true });
     }
-    
-    cb(null, projectDir);
+    cb(null, tempDir);
   },
   filename: (req, file, cb) => {
     // Sanitize filename
@@ -155,6 +154,17 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
     }
 
     const projectId = req.body.projectId || 'default';
+    const projectDir = path.join(UPLOAD_DIR, projectId);
+    
+    // Create project directory if it doesn't exist
+    if (!fs.existsSync(projectDir)) {
+      fs.mkdirSync(projectDir, { recursive: true });
+    }
+    
+    // Move file from temp to project directory
+    const tempPath = req.file.path;
+    const finalPath = path.join(projectDir, req.file.filename);
+    fs.renameSync(tempPath, finalPath);
     
     res.json({
       success: true,
