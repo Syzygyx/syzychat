@@ -33,7 +33,7 @@ jobs:
           
           echo "📋 Service Name: $SERVICE_NAME"
           
-          # Create App Runner service using apprunner.yaml
+          # Create App Runner service with GitHub App authentication
           aws apprunner create-service \
             --service-name "$SERVICE_NAME" \
             --source-configuration '{
@@ -57,6 +57,9 @@ jobs:
                     }
                   }
                 }
+              },
+              "AuthenticationConfiguration": {
+                "ConnectionArn": "'"${{ secrets.APP_RUNNER_CONNECTION_ARN }}"'"
               }
             }' \
             --instance-configuration '{
