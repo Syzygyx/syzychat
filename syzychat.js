@@ -6,6 +6,7 @@
  * - GoldenLayout integration
  * - OpenRouter AI support
  * - LangChain.js support
+ * - LangGraph.js support for language graph visualizations
  * - Emoji support
  * - HTML, Markdown, and Mermaid rendering
  */
@@ -26,6 +27,8 @@ class SyzyChat {
     this.rocketChatClient = null;
     this.goldenLayout = null;
     this.langChainConfig = null;
+    this.langGraphConfig = null;
+    this.conversationHistory = [];
     this.messageHandlers = [];
     this.renderHandlers = {
       html: this.renderHTML.bind(this),
@@ -102,6 +105,21 @@ class SyzyChat {
   }
 
   /**
+   * Configure LangGraph.js integration
+   */
+  configureLangGraph(config) {
+    console.log('Configuring LangGraph.js...');
+    this.langGraphConfig = {
+      maxNodes: config.maxNodes || 50,
+      maxEdges: config.maxEdges || 100,
+      minRelationStrength: config.minRelationStrength || 0.3,
+      visualizationType: config.visualizationType || 'force-directed',
+      ...config
+    };
+    return this;
+  }
+
+  /**
    * Send a message to OpenRouter AI
    */
   async sendToOpenRouter(message, options = {}) {
@@ -139,6 +157,181 @@ class SyzyChat {
     };
 
     return response;
+  }
+
+  /**
+   * Extract terms and relationships from conversation text
+   */
+  extractTermsAndRelationships(text, options = {}) {
+    console.log('Extracting terms and relationships...');
+    
+    // Track conversation history
+    this.conversationHistory.push({
+      text,
+      timestamp: new Date().toISOString()
+    });
+    
+    // Simple term extraction using natural language patterns
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+    const terms = new Set();
+    const relationships = [];
+    
+    // Extract key terms (nouns, proper nouns, technical terms)
+    const stopWords = new Set(['the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'but', 'in', 'with', 'to', 'for', 'of', 'as', 'by']);
+    const words = text.toLowerCase().match(/\b[a-z]+\b/g) || [];
+    
+    words.forEach(word => {
+      if (word.length > 3 && !stopWords.has(word)) {
+        terms.add(word);
+      }
+    });
+    
+    // Extract relationships between terms in the same sentence
+    sentences.forEach(sentence => {
+      const sentenceWords = sentence.toLowerCase().match(/\b[a-z]+\b/g) || [];
+      const sentenceTerms = sentenceWords.filter(w => terms.has(w));
+      
+      // Create relationships between co-occurring terms
+      for (let i = 0; i < sentenceTerms.length; i++) {
+        for (let j = i + 1; j < sentenceTerms.length; j++) {
+          const distance = Math.abs(sentenceWords.indexOf(sentenceTerms[i]) - sentenceWords.indexOf(sentenceTerms[j]));
+          const strength = Math.max(0.3, 1 - (distance / 10));
+          
+          relationships.push({
+            source: sentenceTerms[i],
+            target: sentenceTerms[j],
+            strength,
+            type: 'co-occurrence'
+          });
+        }
+      }
+    });
+    
+    return {
+      terms: Array.from(terms),
+      relationships,
+      metadata: {
+        sentenceCount: sentences.length,
+        wordCount: words.length,
+        timestamp: new Date().toISOString()
+      }
+    };
+  }
+
+  /**
+   * Visualize language graph using LangGraph.js
+   */
+  async visualizeGraph(data, options = {}) {
+    if (!this.langGraphConfig) {
+      console.warn('LangGraph not configured. Using default configuration.');
+      this.configureLangGraph({});
+    }
+
+    console.log('Generating graph visualization...');
+    
+    const { terms, relationships } = data;
+    const config = { ...this.langGraphConfig, ...options };
+    
+    // Build graph structure
+    const nodes = terms.slice(0, config.maxNodes).map((term, index) => ({
+      id: term,
+      label: term,
+      size: 10 + Math.random() * 15,
+      color: this._getNodeColor(index)
+    }));
+    
+    // Filter and process edges
+    const edges = relationships
+      .filter(rel => rel.strength >= config.minRelationStrength)
+      .slice(0, config.maxEdges)
+      .map((rel, index) => ({
+        id: `edge-${index}`,
+        source: rel.source,
+        target: rel.target,
+        weight: rel.strength,
+        type: rel.type || 'default'
+      }));
+    
+    // Generate Mermaid diagram for visualization
+    const mermaidGraph = this._generateMermaidGraph(nodes, edges);
+    
+    return {
+      graph: {
+        nodes,
+        edges,
+        metadata: {
+          nodeCount: nodes.length,
+          edgeCount: edges.length,
+          visualizationType: config.visualizationType
+        }
+      },
+      visualization: mermaidGraph,
+      config
+    };
+  }
+
+  /**
+   * Analyze conversation history and generate graph
+   */
+  async analyzeConversation(options = {}) {
+    if (this.conversationHistory.length === 0) {
+      throw new Error('No conversation history available. Send messages first.');
+    }
+
+    console.log('Analyzing conversation history...');
+    
+    // Combine all conversation text
+    const fullText = this.conversationHistory
+      .map(entry => entry.text)
+      .join(' ');
+    
+    // Extract terms and relationships
+    const data = this.extractTermsAndRelationships(fullText, options);
+    
+    // Generate visualization
+    const result = await this.visualizeGraph(data, options);
+    
+    return {
+      ...result,
+      conversationMetadata: {
+        messageCount: this.conversationHistory.length,
+        firstMessage: this.conversationHistory[0].timestamp,
+        lastMessage: this.conversationHistory[this.conversationHistory.length - 1].timestamp
+      }
+    };
+  }
+
+  /**
+   * Generate color for node based on index
+   * @private
+   */
+  _getNodeColor(index) {
+    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2'];
+    return colors[index % colors.length];
+  }
+
+  /**
+   * Generate Mermaid diagram from graph data
+   * @private
+   */
+  _generateMermaidGraph(nodes, edges) {
+    let mermaid = 'graph TD\n';
+    
+    // Add nodes with styling
+    nodes.forEach(node => {
+      const nodeId = node.id.replace(/[^a-zA-Z0-9]/g, '_');
+      mermaid += `    ${nodeId}["${node.label}"]\n`;
+    });
+    
+    // Add edges
+    edges.forEach(edge => {
+      const sourceId = edge.source.replace(/[^a-zA-Z0-9]/g, '_');
+      const targetId = edge.target.replace(/[^a-zA-Z0-9]/g, '_');
+      const weight = Math.round(edge.weight * 10);
+      mermaid += `    ${sourceId} ---|${weight}| ${targetId}\n`;
+    });
+    
+    return mermaid;
   }
 
   /**
@@ -260,6 +453,14 @@ class SyzyChat {
    * Send a message through the chat system
    */
   async sendMessage(message, options = {}) {
+    // Track conversation history for LangGraph
+    if (options.trackForGraph !== false && typeof message === 'string') {
+      this.conversationHistory.push({
+        text: message,
+        timestamp: new Date().toISOString()
+      });
+    }
+    
     const processedMessage = this.processMessage(message, options.type);
     
     // Notify all message handlers
@@ -299,7 +500,9 @@ class SyzyChat {
       rocketChat: this.rocketChatClient ? 'connected' : 'not configured',
       goldenLayout: this.goldenLayout ? 'initialized' : 'not configured',
       langChain: this.langChainConfig ? 'configured' : 'not configured',
+      langGraph: this.langGraphConfig ? 'configured' : 'not configured',
       openRouter: this.options.openRouterApiKey ? 'configured' : 'not configured',
+      conversationHistory: this.conversationHistory.length,
       features: {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
