@@ -573,9 +573,7 @@
             enableHTML: true,
             enableDarkMode: true,
             darkMode: true,
-            openRouterApiKey: localStorage.getItem('openrouter_api_key') || 
-                              (window.SYZYCHAT_CONFIG && window.SYZYCHAT_CONFIG.openRouterApiKey && window.SYZYCHAT_CONFIG.openRouterApiKey !== 'OPENROUTER_API_KEY_PLACEHOLDER') || 
-                              null
+            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://tt3vqjidtw.us-east-1.awsapprunner.com'
         });
 
         // Debug API key loading (without exposing the key)
