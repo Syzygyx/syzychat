@@ -58,7 +58,8 @@
         }
         .syzychat-html-content,
         .syzychat-markdown-content,
-        .syzychat-mermaid-content {
+        .syzychat-mermaid-content,
+        .syzychat-schematic-content {
             padding: 15px;
             background: #f0f8ff;
             border-radius: 4px;
@@ -124,6 +125,13 @@
         </div>
 
         <div class="demo-section">
+            <h2>Electronic Schematics ⚡</h2>
+            <p>Render electronic circuit diagrams from text descriptions:</p>
+            <button onclick="demoSchematic()">Demo Schematic</button>
+            <div id="schematicOutput"></div>
+        </div>
+
+        <div class="demo-section">
             <h2>OpenRouter AI Integration</h2>
             <p>Send messages to OpenRouter AI (requires API key):</p>
             <button onclick="demoOpenRouter()">Demo OpenRouter</button>
@@ -154,7 +162,8 @@
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
-            enableHTML: true
+            enableHTML: true,
+            enableSchematic: true
         });
 
         // Initialize and display status
@@ -177,6 +186,7 @@
                     <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+                    <div>• Schematic: ${status.features.schematic ? '✅' : '❌'}</div>
                 </div>
             `;
         }
@@ -218,6 +228,18 @@ This is **bold** and this is *italic*.
             const rendered = chat.processMessage(mermaid, 'mermaid');
             const output = document.getElementById('mermaidOutput');
             output.innerHTML = '<strong>Input:</strong><pre>' + mermaid + '</pre><strong>Output:</strong>';
+            output.appendChild(rendered);
+        }
+
+        function demoSchematic() {
+            const schematic = `# Simple LED Circuit
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND`;
+            const rendered = chat.processMessage(schematic, 'schematic');
+            const output = document.getElementById('schematicOutput');
+            output.innerHTML = '<strong>Input:</strong><pre>' + schematic + '</pre><strong>Output:</strong>';
             output.appendChild(rendered);
         }
 
