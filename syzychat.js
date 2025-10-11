@@ -146,36 +146,19 @@ class SyzyChat {
     this.configManager = new ConfigManager();
     
     this.options = {
-<<<<<<< HEAD
       rocketChatUrl: this.configManager.get('rocketChatUrl', options),
       openRouterApiKey: this.configManager.get('openRouterApiKey', options),
-=======
-      rocketChatUrl: options.rocketChatUrl || '',
-      openRouterApiKey: options.openRouterApiKey || '',
-      googleDocsApiKey: options.googleDocsApiKey || '',
-      googleDocsClientId: options.googleDocsClientId || '',
-<<<<<<< HEAD
->>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
-=======
->>>>>>> origin/copilot/add-google-docs-integration-2
+      googleDocsApiKey: this.configManager.get('googleDocsApiKey', options),
+      googleDocsClientId: this.configManager.get('googleDocsClientId', options),
       goldenLayoutConfig: options.goldenLayoutConfig || {},
       enableEmoji: options.enableEmoji !== false,
       enableMarkdown: options.enableMarkdown !== false,
       enableMermaid: options.enableMermaid !== false,
       enableHTML: options.enableHTML !== false,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
       enableRAG: options.enableRAG !== false,
-=======
       enableSchematic: options.enableSchematic !== false,
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-      enableSchematic: options.enableSchematic !== false,
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-      enableSchematic: options.enableSchematic !== false,
->>>>>>> origin/copilot/add-schematic-editing-rendering
+      enableDarkMode: options.enableDarkMode !== false,
+      darkMode: options.darkMode || false,
       ...options
     };
 
@@ -1519,12 +1502,7 @@ class SyzyChat {
       goldenLayout: this.goldenLayout ? 'initialized' : 'not configured',
       langChain: this.langChainConfig ? 'configured' : 'not configured',
       openRouter: this.options.openRouterApiKey ? 'configured' : 'not configured',
-<<<<<<< HEAD
-<<<<<<< HEAD
       googleDocs: this.googleDocsClient ? 'connected' : 'not configured',
-=======
-=======
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
       rag: this.options.enableRAG ? {
         enabled: true,
         conversations: this.conversations.size,
@@ -1532,28 +1510,15 @@ class SyzyChat {
         documents: this.documentStore.length,
         sharedContext: this.sharedContext.length
       } : 'not enabled',
-<<<<<<< HEAD
->>>>>>> 6c90828 (Changes before error encountered)
-=======
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
+      darkMode: this.options.enableDarkMode ? (this.options.darkMode ? 'enabled' : 'disabled') : 'not enabled',
       features: {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
         mermaid: this.options.enableMermaid,
         html: this.options.enableHTML,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-        rag: this.options.enableRAG
-=======
-        schematic: this.options.enableSchematic
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-        schematic: this.options.enableSchematic
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-        schematic: this.options.enableSchematic
->>>>>>> origin/copilot/add-schematic-editing-rendering
+        rag: this.options.enableRAG,
+        schematic: this.options.enableSchematic,
+        darkMode: this.options.enableDarkMode
       }
     };
 
