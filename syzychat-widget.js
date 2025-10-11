@@ -1,0 +1,523 @@
+/**
+ * SyzyChat Widget - Popup Chat Widget
+ * 
+ * A lightweight, embeddable chat widget that can be added to any website.
+ * Features:
+ * - Popup chat interface
+ * - OpenRouter AI integration
+ * - Mermaid diagram support
+ * - Dark mode
+ * - Responsive design
+ */
+
+(function() {
+    'use strict';
+    
+    // Configuration
+    const CONFIG = {
+        apiKey: null, // Will be set by user
+        backendUrl: 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws',
+        position: 'bottom-right', // bottom-right, bottom-left, top-right, top-left
+        theme: 'dark', // dark, light
+        title: 'SyzyChat',
+        placeholder: 'Type your message here...',
+        welcomeMessage: 'Hello! How can I help you today?',
+        showWelcomeMessage: true
+    };
+    
+    // Widget state
+    let isOpen = false;
+    let isInitialized = false;
+    let widgetContainer = null;
+    let chatContainer = null;
+    let messagesContainer = null;
+    let inputElement = null;
+    let conversationHistory = [];
+    
+    // Initialize the widget
+    function init(options = {}) {
+        if (isInitialized) return;
+        
+        // Merge user options with default config
+        Object.assign(CONFIG, options);
+        
+        // Create widget HTML
+        createWidget();
+        
+        // Add event listeners
+        setupEventListeners();
+        
+        isInitialized = true;
+        console.log('SyzyChat Widget initialized');
+    }
+    
+    // Create the widget HTML structure
+    function createWidget() {
+        // Create main container
+        widgetContainer = document.createElement('div');
+        widgetContainer.id = 'syzychat-widget';
+        widgetContainer.innerHTML = `
+            <div class="syzychat-widget-container">
+                <!-- Chat Toggle Button -->
+                <div class="syzychat-toggle" id="syzychat-toggle">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span class="syzychat-close" id="syzychat-close">×</span>
+                </div>
+                
+                <!-- Chat Panel -->
+                <div class="syzychat-panel" id="syzychat-panel">
+                    <div class="syzychat-header">
+                        <h3>${CONFIG.title}</h3>
+                        <button class="syzychat-minimize" id="syzychat-minimize">−</button>
+                    </div>
+                    <div class="syzychat-messages" id="syzychat-messages"></div>
+                    <div class="syzychat-input-container">
+                        <textarea 
+                            class="syzychat-input" 
+                            id="syzychat-input" 
+                            placeholder="${CONFIG.placeholder}"
+                            rows="1"
+                        ></textarea>
+                        <button class="syzychat-send" id="syzychat-send">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Add CSS
+        addStyles();
+        
+        // Add to page
+        document.body.appendChild(widgetContainer);
+        
+        // Get references to elements
+        chatContainer = document.getElementById('syzychat-panel');
+        messagesContainer = document.getElementById('syzychat-messages');
+        inputElement = document.getElementById('syzychat-input');
+        
+        // Add welcome message
+        if (CONFIG.showWelcomeMessage) {
+            addMessage('assistant', CONFIG.welcomeMessage);
+        }
+    }
+    
+    // Add CSS styles
+    function addStyles() {
+        const style = document.createElement('style');
+        style.textContent = `
+            #syzychat-widget {
+                position: fixed;
+                ${CONFIG.position.includes('right') ? 'right: 20px;' : 'left: 20px;'}
+                ${CONFIG.position.includes('bottom') ? 'bottom: 20px;' : 'top: 20px;'}
+                z-index: 10000;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-size: 14px;
+            }
+            
+            .syzychat-widget-container {
+                position: relative;
+            }
+            
+            .syzychat-toggle {
+                width: 60px;
+                height: 60px;
+                background: #4a9eff;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                transition: all 0.3s ease;
+                color: white;
+                position: relative;
+            }
+            
+            .syzychat-toggle:hover {
+                transform: scale(1.05);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            }
+            
+            .syzychat-close {
+                position: absolute;
+                top: -5px;
+                right: -5px;
+                width: 20px;
+                height: 20px;
+                background: #ff4757;
+                border-radius: 50%;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+                font-weight: bold;
+                color: white;
+                cursor: pointer;
+            }
+            
+            .syzychat-panel {
+                position: absolute;
+                ${CONFIG.position.includes('right') ? 'right: 0;' : 'left: 0;'}
+                ${CONFIG.position.includes('bottom') ? 'bottom: 70px;' : 'top: 70px;'}
+                width: 350px;
+                height: 500px;
+                background: ${CONFIG.theme === 'dark' ? '#2d2d2d' : '#ffffff'};
+                border-radius: 12px;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+                display: none;
+                flex-direction: column;
+                overflow: hidden;
+                border: 1px solid ${CONFIG.theme === 'dark' ? '#444' : '#e0e0e0'};
+            }
+            
+            .syzychat-panel.open {
+                display: flex;
+            }
+            
+            .syzychat-header {
+                padding: 16px 20px;
+                background: ${CONFIG.theme === 'dark' ? '#404040' : '#f8f9fa'};
+                border-bottom: 1px solid ${CONFIG.theme === 'dark' ? '#555' : '#e0e0e0'};
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .syzychat-header h3 {
+                margin: 0;
+                font-size: 16px;
+                font-weight: 600;
+                color: ${CONFIG.theme === 'dark' ? '#e0e0e0' : '#333'};
+            }
+            
+            .syzychat-minimize {
+                background: none;
+                border: none;
+                font-size: 18px;
+                cursor: pointer;
+                color: ${CONFIG.theme === 'dark' ? '#e0e0e0' : '#666'};
+                padding: 4px 8px;
+                border-radius: 4px;
+            }
+            
+            .syzychat-minimize:hover {
+                background: ${CONFIG.theme === 'dark' ? '#555' : '#e0e0e0'};
+            }
+            
+            .syzychat-messages {
+                flex: 1;
+                overflow-y: auto;
+                padding: 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .syzychat-message {
+                max-width: 80%;
+                padding: 12px 16px;
+                border-radius: 18px;
+                word-wrap: break-word;
+                line-height: 1.4;
+            }
+            
+            .syzychat-message.user {
+                background: #4a9eff;
+                color: white;
+                align-self: flex-end;
+                margin-left: auto;
+            }
+            
+            .syzychat-message.assistant {
+                background: ${CONFIG.theme === 'dark' ? '#404040' : '#f0f0f0'};
+                color: ${CONFIG.theme === 'dark' ? '#e0e0e0' : '#333'};
+                align-self: flex-start;
+            }
+            
+            .syzychat-input-container {
+                padding: 16px;
+                background: ${CONFIG.theme === 'dark' ? '#404040' : '#f8f9fa'};
+                border-top: 1px solid ${CONFIG.theme === 'dark' ? '#555' : '#e0e0e0'};
+                display: flex;
+                gap: 8px;
+                align-items: flex-end;
+            }
+            
+            .syzychat-input {
+                flex: 1;
+                padding: 12px 16px;
+                border: 1px solid ${CONFIG.theme === 'dark' ? '#555' : '#ddd'};
+                border-radius: 20px;
+                background: ${CONFIG.theme === 'dark' ? '#2d2d2d' : '#ffffff'};
+                color: ${CONFIG.theme === 'dark' ? '#e0e0e0' : '#333'};
+                font-size: 14px;
+                resize: none;
+                outline: none;
+                max-height: 100px;
+                min-height: 20px;
+                font-family: inherit;
+            }
+            
+            .syzychat-input:focus {
+                border-color: #4a9eff;
+                box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
+            }
+            
+            .syzychat-send {
+                width: 40px;
+                height: 40px;
+                background: #4a9eff;
+                border: none;
+                border-radius: 50%;
+                color: white;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.2s ease;
+            }
+            
+            .syzychat-send:hover {
+                background: #6bb6ff;
+                transform: scale(1.05);
+            }
+            
+            .syzychat-send:disabled {
+                background: #ccc;
+                cursor: not-allowed;
+                transform: none;
+            }
+            
+            /* Mermaid diagram styles */
+            .syzychat-message .mermaid {
+                background: ${CONFIG.theme === 'dark' ? '#1a1a1a' : '#ffffff'};
+                border: 1px solid ${CONFIG.theme === 'dark' ? '#444' : '#ddd'};
+                border-radius: 8px;
+                padding: 16px;
+                margin: 8px 0;
+                overflow-x: auto;
+            }
+            
+            /* Loading animation */
+            .syzychat-loading {
+                display: inline-block;
+                width: 20px;
+                height: 20px;
+                border: 2px solid #f3f3f3;
+                border-top: 2px solid #4a9eff;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            }
+            
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            
+            /* Responsive design */
+            @media (max-width: 480px) {
+                .syzychat-panel {
+                    width: calc(100vw - 40px);
+                    height: calc(100vh - 100px);
+                    ${CONFIG.position.includes('right') ? 'right: -10px;' : 'left: -10px;'}
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Setup event listeners
+    function setupEventListeners() {
+        const toggle = document.getElementById('syzychat-toggle');
+        const close = document.getElementById('syzychat-close');
+        const minimize = document.getElementById('syzychat-minimize');
+        const sendBtn = document.getElementById('syzychat-send');
+        
+        // Toggle chat
+        toggle.addEventListener('click', () => {
+            if (isOpen) {
+                closeChat();
+            } else {
+                openChat();
+            }
+        });
+        
+        // Close chat
+        close.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeChat();
+        });
+        
+        // Minimize chat
+        minimize.addEventListener('click', () => {
+            closeChat();
+        });
+        
+        // Send message
+        sendBtn.addEventListener('click', sendMessage);
+        
+        // Enter key to send
+        inputElement.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        // Auto-resize textarea
+        inputElement.addEventListener('input', () => {
+            inputElement.style.height = 'auto';
+            inputElement.style.height = Math.min(inputElement.scrollHeight, 100) + 'px';
+        });
+    }
+    
+    // Open chat
+    function openChat() {
+        isOpen = true;
+        chatContainer.classList.add('open');
+        document.getElementById('syzychat-close').style.display = 'flex';
+        inputElement.focus();
+    }
+    
+    // Close chat
+    function closeChat() {
+        isOpen = false;
+        chatContainer.classList.remove('open');
+        document.getElementById('syzychat-close').style.display = 'none';
+    }
+    
+    // Send message
+    async function sendMessage() {
+        const message = inputElement.value.trim();
+        if (!message) return;
+        
+        // Add user message
+        addMessage('user', message);
+        inputElement.value = '';
+        inputElement.style.height = 'auto';
+        
+        // Disable send button and show loading
+        const sendBtn = document.getElementById('syzychat-send');
+        const originalContent = sendBtn.innerHTML;
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<div class="syzychat-loading"></div>';
+        
+        try {
+            // Send to backend
+            const response = await fetch(`${CONFIG.backendUrl}/api/chat`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                addMessage('assistant', `Error: ${data.error}`);
+            } else if (data.reply) {
+                addMessage('assistant', data.reply);
+            } else {
+                addMessage('assistant', 'No response received.');
+            }
+            
+        } catch (error) {
+            console.error('Chat error:', error);
+            addMessage('assistant', `Sorry, there was an error: ${error.message}`);
+        } finally {
+            // Re-enable send button
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = originalContent;
+        }
+    }
+    
+    // Add message to chat
+    function addMessage(type, content) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `syzychat-message ${type}`;
+        
+        // Process content for Mermaid diagrams
+        if (content.includes('```mermaid')) {
+            const mermaidContent = content.replace(/```mermaid\n([\s\S]*?)\n```/g, (match, diagram) => {
+                const mermaidDiv = document.createElement('div');
+                mermaidDiv.className = 'mermaid';
+                mermaidDiv.textContent = diagram;
+                return mermaidDiv.outerHTML;
+            });
+            messageDiv.innerHTML = mermaidContent;
+            
+            // Initialize Mermaid if available
+            if (typeof mermaid !== 'undefined') {
+                setTimeout(() => {
+                    mermaid.init(undefined, messageDiv.querySelectorAll('.mermaid'));
+                }, 100);
+            }
+        } else {
+            // Regular text content
+            messageDiv.textContent = content;
+        }
+        
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        
+        // Store in conversation history
+        conversationHistory.push({ type, content, timestamp: new Date() });
+    }
+    
+    // Public API
+    window.SyzyChatWidget = {
+        init: init,
+        open: openChat,
+        close: closeChat,
+        sendMessage: (message) => {
+            if (inputElement) {
+                inputElement.value = message;
+                sendMessage();
+            }
+        },
+        addMessage: addMessage,
+        getHistory: () => conversationHistory,
+        clearHistory: () => {
+            conversationHistory = [];
+            if (messagesContainer) {
+                messagesContainer.innerHTML = '';
+                if (CONFIG.showWelcomeMessage) {
+                    addMessage('assistant', CONFIG.welcomeMessage);
+                }
+            }
+        }
+    };
+    
+    // Auto-initialize if data attributes are present
+    document.addEventListener('DOMContentLoaded', () => {
+        const script = document.querySelector('script[src*="syzychat-widget.js"]');
+        if (script) {
+            const options = {};
+            
+            // Parse data attributes
+            if (script.dataset.apiKey) options.apiKey = script.dataset.apiKey;
+            if (script.dataset.backendUrl) options.backendUrl = script.dataset.backendUrl;
+            if (script.dataset.position) options.position = script.dataset.position;
+            if (script.dataset.theme) options.theme = script.dataset.theme;
+            if (script.dataset.title) options.title = script.dataset.title;
+            if (script.dataset.placeholder) options.placeholder = script.dataset.placeholder;
+            if (script.dataset.welcomeMessage) options.welcomeMessage = script.dataset.welcomeMessage;
+            if (script.dataset.showWelcomeMessage) options.showWelcomeMessage = script.dataset.showWelcomeMessage === 'true';
+            
+            init(options);
+        }
+    });
+    
+})();
