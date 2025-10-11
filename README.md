@@ -8,6 +8,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
+- **Global Chat Rules** - Customizable validation and enforcement for chat messages
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
@@ -35,7 +36,11 @@ const chat = new SyzyChat({
     enableEmoji: true,
     enableMarkdown: true,
     enableMermaid: true,
-    enableHTML: true
+    enableHTML: true,
+    chatRules: {
+        maxLength: 500,
+        forbiddenWords: ['spam', 'abuse']
+    }
 });
 
 // Initialize the library
@@ -61,6 +66,17 @@ const options = {
     goldenLayoutConfig: {
         container: '#layout-container',
         // ... other GoldenLayout options
+    },
+    
+    // Chat Rules configuration
+    chatRules: {
+        maxLength: 500,                     // Maximum message length
+        minLength: 1,                       // Minimum message length
+        forbiddenWords: ['spam', 'abuse'],  // List of forbidden words
+        allowedPatterns: [],                // Regex patterns messages must match
+        requireMention: false,              // Require @mention in messages
+        enforceRules: true,                 // Throw error on violation (default: true)
+        customValidator: (msg) => true      // Custom validation function
     },
     
     // Feature toggles

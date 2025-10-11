@@ -143,6 +143,17 @@
             <button onclick="demoSendMessage()">Send Message</button>
             <div id="messageOutput" class="output"></div>
         </div>
+
+        <div class="demo-section">
+            <h2>🛡️ Chat Rules & Validation</h2>
+            <p>Configure and enforce global chat rules with validation:</p>
+            <button onclick="demoChatRules()">Demo Chat Rules</button>
+            <button onclick="demoMaxLength()">Demo Max Length</button>
+            <button onclick="demoForbiddenWords()">Demo Forbidden Words</button>
+            <button onclick="demoRequireMention()">Demo Require Mention</button>
+            <button onclick="demoCustomValidator()">Demo Custom Validator</button>
+            <div id="chatRulesOutput" class="output"></div>
+        </div>
     </div>
 
     <script src="syzychat.js"></script>
@@ -171,6 +182,7 @@
                 <div class="status-item"><strong>GoldenLayout:</strong> ${status.goldenLayout}</div>
                 <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
                 <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
+                <div class="status-item"><strong>Chat Rules:</strong> ${status.chatRules}</div>
                 <div class="status-item"><strong>Features:</strong></div>
                 <div style="margin-left: 20px;">
                     <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
@@ -284,6 +296,163 @@ This is **bold** and this is *italic*.
                     <strong>Error:</strong> ${error.message}
                 `;
             }
+        }
+
+        async function demoChatRules() {
+            // Configure chat rules
+            chat.setChatRules({
+                maxLength: 100,
+                minLength: 5,
+                forbiddenWords: ['spam', 'test123'],
+                enforceRules: true
+            });
+
+            // Register violation handler
+            chat.onRuleViolation((msg, violations) => {
+                console.log('Rule violation detected:', violations);
+            });
+
+            const output = document.getElementById('chatRulesOutput');
+            output.innerHTML = `
+                <strong>Configured Rules:</strong><br>
+                ${JSON.stringify(chat.getChatRules(), null, 2)}<br><br>
+                <strong>Status:</strong><br>
+                Chat rules are now active. Try other demos to see validation in action!
+            `;
+
+            // Update status display
+            displayStatus();
+        }
+
+        async function demoMaxLength() {
+            // Set max length rule
+            chat.setChatRules({
+                maxLength: 50,
+                enforceRules: true
+            });
+
+            const shortMessage = "This is a short message";
+            const longMessage = "This is a very long message that exceeds the maximum allowed length of fifty characters";
+
+            const output = document.getElementById('chatRulesOutput');
+            let html = '<strong>Max Length Rule: 50 characters</strong><br><br>';
+
+            // Test short message
+            try {
+                const validation = chat.validateMessage(shortMessage);
+                html += `<strong>Short Message (${shortMessage.length} chars):</strong> "${shortMessage}"<br>`;
+                html += `<strong>Valid:</strong> ${validation.valid ? '✅' : '❌'}<br><br>`;
+            } catch (error) {
+                html += `<strong>Error:</strong> ${error.message}<br><br>`;
+            }
+
+            // Test long message
+            try {
+                const validation = chat.validateMessage(longMessage);
+                html += `<strong>Long Message (${longMessage.length} chars):</strong> "${longMessage}"<br>`;
+                html += `<strong>Valid:</strong> ${validation.valid ? '❌' : '✅'}<br>`;
+                if (!validation.valid) {
+                    html += `<strong>Violations:</strong><br>${JSON.stringify(validation.violations, null, 2)}`;
+                }
+            } catch (error) {
+                html += `<strong>Error:</strong> ${error.message}`;
+            }
+
+            output.innerHTML = html;
+        }
+
+        async function demoForbiddenWords() {
+            // Set forbidden words rule
+            chat.setChatRules({
+                forbiddenWords: ['spam', 'badword', 'inappropriate'],
+                enforceRules: true
+            });
+
+            const cleanMessage = "This is a clean message";
+            const violatingMessage = "This message contains spam content";
+
+            const output = document.getElementById('chatRulesOutput');
+            let html = '<strong>Forbidden Words: spam, badword, inappropriate</strong><br><br>';
+
+            // Test clean message
+            const validation1 = chat.validateMessage(cleanMessage);
+            html += `<strong>Clean Message:</strong> "${cleanMessage}"<br>`;
+            html += `<strong>Valid:</strong> ${validation1.valid ? '✅' : '❌'}<br><br>`;
+
+            // Test violating message
+            const validation2 = chat.validateMessage(violatingMessage);
+            html += `<strong>Violating Message:</strong> "${violatingMessage}"<br>`;
+            html += `<strong>Valid:</strong> ${validation2.valid ? '❌' : '✅'}<br>`;
+            if (!validation2.valid) {
+                html += `<strong>Violations:</strong><br><pre>${JSON.stringify(validation2.violations, null, 2)}</pre>`;
+            }
+
+            output.innerHTML = html;
+        }
+
+        async function demoRequireMention() {
+            // Set require mention rule
+            chat.setChatRules({
+                requireMention: true,
+                enforceRules: true
+            });
+
+            const withMention = "Hey @john, can you help with this?";
+            const withoutMention = "Can someone help with this?";
+
+            const output = document.getElementById('chatRulesOutput');
+            let html = '<strong>Rule: Messages must mention a user (@username)</strong><br><br>';
+
+            // Test message with mention
+            const validation1 = chat.validateMessage(withMention);
+            html += `<strong>With Mention:</strong> "${withMention}"<br>`;
+            html += `<strong>Valid:</strong> ${validation1.valid ? '✅' : '❌'}<br><br>`;
+
+            // Test message without mention
+            const validation2 = chat.validateMessage(withoutMention);
+            html += `<strong>Without Mention:</strong> "${withoutMention}"<br>`;
+            html += `<strong>Valid:</strong> ${validation2.valid ? '❌' : '✅'}<br>`;
+            if (!validation2.valid) {
+                html += `<strong>Violations:</strong><br><pre>${JSON.stringify(validation2.violations, null, 2)}</pre>`;
+            }
+
+            output.innerHTML = html;
+        }
+
+        async function demoCustomValidator() {
+            // Set custom validator
+            chat.setChatRules({
+                customValidator: (message) => {
+                    // Custom rule: message must contain a URL
+                    const urlPattern = /https?:\/\/[^\s]+/;
+                    if (!urlPattern.test(message)) {
+                        return "Message must contain a URL";
+                    }
+                    return true;
+                },
+                enforceRules: true
+            });
+
+            const withUrl = "Check out this link: https://example.com";
+            const withoutUrl = "This message has no links";
+
+            const output = document.getElementById('chatRulesOutput');
+            let html = '<strong>Custom Rule: Messages must contain a URL</strong><br><br>';
+
+            // Test message with URL
+            const validation1 = chat.validateMessage(withUrl);
+            html += `<strong>With URL:</strong> "${withUrl}"<br>`;
+            html += `<strong>Valid:</strong> ${validation1.valid ? '✅' : '❌'}<br><br>`;
+
+            // Test message without URL
+            const validation2 = chat.validateMessage(withoutUrl);
+            html += `<strong>Without URL:</strong> "${withoutUrl}"<br>`;
+            html += `<strong>Valid:</strong> ${validation2.valid ? '❌' : '✅'}<br>`;
+            if (!validation2.valid) {
+                html += `<strong>Violations:</strong><br><pre>${JSON.stringify(validation2.violations, null, 2)}</pre>`;
+            }
+
+            output.innerHTML = html;
         }
 
         // Initialize on page load
