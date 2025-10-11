@@ -538,12 +538,23 @@
     </style>
 </head>
 <body>
+    <!-- Debug info - hidden -->
+    <div id="debug-info" style="display: none;" data-commit="1df7e016a18528eaf5838835349a465d20264350" data-timestamp="2025-10-11T15:59:15Z"></div>
     <div id="layout-container"></div>
 
     <script src="libs/jquery.min.js"></script>
     <script src="libs/golden-layout.min.js"></script>
     <script src="libs/marked.min.js"></script>
     <script src="libs/mermaid.min.js"></script>
+    <script>
+        // Debug info - accessible via console
+        window.SYZYCHAT_DEBUG = {
+            commit: '1df7e016a18528eaf5838835349a465d20264350',
+            timestamp: '2025-10-11T15:59:15Z',
+            version: '1.0.0'
+        };
+        console.log('SyzyChat Debug Info:', window.SYZYCHAT_DEBUG);
+    </script>
     <script src="config.js"></script>
     <script src="syzychat.js"></script>
     <script>
