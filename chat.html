@@ -535,6 +535,167 @@
             margin: 15px 0 10px 0;
             color: #4a9eff;
         }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            .lm_header {
+                height: 36px !important;
+            }
+            
+            .lm_header .lm_tab {
+                padding: 8px 10px !important;
+                font-size: 13px !important;
+            }
+            
+            .chat-header {
+                padding: 12px;
+            }
+            
+            .chat-title {
+                font-size: 16px;
+            }
+            
+            .chat-controls {
+                gap: 8px;
+            }
+            
+            .settings-gear {
+                width: 18px;
+                height: 18px;
+            }
+            
+            .btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+            
+            .chat-input-container {
+                padding: 12px;
+                min-height: 70px;
+            }
+            
+            .chat-input {
+                font-size: 16px; /* Prevent zoom on iOS */
+                padding: 10px;
+                min-height: 44px;
+            }
+            
+            .send-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+            
+            .message {
+                font-size: 14px;
+                padding: 10px 14px;
+                max-width: 85%;
+            }
+            
+            .settings-panel {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                max-height: calc(100vh - 100px);
+                overflow-y: auto;
+            }
+            
+            .settings-content {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .lm_header {
+                height: 32px !important;
+            }
+            
+            .lm_header .lm_tab {
+                padding: 6px 8px !important;
+                font-size: 12px !important;
+            }
+            
+            .chat-header {
+                padding: 10px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .chat-title {
+                font-size: 15px;
+            }
+            
+            .chat-controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                width: 100%;
+            }
+            
+            .btn {
+                padding: 5px 10px;
+                font-size: 12px;
+                flex: 1;
+                min-width: 60px;
+            }
+            
+            .chat-input-container {
+                padding: 10px;
+                gap: 8px;
+            }
+            
+            .chat-input {
+                min-height: 40px;
+                padding: 8px;
+            }
+            
+            .send-btn {
+                padding: 8px 14px;
+            }
+            
+            .message {
+                font-size: 13px;
+                padding: 8px 12px;
+                max-width: 90%;
+            }
+            
+            .message.user {
+                margin-left: 5%;
+            }
+            
+            .message.assistant {
+                margin-right: 5%;
+            }
+            
+            .settings-panel {
+                top: 50px;
+                right: 5px;
+                left: 5px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .chat-title {
+                font-size: 14px;
+            }
+            
+            .btn {
+                font-size: 11px;
+                padding: 4px 8px;
+            }
+            
+            .message {
+                font-size: 12px;
+                padding: 7px 10px;
+            }
+        }
+        
+        /* Prevent zoom on input focus for iOS */
+        @supports (-webkit-touch-callout: none) {
+            input, textarea, select {
+                font-size: 16px !important;
+            }
+        }
     </style>
 </head>
 <body>
