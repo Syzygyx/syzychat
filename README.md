@@ -8,19 +8,13 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
-<<<<<<< HEAD
-<<<<<<< HEAD
 - **Google Docs Integration** - Create, read, and update Google Docs using natural language commands
-=======
 - **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> 6c90828 (Changes before error encountered)
-=======
-- **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
 - **Electronic Schematics** - Generate and view circuit diagrams from text descriptions
+- **KiCAD Schematic Generation** - Generate KiCAD-compatible schematic files with KiCanvas visualization
 - **HTML Rendering** - Safely render HTML content
 
 ## Installation
@@ -48,19 +42,9 @@ const chat = new SyzyChat({
     enableMarkdown: true,
     enableMermaid: true,
     enableHTML: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    enableRAG: true  // Enable RAG features
-=======
-    enableSchematic: true
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> origin/copilot/add-schematic-editing-rendering
+    enableRAG: true,       // Enable RAG features
+    enableSchematic: true, // Enable electronic schematic rendering
+    enableKiCAD: true      // Enable KiCAD schematic generation
 });
 
 // Initialize the library
@@ -127,19 +111,10 @@ const options = {
     enableMarkdown: true,   // Enable markdown rendering
     enableMermaid: true,    // Enable Mermaid diagram rendering
     enableHTML: true,       // Enable HTML rendering
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
     enableRAG: true         // Enable RAG (Retrieval-Augmented Generation)
-=======
     enableSchematic: true   // Enable electronic schematic rendering
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
     enableSchematic: true   // Enable electronic schematic rendering
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
     enableSchematic: true   // Enable electronic schematic rendering
->>>>>>> origin/copilot/add-schematic-editing-rendering
 };
 
 const chat = new SyzyChat(options);
@@ -221,8 +196,6 @@ Process a message using LangChain.js.
 const result = await chat.processWithLangChain('Analyze this text');
 ```
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 ### Google Docs Methods
 
 #### `initializeGoogleDocs()`
@@ -292,9 +265,6 @@ Supported natural language patterns:
 - `"get document doc_123"` or `"retrieve doc doc_123"`
 - `"update document doc_123 with 'content'"` or `"update doc doc_123 to 'content'"`
 - `"append 'text' to document doc_123"` or `"add 'text' to doc doc_123"`
-=======
-=======
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
 ### RAG (Retrieval-Augmented Generation) Methods
 
 #### `createConversation(name, options)`
@@ -391,10 +361,6 @@ Get the full history of a conversation.
 const history = chat.getConversationHistory();
 // Returns: { id, name, created, messages, context, metadata }
 ```
-<<<<<<< HEAD
->>>>>>> 6c90828 (Changes before error encountered)
-=======
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
 
 ### Rendering Methods
 
@@ -505,6 +471,59 @@ Supported component types:
 - `GROUND` or `GND` - Ground connection
 - Custom components are rendered as generic boxes
 
+#### `renderKiCADSchematic(content)`
+Generate KiCAD-compatible schematic files with KiCanvas visualization from structured text input.
+
+```javascript
+const kicadSchematic = chat.renderKiCADSchematic(`
+# Simple LED Circuit
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`);
+```
+
+**Input Format:**
+```
+# Title (optional)
+COMPONENT_TYPE reference [value] [x y]
+
+Examples:
+# My Circuit
+BATTERY V1 9V 50 100
+RESISTOR R1 1kΩ 100 100
+CAPACITOR C1 100µF 150 100
+LED D1 Blue 200 100
+GROUND GND 250 100
+```
+
+**Supported Component Types:**
+- `RESISTOR` or `R` - Resistor (e.g., `R1 220Ω`)
+- `CAPACITOR` or `C` - Capacitor (e.g., `C1 100µF`)
+- `INDUCTOR` or `L` - Inductor (e.g., `L1 10mH`)
+- `LED` - Light Emitting Diode (e.g., `D1 Red`)
+- `BATTERY` or `V` - Battery/voltage source (e.g., `V1 9V`)
+- `GROUND` or `GND` - Ground connection
+
+**Features:**
+- Generates valid KiCAD 6+ `.kicad_sch` files
+- Visualizes schematics with KiCanvas (when available)
+- Downloadable schematic files for use in KiCAD
+- Automatic component placement
+- Structured S-expression format output
+
+**KiCanvas Integration:**
+Include the KiCanvas library for real-time visualization:
+```html
+<script src="https://unpkg.com/kicanvas@latest/dist/kicanvas.umd.js"></script>
+```
+
+Or use the included stub for development:
+```html
+<script src="libs/kicanvas-stub.js"></script>
+```
+
 ### Event Handling
 
 #### `onMessage(handler)`
@@ -529,15 +548,9 @@ console.log(status);
 //   goldenLayout: 'initialized',
 //   langChain: 'configured',
 //   openRouter: 'configured',
-<<<<<<< HEAD
-<<<<<<< HEAD
 //   openRouterKey: 'sk-o***r123',  // Masked for security
-=======
 //   googleDocs: 'connected',
->>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
-=======
 //   googleDocs: 'connected',
->>>>>>> origin/copilot/add-google-docs-integration-2
 //   features: { emoji: true, markdown: true, ... }
 // }
 ```
@@ -671,9 +684,6 @@ graph TD
 `);
 ```
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 ### Example 5: Google Docs with Natural Language
 
 ```javascript
@@ -695,12 +705,9 @@ await chat.executeGoogleDocsCommand(`update document ${docId} with "## Goals\n1.
 const doc = await chat.getGoogleDoc(docId);
 console.log(`Title: ${doc.document.title}`);
 console.log(`Content: ${doc.document.content}`);
-=======
-=======
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
->>>>>>> origin/copilot/add-schematic-editing-rendering
-### Example 5: Electronic Schematics
+```
+
+### Example 6: Electronic Schematics
 
 ```javascript
 const chat = new SyzyChat({ enableSchematic: true });
@@ -715,13 +722,44 @@ GROUND GND
 `;
 
 await chat.sendMessage(circuit, { type: 'schematic' });
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
->>>>>>> origin/copilot/add-schematic-editing-rendering
+```
+
+### Example 7: KiCAD Schematic Generation
+
+Generate professional KiCAD schematic files from structured text input:
+
+```javascript
+const chat = new SyzyChat({ enableKiCAD: true });
+await chat.initialize();
+
+// Define circuit using structured format
+const circuitDefinition = `
+# RC Low-Pass Filter
+RESISTOR R1 10kΩ 50 100
+CAPACITOR C1 100nF 100 100
+GROUND GND 150 100
+`;
+
+// Generate and render KiCAD schematic
+await chat.sendMessage(circuitDefinition, { type: 'kicad' });
+
+// Or render directly
+const kicadSchematic = chat.renderKiCADSchematic(circuitDefinition);
+// Result: Interactive KiCAD schematic with download option
+
+// More complex example with multiple components
+const powerSupply = `
+# Basic Power Supply Circuit
+BATTERY V1 12V 50 50
+CAPACITOR C1 1000µF 100 50
+CAPACITOR C2 100nF 150 50
+RESISTOR R1 100Ω 200 50
+LED D1 Green 250 50
+GROUND GND 300 50
+`;
+
+const kicadFile = chat.renderKiCADSchematic(powerSupply);
+// Downloads as .kicad_sch file that can be opened in KiCAD
 ```
 
 ## Demo
@@ -743,7 +781,10 @@ SyzyChat works in all modern browsers that support ES6+:
 - `langchain` - LangChain.js support
 - `marked` - Markdown parsing
 - `mermaid` - Mermaid diagram rendering
+- `kicanvas` - KiCAD schematic visualization (optional)
 - `emoji-regex` - Emoji detection and handling
+
+**Note:** KiCanvas is optional. If not available, generated KiCAD files can still be downloaded and opened in KiCAD.
 
 ## License
 
