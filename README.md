@@ -11,6 +11,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
+- **Electronic Schematics** - Generate and view circuit diagrams from text descriptions
 - **HTML Rendering** - Safely render HTML content
 
 ## Installation
@@ -35,7 +36,8 @@ const chat = new SyzyChat({
     enableEmoji: true,
     enableMarkdown: true,
     enableMermaid: true,
-    enableHTML: true
+    enableHTML: true,
+    enableSchematic: true
 });
 
 // Initialize the library
@@ -97,7 +99,8 @@ const options = {
     enableEmoji: true,      // Enable emoji shortcode rendering
     enableMarkdown: true,   // Enable markdown rendering
     enableMermaid: true,    // Enable Mermaid diagram rendering
-    enableHTML: true        // Enable HTML rendering
+    enableHTML: true,       // Enable HTML rendering
+    enableSchematic: true   // Enable electronic schematic rendering
 };
 
 const chat = new SyzyChat(options);
@@ -126,7 +129,7 @@ Send a message through the chat system.
 
 ```javascript
 await chat.sendMessage('Hello World!', {
-    type: 'markdown',           // 'text', 'markdown', 'html', 'mermaid'
+    type: 'markdown',           // 'text', 'markdown', 'html', 'mermaid', 'schematic'
     sendToRocketChat: true,     // Send to Rocket.Chat
     sendToAI: false            // Send to OpenRouter AI
 });
@@ -224,6 +227,28 @@ graph TD
     A[Start] --> B[End]
 `);
 ```
+
+#### `renderSchematic(content)`
+Render electronic circuit schematics from text descriptions.
+
+```javascript
+const schematic = chat.renderSchematic(`
+# LED Circuit
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`);
+```
+
+Supported component types:
+- `RESISTOR` or `R` - Resistor with value (e.g., `R1 220Ω`)
+- `CAPACITOR` or `C` - Capacitor with value (e.g., `C1 100µF`)
+- `INDUCTOR` or `L` - Inductor with value (e.g., `L1 10mH`)
+- `LED` - Light Emitting Diode (e.g., `D1 Red`)
+- `BATTERY` or `V` - Battery/voltage source (e.g., `V1 9V`)
+- `GROUND` or `GND` - Ground connection
+- Custom components are rendered as generic boxes
 
 ### Event Handling
 
@@ -351,6 +376,23 @@ graph LR
 `;
 
 await chat.sendMessage(diagram, { type: 'mermaid' });
+```
+
+### Example 5: Electronic Schematics
+
+```javascript
+const chat = new SyzyChat({ enableSchematic: true });
+await chat.initialize();
+
+const circuit = `
+# Simple LED Circuit
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`;
+
+await chat.sendMessage(circuit, { type: 'schematic' });
 ```
 
 ## Demo

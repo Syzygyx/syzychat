@@ -7,7 +7,7 @@
  * - OpenRouter AI support
  * - LangChain.js support
  * - Emoji support
- * - HTML, Markdown, and Mermaid rendering
+ * - HTML, Markdown, Mermaid, and Electronic Schematic rendering
  */
 
 /**
@@ -152,6 +152,7 @@ class SyzyChat {
       enableMarkdown: options.enableMarkdown !== false,
       enableMermaid: options.enableMermaid !== false,
       enableHTML: options.enableHTML !== false,
+      enableSchematic: options.enableSchematic !== false,
       ...options
     };
 
@@ -163,7 +164,8 @@ class SyzyChat {
       html: this.renderHTML.bind(this),
       markdown: this.renderMarkdown.bind(this),
       mermaid: this.renderMermaid.bind(this),
-      emoji: this.renderEmoji.bind(this)
+      emoji: this.renderEmoji.bind(this),
+      schematic: this.renderSchematic.bind(this)
     };
   }
 
@@ -346,6 +348,437 @@ class SyzyChat {
   }
 
   /**
+   * Render electronic schematics
+   */
+  renderSchematic(content) {
+    if (!this.options.enableSchematic) {
+      return content;
+    }
+
+    // Electronic schematic rendering placeholder
+    const wrapper = document.createElement('div');
+    wrapper.className = 'syzychat-schematic-content';
+    wrapper.setAttribute('data-schematic', content);
+    
+    // Parse the schematic description and create a visual representation
+    const svg = this._createSchematicSVG(content);
+    wrapper.appendChild(svg);
+    
+    // In a real implementation, this would use a circuit diagram library
+    console.log('Electronic schematic queued for rendering');
+    
+    return wrapper;
+  }
+
+  /**
+   * Create SVG representation of schematic (internal helper)
+   */
+  _createSchematicSVG(content) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '600');
+    svg.setAttribute('height', '400');
+    svg.setAttribute('viewBox', '0 0 600 400');
+    svg.style.border = '1px solid #ccc';
+    svg.style.background = '#ffffff';
+
+    // Parse simple schematic syntax
+    const lines = content.trim().split('\n');
+    let y = 50;
+    const components = [];
+
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('#')) {
+        return; // Skip empty lines and comments
+      }
+
+      // Parse component definitions: TYPE name [params]
+      const match = trimmed.match(/^(\w+)\s+(\w+)(?:\s+(.*))?$/);
+      if (match) {
+        const [, type, name, params] = match;
+        components.push({ type: type.toUpperCase(), name, params, y });
+        y += 80;
+      }
+    });
+
+    // Render components
+    let x = 50;
+    components.forEach((comp, idx) => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      
+      switch (comp.type) {
+        case 'RESISTOR':
+        case 'R':
+          this._drawResistor(g, x, comp.y, comp.name, comp.params);
+          break;
+        case 'CAPACITOR':
+        case 'C':
+          this._drawCapacitor(g, x, comp.y, comp.name, comp.params);
+          break;
+        case 'INDUCTOR':
+        case 'L':
+          this._drawInductor(g, x, comp.y, comp.name, comp.params);
+          break;
+        case 'LED':
+          this._drawLED(g, x, comp.y, comp.name, comp.params);
+          break;
+        case 'BATTERY':
+        case 'V':
+          this._drawBattery(g, x, comp.y, comp.name, comp.params);
+          break;
+        case 'GROUND':
+        case 'GND':
+          this._drawGround(g, x, comp.y, comp.name);
+          break;
+        default:
+          this._drawGenericComponent(g, x, comp.y, comp.name, comp.type);
+      }
+      
+      svg.appendChild(g);
+      x += 150;
+      if (x > 500) {
+        x = 50;
+      }
+    });
+
+    // Add title
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    title.setAttribute('x', '300');
+    title.setAttribute('y', '20');
+    title.setAttribute('text-anchor', 'middle');
+    title.setAttribute('font-family', 'Arial, sans-serif');
+    title.setAttribute('font-size', '14');
+    title.setAttribute('font-weight', 'bold');
+    title.textContent = 'Electronic Schematic';
+    svg.appendChild(title);
+
+    return svg;
+  }
+
+  _drawResistor(g, x, y, name, params) {
+    // Draw resistor symbol (zigzag)
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const d = `M ${x} ${y} L ${x+10} ${y} L ${x+15} ${y-8} L ${x+25} ${y+8} L ${x+35} ${y-8} L ${x+45} ${y+8} L ${x+55} ${y-8} L ${x+65} ${y} L ${x+75} ${y}`;
+    path.setAttribute('d', d);
+    path.setAttribute('stroke', '#000');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('fill', 'none');
+    g.appendChild(path);
+
+    // Add label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x + 37);
+    text.setAttribute('y', y + 20);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '12');
+    text.textContent = `${name}${params ? ' ' + params : ''}`;
+    g.appendChild(text);
+  }
+
+  _drawCapacitor(g, x, y, name, params) {
+    // Draw capacitor symbol (two parallel lines)
+    const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line1.setAttribute('x1', x);
+    line1.setAttribute('y1', y);
+    line1.setAttribute('x2', x + 30);
+    line1.setAttribute('y2', y);
+    line1.setAttribute('stroke', '#000');
+    line1.setAttribute('stroke-width', '2');
+    g.appendChild(line1);
+
+    const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line2.setAttribute('x1', x + 35);
+    line2.setAttribute('y1', y - 15);
+    line2.setAttribute('x2', x + 35);
+    line2.setAttribute('y2', y + 15);
+    line2.setAttribute('stroke', '#000');
+    line2.setAttribute('stroke-width', '2');
+    g.appendChild(line2);
+
+    const line3 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line3.setAttribute('x1', x + 40);
+    line3.setAttribute('y1', y - 15);
+    line3.setAttribute('x2', x + 40);
+    line3.setAttribute('y2', y + 15);
+    line3.setAttribute('stroke', '#000');
+    line3.setAttribute('stroke-width', '2');
+    g.appendChild(line3);
+
+    const line4 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line4.setAttribute('x1', x + 40);
+    line4.setAttribute('y1', y);
+    line4.setAttribute('x2', x + 75);
+    line4.setAttribute('y2', y);
+    line4.setAttribute('stroke', '#000');
+    line4.setAttribute('stroke-width', '2');
+    g.appendChild(line4);
+
+    // Add label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x + 37);
+    text.setAttribute('y', y + 30);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '12');
+    text.textContent = `${name}${params ? ' ' + params : ''}`;
+    g.appendChild(text);
+  }
+
+  _drawInductor(g, x, y, name, params) {
+    // Draw inductor symbol (coil/loops)
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const d = `M ${x} ${y} L ${x+10} ${y} 
+               C ${x+15} ${y-10}, ${x+20} ${y-10}, ${x+25} ${y}
+               C ${x+30} ${y+10}, ${x+35} ${y+10}, ${x+40} ${y}
+               C ${x+45} ${y-10}, ${x+50} ${y-10}, ${x+55} ${y}
+               L ${x+65} ${y}`;
+    path.setAttribute('d', d);
+    path.setAttribute('stroke', '#000');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('fill', 'none');
+    g.appendChild(path);
+
+    // Add label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x + 32);
+    text.setAttribute('y', y + 25);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '12');
+    text.textContent = `${name}${params ? ' ' + params : ''}`;
+    g.appendChild(text);
+  }
+
+  _drawLED(g, x, y, name, params) {
+    // Draw LED symbol (diode with arrows)
+    const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line1.setAttribute('x1', x);
+    line1.setAttribute('y1', y);
+    line1.setAttribute('x2', x + 25);
+    line1.setAttribute('y2', y);
+    line1.setAttribute('stroke', '#000');
+    line1.setAttribute('stroke-width', '2');
+    g.appendChild(line1);
+
+    // Triangle (diode)
+    const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    polygon.setAttribute('points', `${x+25},${y-10} ${x+25},${y+10} ${x+40},${y}`);
+    polygon.setAttribute('stroke', '#000');
+    polygon.setAttribute('stroke-width', '2');
+    polygon.setAttribute('fill', 'none');
+    g.appendChild(polygon);
+
+    // Vertical line
+    const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line2.setAttribute('x1', x + 40);
+    line2.setAttribute('y1', y - 10);
+    line2.setAttribute('x2', x + 40);
+    line2.setAttribute('y2', y + 10);
+    line2.setAttribute('stroke', '#000');
+    line2.setAttribute('stroke-width', '2');
+    g.appendChild(line2);
+
+    const line3 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line3.setAttribute('x1', x + 40);
+    line3.setAttribute('y1', y);
+    line3.setAttribute('x2', x + 65);
+    line3.setAttribute('y2', y);
+    line3.setAttribute('stroke', '#000');
+    line3.setAttribute('stroke-width', '2');
+    g.appendChild(line3);
+
+    // Light arrows
+    const arrow1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    arrow1.setAttribute('d', `M ${x+35} ${y-15} L ${x+40} ${y-20} L ${x+38} ${y-18}`);
+    arrow1.setAttribute('stroke', '#FFA500');
+    arrow1.setAttribute('stroke-width', '1.5');
+    arrow1.setAttribute('fill', 'none');
+    g.appendChild(arrow1);
+
+    const arrow2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    arrow2.setAttribute('d', `M ${x+40} ${y-15} L ${x+45} ${y-20} L ${x+43} ${y-18}`);
+    arrow2.setAttribute('stroke', '#FFA500');
+    arrow2.setAttribute('stroke-width', '1.5');
+    arrow2.setAttribute('fill', 'none');
+    g.appendChild(arrow2);
+
+    // Add label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x + 32);
+    text.setAttribute('y', y + 25);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '12');
+    text.textContent = `${name}${params ? ' ' + params : ''}`;
+    g.appendChild(text);
+  }
+
+  _drawBattery(g, x, y, name, params) {
+    // Draw battery symbol
+    const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line1.setAttribute('x1', x);
+    line1.setAttribute('y1', y);
+    line1.setAttribute('x2', x + 25);
+    line1.setAttribute('y2', y);
+    line1.setAttribute('stroke', '#000');
+    line1.setAttribute('stroke-width', '2');
+    g.appendChild(line1);
+
+    // Short line (negative)
+    const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line2.setAttribute('x1', x + 25);
+    line2.setAttribute('y1', y - 8);
+    line2.setAttribute('x2', x + 25);
+    line2.setAttribute('y2', y + 8);
+    line2.setAttribute('stroke', '#000');
+    line2.setAttribute('stroke-width', '2');
+    g.appendChild(line2);
+
+    // Long line (positive)
+    const line3 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line3.setAttribute('x1', x + 35);
+    line3.setAttribute('y1', y - 15);
+    line3.setAttribute('x2', x + 35);
+    line3.setAttribute('y2', y + 15);
+    line3.setAttribute('stroke', '#000');
+    line3.setAttribute('stroke-width', '2');
+    g.appendChild(line3);
+
+    const line4 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line4.setAttribute('x1', x + 35);
+    line4.setAttribute('y1', y);
+    line4.setAttribute('x2', x + 60);
+    line4.setAttribute('y2', y);
+    line4.setAttribute('stroke', '#000');
+    line4.setAttribute('stroke-width', '2');
+    g.appendChild(line4);
+
+    // Add +/- symbols
+    const plusText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    plusText.setAttribute('x', x + 35);
+    plusText.setAttribute('y', y - 20);
+    plusText.setAttribute('text-anchor', 'middle');
+    plusText.setAttribute('font-size', '14');
+    plusText.setAttribute('font-weight', 'bold');
+    plusText.textContent = '+';
+    g.appendChild(plusText);
+
+    const minusText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    minusText.setAttribute('x', x + 25);
+    minusText.setAttribute('y', y - 15);
+    minusText.setAttribute('text-anchor', 'middle');
+    minusText.setAttribute('font-size', '14');
+    minusText.setAttribute('font-weight', 'bold');
+    minusText.textContent = '-';
+    g.appendChild(minusText);
+
+    // Add label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x + 30);
+    text.setAttribute('y', y + 30);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '12');
+    text.textContent = `${name}${params ? ' ' + params : ''}`;
+    g.appendChild(text);
+  }
+
+  _drawGround(g, x, y, name) {
+    // Draw ground symbol
+    const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line1.setAttribute('x1', x + 30);
+    line1.setAttribute('y1', y - 20);
+    line1.setAttribute('x2', x + 30);
+    line1.setAttribute('y2', y);
+    line1.setAttribute('stroke', '#000');
+    line1.setAttribute('stroke-width', '2');
+    g.appendChild(line1);
+
+    const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line2.setAttribute('x1', x + 10);
+    line2.setAttribute('y1', y);
+    line2.setAttribute('x2', x + 50);
+    line2.setAttribute('y2', y);
+    line2.setAttribute('stroke', '#000');
+    line2.setAttribute('stroke-width', '2');
+    g.appendChild(line2);
+
+    const line3 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line3.setAttribute('x1', x + 15);
+    line3.setAttribute('y1', y + 5);
+    line3.setAttribute('x2', x + 45);
+    line3.setAttribute('y2', y + 5);
+    line3.setAttribute('stroke', '#000');
+    line3.setAttribute('stroke-width', '2');
+    g.appendChild(line3);
+
+    const line4 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line4.setAttribute('x1', x + 20);
+    line4.setAttribute('y1', y + 10);
+    line4.setAttribute('x2', x + 40);
+    line4.setAttribute('y2', y + 10);
+    line4.setAttribute('stroke', '#000');
+    line4.setAttribute('stroke-width', '2');
+    g.appendChild(line4);
+
+    // Add label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x + 30);
+    text.setAttribute('y', y + 25);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '12');
+    text.textContent = name || 'GND';
+    g.appendChild(text);
+  }
+
+  _drawGenericComponent(g, x, y, name, type) {
+    // Draw a generic component as a rectangle
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x + 10);
+    rect.setAttribute('y', y - 15);
+    rect.setAttribute('width', '50');
+    rect.setAttribute('height', '30');
+    rect.setAttribute('stroke', '#000');
+    rect.setAttribute('stroke-width', '2');
+    rect.setAttribute('fill', '#f0f0f0');
+    g.appendChild(rect);
+
+    // Connection lines
+    const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line1.setAttribute('x1', x);
+    line1.setAttribute('y1', y);
+    line1.setAttribute('x2', x + 10);
+    line1.setAttribute('y2', y);
+    line1.setAttribute('stroke', '#000');
+    line1.setAttribute('stroke-width', '2');
+    g.appendChild(line1);
+
+    const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line2.setAttribute('x1', x + 60);
+    line2.setAttribute('y1', y);
+    line2.setAttribute('x2', x + 70);
+    line2.setAttribute('y2', y);
+    line2.setAttribute('stroke', '#000');
+    line2.setAttribute('stroke-width', '2');
+    g.appendChild(line2);
+
+    // Type label inside rectangle
+    const typeText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    typeText.setAttribute('x', x + 35);
+    typeText.setAttribute('y', y + 5);
+    typeText.setAttribute('text-anchor', 'middle');
+    typeText.setAttribute('font-size', '10');
+    typeText.setAttribute('font-weight', 'bold');
+    typeText.textContent = type;
+    g.appendChild(typeText);
+
+    // Name label below
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x + 35);
+    text.setAttribute('y', y + 30);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '12');
+    text.textContent = name;
+    g.appendChild(text);
+  }
+
+  /**
    * Render emoji in content
    */
   renderEmoji(content) {
@@ -394,6 +827,8 @@ class SyzyChat {
         return this.renderMarkdown(processed);
       case 'mermaid':
         return this.renderMermaid(processed);
+      case 'schematic':
+        return this.renderSchematic(processed);
       default:
         return processed;
     }
@@ -447,7 +882,8 @@ class SyzyChat {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
         mermaid: this.options.enableMermaid,
-        html: this.options.enableHTML
+        html: this.options.enableHTML,
+        schematic: this.options.enableSchematic
       }
     };
 
