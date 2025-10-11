@@ -8,15 +8,9 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
-<<<<<<< HEAD
-<<<<<<< HEAD
 - **Google Docs Integration** - Create, read, and update Google Docs using natural language commands
-=======
 - **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> 6c90828 (Changes before error encountered)
-=======
-- **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
+- **RDKit.js Integration** - Chemical informatics with molecule rendering and property calculation
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
@@ -48,19 +42,9 @@ const chat = new SyzyChat({
     enableMarkdown: true,
     enableMermaid: true,
     enableHTML: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    enableRAG: true  // Enable RAG features
-=======
-    enableSchematic: true
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
-    enableSchematic: true
->>>>>>> origin/copilot/add-schematic-editing-rendering
+    enableRAG: true,
+    enableSchematic: true,
+    enableRDKit: true  // Enable RDKit.js for chemical informatics
 });
 
 // Initialize the library
@@ -504,6 +488,133 @@ Supported component types:
 - `BATTERY` or `V` - Battery/voltage source (e.g., `V1 9V`)
 - `GROUND` or `GND` - Ground connection
 - Custom components are rendered as generic boxes
+
+### RDKit.js Methods
+
+#### `initializeRDKit()`
+Initialize the RDKit.js chemical informatics library.
+
+```javascript
+await chat.initializeRDKit();
+```
+
+**Note:** RDKit.js must be included in your HTML file for browser environments:
+```html
+<script src="https://unpkg.com/@rdkit/rdkit/Code/MinimalLib/dist/RDKit_minimal.js"></script>
+```
+
+For Node.js environments, install the package:
+```bash
+npm install @rdkit/rdkit
+```
+
+#### `renderMolecule(smiles, options)`
+Render a molecule structure from SMILES notation.
+
+```javascript
+// Render ethanol
+const molecule = chat.renderMolecule('CCO', {
+    width: 400,
+    height: 300,
+    showLabel: true,
+    showIndices: false,
+    showStereo: true
+});
+
+// Append to DOM
+document.getElementById('molecule-container').appendChild(molecule);
+```
+
+**Parameters:**
+- `smiles` (string) - SMILES notation of the molecule
+- `options` (object) - Rendering options:
+  - `width` (number, default: 300) - Width of the rendered image
+  - `height` (number, default: 250) - Height of the rendered image
+  - `showLabel` (boolean, default: true) - Show SMILES label below molecule
+  - `showIndices` (boolean, default: false) - Show atom indices
+  - `showStereo` (boolean, default: true) - Show stereochemistry annotations
+
+**Example SMILES:**
+- `CCO` - Ethanol
+- `c1ccccc1` - Benzene
+- `CC(=O)Oc1ccccc1C(=O)O` - Aspirin
+- `CN1C=NC2=C1C(=O)N(C(=O)N2C)C` - Caffeine
+
+#### `calculateMolecularProperties(smiles, properties)`
+Calculate molecular properties from SMILES notation.
+
+```javascript
+// Calculate all properties
+const props = chat.calculateMolecularProperties('c1ccccc1');
+
+// Calculate specific properties
+const specificProps = chat.calculateMolecularProperties('CCO', [
+    'molecularWeight',
+    'logP',
+    'tpsa'
+]);
+
+console.log(props);
+// {
+//   smiles: 'c1ccccc1',
+//   properties: {
+//     molecularWeight: 78.11,
+//     logP: 1.68,
+//     tpsa: 0.00,
+//     numAtoms: 12,
+//     numBonds: 12,
+//     numHeavyAtoms: 6,
+//     numRotatableBonds: 0,
+//     numHBondDonors: 0,
+//     numHBondAcceptors: 0
+//   }
+// }
+```
+
+**Available Properties:**
+- `all` - Calculate all available properties (default)
+- `molecularWeight` - Molecular weight (g/mol)
+- `formula` - Molecular formula
+- `logP` - Partition coefficient (lipophilicity)
+- `tpsa` - Topological polar surface area
+- `numAtoms` - Total number of atoms
+- `numBonds` - Total number of bonds
+- `numHeavyAtoms` - Number of non-hydrogen atoms
+- `numRotatableBonds` - Number of rotatable bonds
+- `numHBondDonors` - Number of hydrogen bond donors
+- `numHBondAcceptors` - Number of hydrogen bond acceptors
+
+#### `molToSmiles(molBlock)`
+Convert a MOL structure to SMILES notation.
+
+```javascript
+const smiles = chat.molToSmiles(molBlockString);
+console.log(smiles); // 'CCO'
+```
+
+### OpenRouter Tool Commands
+
+When using SyzyChat with OpenRouter AI, you can use the following commands in the chat interface:
+
+#### `/render-molecule <SMILES>`
+Request the AI to render a molecule structure.
+
+**Example:**
+```
+/render-molecule CCO
+```
+
+The AI will process this command and render the ethanol molecule structure.
+
+#### `/calculate-properties <SMILES>`
+Request the AI to calculate molecular properties.
+
+**Example:**
+```
+/calculate-properties c1ccccc1
+```
+
+The AI will calculate and display properties for benzene.
 
 ### Event Handling
 

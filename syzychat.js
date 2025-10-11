@@ -157,6 +157,7 @@ class SyzyChat {
       enableHTML: options.enableHTML !== false,
       enableRAG: options.enableRAG !== false,
       enableSchematic: options.enableSchematic !== false,
+      enableRDKit: options.enableRDKit !== false,
       enableDarkMode: options.enableDarkMode !== false,
       darkMode: options.darkMode || false,
       ...options
@@ -166,13 +167,15 @@ class SyzyChat {
     this.goldenLayout = null;
     this.langChainConfig = null;
     this.googleDocsClient = null;
+    this.rdkitInstance = null;
     this.messageHandlers = [];
     this.renderHandlers = {
       html: this.renderHTML.bind(this),
       markdown: this.renderMarkdown.bind(this),
       mermaid: this.renderMermaid.bind(this),
       emoji: this.renderEmoji.bind(this),
-      schematic: this.renderSchematic.bind(this)
+      schematic: this.renderSchematic.bind(this),
+      molecule: this.renderMolecule.bind(this)
     };
 
     // RAG (Retrieval-Augmented Generation) components
@@ -193,7 +196,8 @@ class SyzyChat {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
         mermaid: this.options.enableMermaid,
-        html: this.options.enableHTML
+        html: this.options.enableHTML,
+        rdkit: this.options.enableRDKit
       }
     });
     console.log('Initializing SyzyChat with config:', safeConfig);
@@ -208,6 +212,10 @@ class SyzyChat {
 
     if (this.options.googleDocsApiKey || this.options.googleDocsClientId) {
       await this.initializeGoogleDocs();
+    }
+
+    if (this.options.enableRDKit) {
+      await this.initializeRDKit();
     }
 
     console.log('SyzyChat initialized successfully');
@@ -1131,6 +1139,245 @@ class SyzyChat {
   }
 
   /**
+   * Initialize RDKit.js library
+   */
+  async initializeRDKit() {
+    if (!this.options.enableRDKit) {
+      console.log('RDKit.js is disabled');
+      return;
+    }
+
+    console.log('Initializing RDKit.js...');
+    
+    try {
+      // Check if RDKit is available globally (browser environment)
+      if (typeof window !== 'undefined' && window.initRDKitModule) {
+        this.rdkitInstance = await window.initRDKitModule();
+        console.log('RDKit.js initialized successfully (browser)');
+        return this.rdkitInstance;
+      }
+      
+      // Try to load from npm package (Node.js environment)
+      if (typeof require !== 'undefined') {
+        try {
+          const RDKitModule = require('@rdkit/rdkit');
+          this.rdkitInstance = await RDKitModule.initRDKitModule();
+          console.log('RDKit.js initialized successfully (Node.js)');
+          return this.rdkitInstance;
+        } catch (e) {
+          console.warn('RDKit.js module not found via require:', e.message);
+        }
+      }
+      
+      console.warn('RDKit.js library not available. Please include RDKit.js library.');
+      this.rdkitInstance = null;
+    } catch (error) {
+      console.error('Error initializing RDKit.js:', error);
+      this.rdkitInstance = null;
+    }
+    
+    return this.rdkitInstance;
+  }
+
+  /**
+   * Render a molecule structure from SMILES notation
+   * @param {string} smiles - SMILES notation of the molecule
+   * @param {Object} options - Rendering options (width, height, etc.)
+   * @returns {HTMLElement} Wrapper element containing the molecule rendering
+   */
+  renderMolecule(smiles, options = {}) {
+    if (!this.options.enableRDKit) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'syzychat-molecule-disabled';
+      wrapper.innerHTML = `<pre style="color: orange; border: 1px solid orange; padding: 10px; border-radius: 4px;">RDKit feature is disabled. Enable it with enableRDKit: true</pre>`;
+      return wrapper;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'syzychat-molecule-content';
+    wrapper.setAttribute('data-smiles', smiles);
+
+    if (!this.rdkitInstance) {
+      wrapper.innerHTML = `<pre style="color: orange; border: 1px solid orange; padding: 10px; border-radius: 4px;">RDKit.js not initialized. Please include RDKit.js library and call initializeRDKit().\n\nSMILES: ${smiles}</pre>`;
+      return wrapper;
+    }
+
+    try {
+      // Create molecule from SMILES
+      const mol = this.rdkitInstance.get_mol(smiles);
+      
+      if (!mol || !mol.is_valid()) {
+        throw new Error('Invalid SMILES notation');
+      }
+
+      // Set rendering options
+      const width = options.width || 300;
+      const height = options.height || 250;
+      
+      // Generate SVG
+      const svg = mol.get_svg_with_highlights(JSON.stringify({
+        width: width,
+        height: height,
+        bondLineWidth: 2,
+        addAtomIndices: options.showIndices || false,
+        addStereoAnnotation: options.showStereo !== false
+      }));
+
+      // Create SVG element
+      wrapper.innerHTML = svg;
+      
+      // Add SMILES label if requested
+      if (options.showLabel !== false) {
+        const label = document.createElement('div');
+        label.className = 'molecule-label';
+        label.style.cssText = 'text-align: center; padding: 5px; font-size: 12px; color: #666;';
+        label.textContent = `SMILES: ${smiles}`;
+        wrapper.appendChild(label);
+      }
+
+      // Clean up
+      mol.delete();
+      
+      console.log('Molecule rendered successfully');
+    } catch (error) {
+      console.error('Error rendering molecule:', error);
+      wrapper.innerHTML = `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Error rendering molecule: ${error.message}\n\nSMILES: ${smiles}</pre>`;
+    }
+
+    return wrapper;
+  }
+
+  /**
+   * Calculate molecular properties
+   * @param {string} smiles - SMILES notation of the molecule
+   * @param {Array} properties - Array of property names to calculate
+   * @returns {Object} Object containing calculated properties
+   */
+  calculateMolecularProperties(smiles, properties = ['all']) {
+    if (!this.options.enableRDKit) {
+      return {
+        error: 'RDKit feature is disabled',
+        smiles: smiles
+      };
+    }
+
+    if (!this.rdkitInstance) {
+      return {
+        error: 'RDKit.js not initialized',
+        smiles: smiles
+      };
+    }
+
+    try {
+      // Create molecule from SMILES
+      const mol = this.rdkitInstance.get_mol(smiles);
+      
+      if (!mol || !mol.is_valid()) {
+        mol?.delete();
+        return {
+          error: 'Invalid SMILES notation',
+          smiles: smiles
+        };
+      }
+
+      const result = {
+        smiles: smiles,
+        properties: {}
+      };
+
+      // Calculate requested properties
+      const calcAll = properties.includes('all');
+
+      if (calcAll || properties.includes('molecularWeight')) {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        result.properties.molecularWeight = descriptors.amw;
+      }
+
+      if (calcAll || properties.includes('formula')) {
+        result.properties.formula = mol.get_molblock().split('\n')[0] || mol.get_smiles();
+      }
+
+      if (calcAll || properties.includes('logP')) {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        result.properties.logP = descriptors.CrippenClogP;
+      }
+
+      if (calcAll || properties.includes('tpsa')) {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        result.properties.tpsa = descriptors.TPSA;
+      }
+
+      if (calcAll || properties.includes('numAtoms')) {
+        result.properties.numAtoms = mol.get_num_atoms();
+      }
+
+      if (calcAll || properties.includes('numBonds')) {
+        result.properties.numBonds = mol.get_num_bonds();
+      }
+
+      if (calcAll || properties.includes('numHeavyAtoms')) {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        result.properties.numHeavyAtoms = descriptors.NumHeavyAtoms;
+      }
+
+      if (calcAll || properties.includes('numRotatableBonds')) {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        result.properties.numRotatableBonds = descriptors.NumRotatableBonds;
+      }
+
+      if (calcAll || properties.includes('numHBondDonors')) {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        result.properties.numHBondDonors = descriptors.NumHDonors;
+      }
+
+      if (calcAll || properties.includes('numHBondAcceptors')) {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        result.properties.numHBondAcceptors = descriptors.NumHAcceptors;
+      }
+
+      // Clean up
+      mol.delete();
+
+      console.log('Molecular properties calculated:', result);
+      return result;
+    } catch (error) {
+      console.error('Error calculating molecular properties:', error);
+      return {
+        error: error.message,
+        smiles: smiles
+      };
+    }
+  }
+
+  /**
+   * Generate SMILES from molecule structure
+   * @param {string} molBlock - Molecule structure in MOL format
+   * @returns {string} SMILES notation
+   */
+  molToSmiles(molBlock) {
+    if (!this.rdkitInstance) {
+      throw new Error('RDKit.js not initialized');
+    }
+
+    try {
+      const mol = this.rdkitInstance.get_mol(molBlock);
+      
+      if (!mol || !mol.is_valid()) {
+        mol?.delete();
+        throw new Error('Invalid molecule structure');
+      }
+
+      const smiles = mol.get_smiles();
+      mol.delete();
+      
+      return smiles;
+    } catch (error) {
+      console.error('Error converting MOL to SMILES:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Render emoji in content
    */
   renderEmoji(content) {
@@ -1181,6 +1428,8 @@ class SyzyChat {
         return this.renderMermaid(processed);
       case 'schematic':
         return this.renderSchematic(processed);
+      case 'molecule':
+        return this.renderMolecule(processed);
       default:
         return processed;
     }
@@ -1656,6 +1905,7 @@ class SyzyChat {
         html: this.options.enableHTML,
         rag: this.options.enableRAG,
         schematic: this.options.enableSchematic,
+        rdkit: this.options.enableRDKit,
         darkMode: this.options.enableDarkMode
       }
     };
