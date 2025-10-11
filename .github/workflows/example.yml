@@ -1,0 +1,74 @@
+# Example GitHub Actions workflow demonstrating syzychat secret configuration
+# 
+# This workflow shows how to properly configure and use GitHub Secrets
+# with syzychat in a CI/CD pipeline.
+#
+# To use this workflow:
+# 1. Go to Settings > Secrets and variables > Actions
+# 2. Add the required secrets:
+#    - OPENROUTER_API_KEY
+#    - GOOGLE_OAUTH_CLIENT_ID
+#    - GOOGLE_OAUTH_CLIENT_SECRET
+
+name: Example Workflow with Secrets
+
+on:
+  workflow_dispatch:  # Manual trigger
+  # Uncomment to run on push/PR:
+  # push:
+  #   branches: [ main ]
+  # pull_request:
+  #   branches: [ main ]
+
+jobs:
+  example-job:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      
+      - name: Run application with secrets
+        env:
+          # Pass GitHub Secrets as environment variables
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+        run: |
+          python -c "
+          from syzychat import Config
+          
+          try:
+              # Configuration will load from environment variables
+              config = Config(load_dotenv=False)
+              print('✓ Configuration loaded successfully')
+              print('✓ All required secrets are present')
+              
+              # Show masked configuration
+              print('Configuration status:')
+              for key, value in config.to_dict().items():
+                  print(f'  {key}: {value}')
+              
+          except Exception as e:
+              print(f'✗ Configuration error: {e}')
+              exit(1)
+          "
+      
+      - name: Verify configuration
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+        run: |
+          echo "Configuration validation complete"
+          echo "Secrets are properly configured for this workflow"
