@@ -329,6 +329,24 @@ ISC License
 - Golden Layout
 - React and React DOM
 
+## 📚 Documentation
+
+- **[Setup Guide](docs/SETUP.md)** - Detailed setup instructions and Google OAuth2 configuration
+- **[API Reference](docs/API.md)** - Complete API documentation for all classes and methods
+- **[Usage Guide](docs/USAGE.md)** - Practical examples and best practices
+
 ## 📞 Support
 
 For issues, questions, or contributions, please visit the [GitHub repository](https://github.com/Syzygyx/syzychat).
+
+## Screenshots
+
+### Web Interface Demo
+
+![SyzyChat Demo](https://github.com/user-attachments/assets/2e3d7c2f-2e5c-4e87-9b96-03b41d7a279e)
+
+*Initial chat interface with welcome message and available commands*
+
+![Command Parsing](https://github.com/user-attachments/assets/789d2d01-79a2-411f-9e67-2a95d515f150)
+
+*Command parsing in action - showing how the library interprets natural language commands*

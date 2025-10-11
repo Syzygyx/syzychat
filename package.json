@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node examples/cli-demo.js",
+    "serve": "node server.js",
     "example:basic": "node examples/basic-usage.js",
     "example:cli": "node examples/cli-demo.js",
     "test": "echo \"No tests specified yet\" && exit 0"
