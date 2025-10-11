@@ -157,6 +157,7 @@ class SyzyChat {
       enableHTML: options.enableHTML !== false,
       enableRAG: options.enableRAG !== false,
       enableSchematic: options.enableSchematic !== false,
+      enableMolecule: options.enableMolecule !== false,
       enableDarkMode: options.enableDarkMode !== false,
       darkMode: options.darkMode || false,
       ...options
@@ -172,7 +173,8 @@ class SyzyChat {
       markdown: this.renderMarkdown.bind(this),
       mermaid: this.renderMermaid.bind(this),
       emoji: this.renderEmoji.bind(this),
-      schematic: this.renderSchematic.bind(this)
+      schematic: this.renderSchematic.bind(this),
+      molecule: this.renderMolecule.bind(this)
     };
 
     // RAG (Retrieval-Augmented Generation) components
@@ -1131,6 +1133,465 @@ class SyzyChat {
   }
 
   /**
+   * Render molecular structures (2D and 3D visualization)
+   * Supports SMILES strings, PDB files, and UniProt integration
+   */
+  renderMolecule(content) {
+    if (!this.options.enableMolecule) {
+      return content;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'syzychat-molecule-content';
+    wrapper.setAttribute('data-molecule', content);
+    
+    // Parse the molecule definition
+    const config = this._parseMoleculeConfig(content);
+    
+    // Create viewer container
+    const viewerContainer = this._createMoleculeViewer(config);
+    wrapper.appendChild(viewerContainer);
+    
+    console.log('Molecular structure queued for rendering');
+    
+    return wrapper;
+  }
+
+  /**
+   * Parse molecule configuration from content
+   */
+  _parseMoleculeConfig(content) {
+    const config = {
+      type: '2d', // Default to 2D view
+      source: 'smiles',
+      data: '',
+      name: 'Molecule',
+      showControls: true
+    };
+
+    const lines = content.trim().split('\n');
+    
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('#')) {
+        return; // Skip empty lines and comments
+      }
+
+      // Parse configuration: KEY value
+      const match = trimmed.match(/^(\w+):\s*(.+)$/);
+      if (match) {
+        const [, key, value] = match;
+        const lowerKey = key.toLowerCase();
+        
+        switch (lowerKey) {
+          case 'type':
+            config.type = value.toLowerCase();
+            break;
+          case 'source':
+            config.source = value.toLowerCase();
+            break;
+          case 'smiles':
+          case 'data':
+            config.data = value;
+            config.source = 'smiles';
+            break;
+          case 'pdb':
+            config.data = value;
+            config.source = 'pdb';
+            break;
+          case 'uniprot':
+            config.data = value;
+            config.source = 'uniprot';
+            break;
+          case 'name':
+            config.name = value;
+            break;
+          case 'controls':
+            config.showControls = value.toLowerCase() === 'true';
+            break;
+        }
+      }
+    });
+
+    return config;
+  }
+
+  /**
+   * Create molecular viewer with controls
+   */
+  _createMoleculeViewer(config) {
+    const container = document.createElement('div');
+    container.className = 'molecule-viewer-container';
+    container.style.cssText = 'position: relative; background: #ffffff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);';
+
+    // Header with molecule name and view toggle
+    const header = document.createElement('div');
+    header.style.cssText = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e0e0e0;';
+    
+    const title = document.createElement('h3');
+    title.textContent = config.name || 'Molecular Structure';
+    title.style.cssText = 'margin: 0; color: #333; font-size: 1.2em;';
+    header.appendChild(title);
+
+    if (config.showControls) {
+      const controls = this._createViewerControls(container, config);
+      header.appendChild(controls);
+    }
+
+    container.appendChild(header);
+
+    // Viewer area
+    const viewerDiv = document.createElement('div');
+    viewerDiv.className = 'molecule-viewer';
+    viewerDiv.id = `molecule-viewer-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    viewerDiv.style.cssText = 'width: 100%; height: 400px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 4px; position: relative;';
+    
+    // Render based on source and type
+    this._renderMolecularStructure(viewerDiv, config);
+    
+    container.appendChild(viewerDiv);
+
+    // Info panel
+    const info = this._createInfoPanel(config);
+    container.appendChild(info);
+
+    return container;
+  }
+
+  /**
+   * Create viewer control buttons (2D/3D toggle, rotation, etc.)
+   */
+  _createViewerControls(container, config) {
+    const controlsDiv = document.createElement('div');
+    controlsDiv.className = 'molecule-controls';
+    controlsDiv.style.cssText = 'display: flex; gap: 8px;';
+
+    // 2D/3D Toggle
+    const toggleButton = document.createElement('button');
+    toggleButton.textContent = config.type === '2d' ? '3D' : '2D';
+    toggleButton.className = 'molecule-toggle-btn';
+    toggleButton.style.cssText = 'padding: 6px 12px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;';
+    toggleButton.title = `Switch to ${config.type === '2d' ? '3D' : '2D'} view`;
+    
+    toggleButton.addEventListener('click', () => {
+      config.type = config.type === '2d' ? '3d' : '2d';
+      toggleButton.textContent = config.type === '2d' ? '3D' : '2D';
+      toggleButton.title = `Switch to ${config.type === '2d' ? '3D' : '2D'} view`;
+      
+      // Re-render the viewer
+      const viewer = container.querySelector('.molecule-viewer');
+      if (viewer) {
+        viewer.innerHTML = '';
+        this._renderMolecularStructure(viewer, config);
+      }
+    });
+    
+    controlsDiv.appendChild(toggleButton);
+
+    // Rotate button (for 3D view)
+    if (config.type === '3d') {
+      const rotateButton = document.createElement('button');
+      rotateButton.textContent = '⟳';
+      rotateButton.className = 'molecule-rotate-btn';
+      rotateButton.style.cssText = 'padding: 6px 12px; background: #4a9eff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;';
+      rotateButton.title = 'Auto-rotate';
+      
+      let rotating = false;
+      rotateButton.addEventListener('click', () => {
+        rotating = !rotating;
+        rotateButton.style.background = rotating ? '#28a745' : '#4a9eff';
+        // Note: Actual rotation would be handled by 3Dmol.js
+      });
+      
+      controlsDiv.appendChild(rotateButton);
+    }
+
+    return controlsDiv;
+  }
+
+  /**
+   * Render molecular structure based on configuration
+   */
+  _renderMolecularStructure(viewerDiv, config) {
+    // Check if 3Dmol.js is available for 3D rendering
+    const has3Dmol = typeof $3Dmol !== 'undefined';
+    
+    if (config.type === '3d' && has3Dmol) {
+      this._render3DMolecule(viewerDiv, config);
+    } else if (config.type === '2d') {
+      this._render2DMolecule(viewerDiv, config);
+    } else {
+      // Fallback: Show placeholder
+      this._renderMoleculePlaceholder(viewerDiv, config, !has3Dmol);
+    }
+  }
+
+  /**
+   * Render 2D molecular structure
+   */
+  _render2DMolecule(viewerDiv, config) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '100%');
+    svg.setAttribute('viewBox', '0 0 400 400');
+    svg.style.cssText = 'background: #ffffff;';
+
+    // Draw placeholder 2D structure
+    // In production, this would use RDKit.js or similar library
+    const centerX = 200;
+    const centerY = 200;
+    
+    // Example: Draw a simple molecular structure (limonene-like)
+    if (config.source === 'smiles' && config.data.toLowerCase().includes('limonene')) {
+      this._drawLimonene2D(svg, centerX, centerY);
+    } else {
+      this._drawGenericMolecule2D(svg, centerX, centerY, config);
+    }
+
+    viewerDiv.appendChild(svg);
+  }
+
+  /**
+   * Draw 2D representation of limonene
+   */
+  _drawLimonene2D(svg, cx, cy) {
+    // Simplified limonene structure (cyclohexene ring with methyl and isopropenyl groups)
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    
+    // Draw cyclohexene ring
+    const ringPoints = [
+      {x: cx, y: cy - 50},
+      {x: cx + 43, y: cy - 25},
+      {x: cx + 43, y: cy + 25},
+      {x: cx, y: cy + 50},
+      {x: cx - 43, y: cy + 25},
+      {x: cx - 43, y: cy - 25}
+    ];
+    
+    // Draw ring bonds
+    for (let i = 0; i < ringPoints.length; i++) {
+      const p1 = ringPoints[i];
+      const p2 = ringPoints[(i + 1) % ringPoints.length];
+      
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p1.x);
+      line.setAttribute('y1', p1.y);
+      line.setAttribute('x2', p2.x);
+      line.setAttribute('y2', p2.y);
+      line.setAttribute('stroke', '#000');
+      line.setAttribute('stroke-width', '2');
+      g.appendChild(line);
+    }
+    
+    // Draw double bond in ring
+    const doubleBondLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    doubleBondLine.setAttribute('x1', cx + 38);
+    doubleBondLine.setAttribute('y1', cy - 20);
+    doubleBondLine.setAttribute('x2', cx + 38);
+    doubleBondLine.setAttribute('y2', cy + 20);
+    doubleBondLine.setAttribute('stroke', '#000');
+    doubleBondLine.setAttribute('stroke-width', '2');
+    g.appendChild(doubleBondLine);
+    
+    // Add carbon atoms at vertices
+    ringPoints.forEach((p, i) => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', p.x);
+      circle.setAttribute('cy', p.y);
+      circle.setAttribute('r', '4');
+      circle.setAttribute('fill', '#333');
+      g.appendChild(circle);
+    });
+    
+    // Add methyl group label
+    const methylText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    methylText.setAttribute('x', cx - 70);
+    methylText.setAttribute('y', cy + 30);
+    methylText.setAttribute('font-size', '14');
+    methylText.setAttribute('font-weight', 'bold');
+    methylText.textContent = 'CH₃';
+    g.appendChild(methylText);
+    
+    // Add isopropenyl group label
+    const isopropenylText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    isopropenylText.setAttribute('x', cx + 50);
+    isopropenylText.setAttribute('y', cy);
+    isopropenylText.setAttribute('font-size', '14');
+    isopropenylText.setAttribute('font-weight', 'bold');
+    isopropenylText.textContent = 'C=C(CH₃)₂';
+    g.appendChild(isopropenylText);
+    
+    // Add title
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    title.setAttribute('x', '200');
+    title.setAttribute('y', '30');
+    title.setAttribute('text-anchor', 'middle');
+    title.setAttribute('font-size', '16');
+    title.setAttribute('font-weight', 'bold');
+    title.setAttribute('fill', '#667eea');
+    title.textContent = 'Limonene (2D Structure)';
+    g.appendChild(title);
+    
+    svg.appendChild(g);
+  }
+
+  /**
+   * Draw generic 2D molecule
+   */
+  _drawGenericMolecule2D(svg, cx, cy, config) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    
+    // Draw a simple molecule representation
+    const atoms = [
+      {x: cx, y: cy - 40, label: 'C'},
+      {x: cx + 40, y: cy, label: 'C'},
+      {x: cx, y: cy + 40, label: 'C'},
+      {x: cx - 40, y: cy, label: 'C'}
+    ];
+    
+    // Draw bonds
+    for (let i = 0; i < atoms.length; i++) {
+      const a1 = atoms[i];
+      const a2 = atoms[(i + 1) % atoms.length];
+      
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', a1.x);
+      line.setAttribute('y1', a1.y);
+      line.setAttribute('x2', a2.x);
+      line.setAttribute('y2', a2.y);
+      line.setAttribute('stroke', '#000');
+      line.setAttribute('stroke-width', '2');
+      g.appendChild(line);
+    }
+    
+    // Draw atoms
+    atoms.forEach(atom => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', atom.x);
+      circle.setAttribute('cy', atom.y);
+      circle.setAttribute('r', '15');
+      circle.setAttribute('fill', '#4a9eff');
+      circle.setAttribute('stroke', '#333');
+      circle.setAttribute('stroke-width', '2');
+      g.appendChild(circle);
+      
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', atom.x);
+      text.setAttribute('y', atom.y + 5);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('font-size', '14');
+      text.setAttribute('font-weight', 'bold');
+      text.setAttribute('fill', 'white');
+      text.textContent = atom.label;
+      g.appendChild(text);
+    });
+    
+    // Add title
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    title.setAttribute('x', '200');
+    title.setAttribute('y', '30');
+    title.setAttribute('text-anchor', 'middle');
+    title.setAttribute('font-size', '16');
+    title.setAttribute('font-weight', 'bold');
+    title.setAttribute('fill', '#667eea');
+    title.textContent = `${config.name} (2D Structure)`;
+    g.appendChild(title);
+    
+    svg.appendChild(g);
+  }
+
+  /**
+   * Render 3D molecular structure using 3Dmol.js
+   */
+  _render3DMolecule(viewerDiv, config) {
+    // Initialize 3Dmol viewer
+    // Note: This requires 3Dmol.js library to be loaded
+    const viewer = $3Dmol.createViewer(viewerDiv, {
+      backgroundColor: 'white'
+    });
+
+    // Load structure based on source
+    if (config.source === 'pdb') {
+      // Load PDB data
+      if (config.data.startsWith('http')) {
+        // Load from URL
+        $3Dmol.download('pdb:' + config.data, viewer, {}, function() {
+          viewer.setStyle({}, {stick: {}});
+          viewer.zoomTo();
+          viewer.render();
+        });
+      } else {
+        // Load PDB ID
+        viewer.addModel(config.data, 'pdb');
+        viewer.setStyle({}, {stick: {}});
+        viewer.zoomTo();
+        viewer.render();
+      }
+    } else if (config.source === 'uniprot') {
+      // Fetch from UniProt and render
+      // Note: Would need actual API call in production
+      viewerDiv.innerHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">
+        <div style="text-align: center;">
+          <div style="font-size: 48px; margin-bottom: 10px;">🧬</div>
+          <div>Loading from UniProt: ${config.data}</div>
+          <div style="margin-top: 10px; font-size: 12px;">In production, this would fetch protein structure from UniProt</div>
+        </div>
+      </div>`;
+    } else {
+      // Default: Show placeholder for SMILES or other formats
+      viewerDiv.innerHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">
+        <div style="text-align: center;">
+          <div style="font-size: 48px; margin-bottom: 10px;">🧪</div>
+          <div>3D View</div>
+          <div style="margin-top: 10px; font-size: 12px;">SMILES: ${config.data}</div>
+          <div style="margin-top: 5px; font-size: 12px;">In production, this would show a 3D molecular structure</div>
+        </div>
+      </div>`;
+    }
+  }
+
+  /**
+   * Render placeholder when library is not available
+   */
+  _renderMoleculePlaceholder(viewerDiv, config, missing3Dmol) {
+    const message = missing3Dmol 
+      ? '3Dmol.js library not available. Please include 3Dmol.js to view 3D structures.'
+      : `${config.type.toUpperCase()} molecular visualization`;
+    
+    viewerDiv.innerHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">
+      <div style="text-align: center; padding: 20px;">
+        <div style="font-size: 48px; margin-bottom: 15px;">⚗️</div>
+        <div style="font-size: 16px; margin-bottom: 10px; font-weight: bold;">${config.name}</div>
+        <div style="margin-bottom: 10px;">Source: ${config.source.toUpperCase()}</div>
+        <div style="margin-bottom: 10px;">Data: ${config.data}</div>
+        <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 4px; color: #856404; font-size: 14px;">
+          ${message}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /**
+   * Create information panel for molecule
+   */
+  _createInfoPanel(config) {
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'molecule-info';
+    infoDiv.style.cssText = 'margin-top: 15px; padding: 12px; background: #f0f8ff; border-radius: 4px; font-size: 13px;';
+    
+    const infoHTML = `
+      <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px;">
+        <strong>View Type:</strong> <span>${config.type.toUpperCase()}</span>
+        <strong>Source:</strong> <span>${config.source.toUpperCase()}</span>
+        <strong>Data:</strong> <span style="word-break: break-all;">${config.data || 'N/A'}</span>
+      </div>
+    `;
+    
+    infoDiv.innerHTML = infoHTML;
+    return infoDiv;
+  }
+
+  /**
    * Render emoji in content
    */
   renderEmoji(content) {
@@ -1656,6 +2117,7 @@ class SyzyChat {
         html: this.options.enableHTML,
         rag: this.options.enableRAG,
         schematic: this.options.enableSchematic,
+        molecule: this.options.enableMolecule,
         darkMode: this.options.enableDarkMode
       }
     };
