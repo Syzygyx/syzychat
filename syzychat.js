@@ -150,6 +150,7 @@ class SyzyChat {
       openRouterApiKey: this.configManager.get('openRouterApiKey', options),
       googleDocsApiKey: this.configManager.get('googleDocsApiKey', options),
       googleDocsClientId: this.configManager.get('googleDocsClientId', options),
+      backendUrl: this.configManager.get('backendUrl', options),
       goldenLayoutConfig: options.goldenLayoutConfig || {},
       enableEmoji: options.enableEmoji !== false,
       enableMarkdown: options.enableMarkdown !== false,
@@ -1632,6 +1633,105 @@ class SyzyChat {
   }
 
   /**
+   * Upload a file to a project
+   * @param {File|Blob} file - The file to upload
+   * @param {string} projectId - The project ID
+   * @param {string} backendUrl - The backend URL (optional)
+   * @returns {Promise<Object>} Upload result
+   */
+  async uploadFile(file, projectId = 'default', backendUrl = null) {
+    try {
+      const url = backendUrl || this.options.backendUrl || '/api/upload';
+      
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('projectId', projectId);
+
+      const response = await fetch(url, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+
+      const result = await response.json();
+      console.log('File uploaded successfully:', result);
+      return result;
+    } catch (error) {
+      console.error('File upload error:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get files for a project
+   * @param {string} projectId - The project ID
+   * @param {string} backendUrl - The backend URL (optional)
+   * @returns {Promise<Array>} List of files
+   */
+  async getProjectFiles(projectId = 'default', backendUrl = null) {
+    try {
+      const url = backendUrl || this.options.backendUrl || `/api/files/${projectId}`;
+      
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch files');
+      }
+
+      const result = await response.json();
+      return result.files || [];
+    } catch (error) {
+      console.error('Get files error:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Delete a file from a project
+   * @param {string} projectId - The project ID
+   * @param {string} fileId - The file ID
+   * @param {string} backendUrl - The backend URL (optional)
+   * @returns {Promise<Object>} Delete result
+   */
+  async deleteFile(projectId, fileId, backendUrl = null) {
+    try {
+      const url = backendUrl || this.options.backendUrl || `/api/files/${projectId}/${fileId}`;
+      
+      const response = await fetch(url, {
+        method: 'DELETE'
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Delete failed');
+      }
+
+      const result = await response.json();
+      console.log('File deleted successfully');
+      return result;
+    } catch (error) {
+      console.error('Delete file error:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get download URL for a file
+   * @param {string} projectId - The project ID
+   * @param {string} fileId - The file ID
+   * @param {string} backendUrl - The backend URL (optional)
+   * @returns {string} Download URL
+   */
+  getFileDownloadUrl(projectId, fileId, backendUrl = null) {
+    const baseUrl = backendUrl || this.options.backendUrl || '';
+    return `${baseUrl}/api/files/${projectId}/${fileId}/download`;
+  }
+
+  /**
    * Get chat status
    */
   getStatus() {
@@ -1656,7 +1756,8 @@ class SyzyChat {
         html: this.options.enableHTML,
         rag: this.options.enableRAG,
         schematic: this.options.enableSchematic,
-        darkMode: this.options.enableDarkMode
+        darkMode: this.options.enableDarkMode,
+        fileUpload: this.options.backendUrl ? 'configured' : 'not configured'
       }
     };
 

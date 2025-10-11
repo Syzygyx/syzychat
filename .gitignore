@@ -25,3 +25,6 @@ lambda-*.json
 add-permission.json
 lambda-permission.json
 lambda-env*.json
+
+# Uploads
+uploads/

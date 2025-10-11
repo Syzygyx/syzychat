@@ -17,6 +17,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 =======
 - **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
 >>>>>>> origin/copilot/add-multi-conversation-rag-chat
+- **File Upload Support** - Secure file uploads with project association, validation, and storage
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
@@ -396,6 +397,85 @@ const history = chat.getConversationHistory();
 =======
 >>>>>>> origin/copilot/add-multi-conversation-rag-chat
 
+### File Upload Methods
+
+SyzyChat supports secure file uploads with project association. Files can be uploaded to a backend server and associated with specific projects for organized file management.
+
+#### `uploadFile(file, projectId, backendUrl)`
+Upload a file to a project.
+
+```javascript
+const fileInput = document.getElementById('fileInput');
+const file = fileInput.files[0];
+
+const result = await chat.uploadFile(file, 'project-123', 'http://localhost:3000');
+console.log('File uploaded:', result.file.filename);
+```
+
+**Parameters:**
+- `file` (File|Blob): The file to upload
+- `projectId` (string): The project ID (default: 'default')
+- `backendUrl` (string): The backend URL (optional, uses `options.backendUrl` if not provided)
+
+**Returns:** Promise<Object> with file details including `id`, `originalName`, `filename`, `size`, `mimetype`, `projectId`, and `uploadedAt`.
+
+**Security Features:**
+- File type validation (whitelist approach)
+- File size limits (default 10MB, configurable)
+- Filename sanitization
+- Project-based file organization
+
+#### `getProjectFiles(projectId, backendUrl)`
+Get all files associated with a project.
+
+```javascript
+const files = await chat.getProjectFiles('project-123', 'http://localhost:3000');
+files.forEach(file => {
+    console.log(`${file.filename} - ${file.size} bytes`);
+});
+```
+
+**Parameters:**
+- `projectId` (string): The project ID (default: 'default')
+- `backendUrl` (string): The backend URL (optional)
+
+**Returns:** Promise<Array> of file objects with `id`, `filename`, `size`, and `uploadedAt` properties.
+
+#### `deleteFile(projectId, fileId, backendUrl)`
+Delete a file from a project.
+
+```javascript
+await chat.deleteFile('project-123', 'file-id-123', 'http://localhost:3000');
+console.log('File deleted successfully');
+```
+
+**Parameters:**
+- `projectId` (string): The project ID
+- `fileId` (string): The file ID
+- `backendUrl` (string): The backend URL (optional)
+
+**Returns:** Promise<Object> with success confirmation.
+
+#### `getFileDownloadUrl(projectId, fileId, backendUrl)`
+Get the download URL for a file.
+
+```javascript
+const url = chat.getFileDownloadUrl('project-123', 'file-id-123', 'http://localhost:3000');
+window.open(url, '_blank'); // Download the file
+```
+
+**Parameters:**
+- `projectId` (string): The project ID
+- `fileId` (string): The file ID
+- `backendUrl` (string): The backend URL (optional)
+
+**Returns:** string - The download URL for the file.
+
+**Supported File Types:**
+- Images: JPEG, PNG, GIF, WebP
+- Documents: PDF, TXT, Markdown, CSV, JSON
+- Office: DOCX, XLSX
+
 ### Rendering Methods
 
 #### `renderEmoji(content)`
@@ -723,6 +803,69 @@ await chat.sendMessage(circuit, { type: 'schematic' });
 =======
 >>>>>>> origin/copilot/add-schematic-editing-rendering
 ```
+
+### Example 6: File Uploads for Projects
+
+```javascript
+const chat = new SyzyChat({ 
+    backendUrl: 'http://localhost:3000'
+});
+await chat.initialize();
+
+// Upload a file to a project
+const fileInput = document.getElementById('fileInput');
+const file = fileInput.files[0];
+const projectId = 'project-123';
+
+try {
+    const result = await chat.uploadFile(file, projectId);
+    console.log('File uploaded:', result.file.filename);
+    console.log('File ID:', result.file.id);
+    
+    // Get all files for the project
+    const files = await chat.getProjectFiles(projectId);
+    console.log(`Project has ${files.length} files`);
+    
+    // Download a file
+    const downloadUrl = chat.getFileDownloadUrl(projectId, result.file.id);
+    window.open(downloadUrl, '_blank');
+    
+    // Delete a file
+    await chat.deleteFile(projectId, result.file.id);
+    console.log('File deleted successfully');
+} catch (error) {
+    console.error('File operation error:', error);
+}
+```
+
+**Backend Setup:**
+
+The file upload feature requires a backend server. You can use the provided `backend-proxy-example.js`:
+
+```bash
+# Install dependencies
+npm install
+
+# Set environment variables
+export UPLOAD_DIR=/path/to/uploads
+export MAX_FILE_SIZE=10485760  # 10MB in bytes
+
+# Start the server
+node backend-proxy-example.js
+```
+
+The backend provides these endpoints:
+- `POST /api/upload` - Upload a file
+- `GET /api/files/:projectId` - List project files
+- `DELETE /api/files/:projectId/:fileId` - Delete a file
+- `GET /api/files/:projectId/:fileId/download` - Download a file
+
+**Security Considerations:**
+- Files are validated by type (whitelist approach)
+- File sizes are limited (configurable, default 10MB)
+- Filenames are sanitized to prevent directory traversal
+- Files are organized by project ID
+- All uploads are stored securely on the server
 
 ## Demo
 
