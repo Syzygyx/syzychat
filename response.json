@@ -1,0 +1,1 @@
+{"statusCode":200,"headers":{"Content-Type":"application/json","Access-Control-Allow-Origin":"https://syzygyx.github.io","Access-Control-Allow-Headers":"Content-Type","Access-Control-Allow-Methods":"GET, POST, OPTIONS"},"body":"{\"status\":\"ok\",\"timestamp\":\"2025-10-11T15:41:14.214Z\",\"service\":\"syzychat-lambda\"}"}

@@ -1,38 +1,17 @@
 {
-  "name": "syzychat",
+  "name": "syzychat-lambda",
   "version": "1.0.0",
-  "description": "Syzygyx Chat - A comprehensive chat library with Rocket.Chat, GoldenLayout, OpenRouter AI, LangChain.js, emoji, and rendering support",
-  "main": "syzychat.js",
-  "scripts": {
-    "test": "echo \"No tests specified\" && exit 0",
-    "setup-api-key": "node setup-local.js",
-    "dev": "python3 -m http.server 8000",
-    "start": "python3 -m http.server 8000"
-  },
-  "keywords": [
-    "chat",
-    "rocket.chat",
-    "goldenlayout",
-    "openrouter",
-    "ai",
-    "langchain",
-    "emoji",
-    "markdown",
-    "mermaid"
-  ],
-  "author": "Syzygyx",
-  "license": "ISC",
+  "description": "SyzyChat Lambda function",
+  "main": "lambda-handler.js",
   "dependencies": {
-    "@rocket.chat/sdk": "^0.2.10",
-    "golden-layout": "^2.7.0",
-    "langchain": "^0.1.0",
-    "marked": "^11.0.0",
-    "mermaid": "^10.6.0",
-    "emoji-regex": "^10.3.0",
     "express": "^4.18.2",
     "cors": "^2.8.5",
     "helmet": "^7.1.0",
     "express-rate-limit": "^7.1.5",
-    "node-fetch": "^2.7.0"
+    "@vendia/serverless-express": "^4.12.2"
+  },
+  "scripts": {
+    "deploy": "serverless deploy",
+    "remove": "serverless remove"
   }
 }
