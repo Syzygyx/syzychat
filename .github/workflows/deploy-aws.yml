@@ -1,0 +1,120 @@
+name: Deploy to AWS App Runner
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Deploy to App Runner
+        run: |
+          echo "🚀 Deploying to AWS App Runner..."
+          
+          # Get current timestamp for unique service name
+          TIMESTAMP=$(date +%s)
+          SERVICE_NAME="syzychat-backend-$TIMESTAMP"
+          
+          echo "📋 Service Name: $SERVICE_NAME"
+          
+          # Create App Runner service
+          aws apprunner create-service \
+            --service-name "$SERVICE_NAME" \
+            --source-configuration '{
+              "CodeRepository": {
+                "RepositoryUrl": "https://github.com/Syzygyx/syzychat",
+                "SourceCodeVersion": {
+                  "Type": "BRANCH",
+                  "Value": "main"
+                },
+                "CodeConfiguration": {
+                  "ConfigurationSource": "REPOSITORY",
+                  "CodeConfigurationValues": {
+                    "Runtime": "NODEJS_18",
+                    "BuildCommand": "npm install",
+                    "StartCommand": "node backend-proxy-example.js",
+                    "RuntimeEnvironmentVariables": {
+                      "NODE_ENV": "production",
+                      "PORT": "3000",
+                      "OPENROUTER_API_KEY": "'"${{ secrets.OPENROUTER_API_KEY }}"'",
+                      "ALLOWED_ORIGINS": "https://syzygyx.github.io,https://localhost:3000"
+                    }
+                  }
+                }
+              }
+            }' \
+            --instance-configuration '{
+              "Cpu": "0.25 vCPU",
+              "Memory": "0.5 GB"
+            }' \
+            --output json > deployment.json
+          
+          # Get service ARN
+          SERVICE_ARN=$(cat deployment.json | jq -r '.Service.ServiceArn')
+          echo "✅ Service created: $SERVICE_ARN"
+          
+          # Wait for service to be ready (with timeout)
+          echo "⏳ Waiting for service to be ready..."
+          for i in {1..20}; do
+            STATUS=$(aws apprunner describe-service --service-arn "$SERVICE_ARN" --query 'Service.Status' --output text 2>/dev/null || echo "CREATING")
+            
+            case $STATUS in
+              "RUNNING")
+                echo "✅ Service is running!"
+                break
+                ;;
+              "CREATE_FAILED")
+                echo "❌ Service creation failed!"
+                aws apprunner describe-service --service-arn "$SERVICE_ARN" --query 'Service.Status' --output text
+                exit 1
+                ;;
+              *)
+                echo "⏳ Status: $STATUS - waiting... ($i/20)"
+                sleep 30
+                ;;
+            esac
+          done
+          
+          # Get service URL
+          SERVICE_URL=$(aws apprunner describe-service --service-arn "$SERVICE_ARN" --query 'Service.ServiceUrl' --output text)
+          echo "🌐 Service URL: $SERVICE_URL"
+          
+          # Test the service
+          echo "🔍 Testing service health..."
+          sleep 10
+          if curl -f "$SERVICE_URL/health" > /dev/null 2>&1; then
+            echo "✅ Service is healthy!"
+          else
+            echo "⚠️ Service may still be starting up"
+          fi
+          
+          # Output the URL for manual frontend update
+          echo "::notice title=Backend Deployed::Service URL: $SERVICE_URL"
+          echo "::notice title=Next Steps::Run: node update-frontend-for-backend.js $SERVICE_URL"
+          
+          # Clean up
+          rm deployment.json
+
+      - name: Update Frontend (Optional)
+        if: success()
+        run: |
+          echo "📝 To update the frontend with the new backend URL:"
+          echo "1. Get the service URL from the deployment output above"
+          echo "2. Run: node update-frontend-for-backend.js YOUR_SERVICE_URL"
+          echo "3. Commit and push the changes"
