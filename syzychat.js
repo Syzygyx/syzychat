@@ -10,11 +10,119 @@
  * - HTML, Markdown, and Mermaid rendering
  */
 
+/**
+ * Base class for chat providers
+ * Extensible framework for integrating various AI chat providers
+ */
+class ChatProvider {
+  constructor(name, config = {}) {
+    this.name = name;
+    this.config = config;
+  }
+
+  /**
+   * Send a message to the provider
+   * @param {string} message - The message to send
+   * @param {object} options - Provider-specific options
+   * @returns {Promise<object>} Provider response
+   */
+  async sendMessage(message, options = {}) {
+    throw new Error('sendMessage must be implemented by provider');
+  }
+
+  /**
+   * Get available models for this provider
+   * @returns {Promise<array>} List of available models
+   */
+  async getAvailableModels() {
+    return [];
+  }
+
+  /**
+   * Set the active model
+   * @param {string} model - Model identifier
+   */
+  setModel(model) {
+    this.config.model = model;
+  }
+
+  /**
+   * Get the current model
+   * @returns {string} Current model identifier
+   */
+  getModel() {
+    return this.config.model;
+  }
+}
+
+/**
+ * OpenRouter AI Provider
+ * Supports multiple AI models through OpenRouter API
+ */
+class OpenRouterProvider extends ChatProvider {
+  constructor(config = {}) {
+    super('OpenRouter', config);
+    this.apiKey = config.apiKey || '';
+    this.config.model = config.model || 'openai/gpt-3.5-turbo';
+    this.config.apiUrl = config.apiUrl || 'https://openrouter.ai/api/v1/chat/completions';
+  }
+
+  /**
+   * Get list of available OpenRouter models
+   * @returns {array} List of available models
+   */
+  async getAvailableModels() {
+    // Common OpenRouter models
+    return [
+      'openai/gpt-4',
+      'openai/gpt-4-turbo',
+      'openai/gpt-3.5-turbo',
+      'anthropic/claude-3-opus',
+      'anthropic/claude-3-sonnet',
+      'anthropic/claude-2',
+      'google/palm-2-chat-bison',
+      'meta-llama/llama-2-70b-chat',
+      'mistralai/mistral-7b-instruct',
+      'cohere/command',
+      'perplexity/pplx-70b-online'
+    ];
+  }
+
+  /**
+   * Send a message to OpenRouter AI
+   * @param {string} message - The message to send
+   * @param {object} options - Additional options (temperature, max_tokens, etc.)
+   * @returns {Promise<object>} AI response
+   */
+  async sendMessage(message, options = {}) {
+    if (!this.apiKey) {
+      throw new Error('OpenRouter API key not configured');
+    }
+
+    const model = options.model || this.config.model;
+    
+    console.log(`Sending message to OpenRouter AI (${model})...`);
+    
+    // This is a placeholder for actual OpenRouter API integration
+    // In production, this would make a real HTTP request
+    const response = {
+      provider: this.name,
+      message: `AI Response from ${model} to: ${message}`,
+      model: model,
+      timestamp: new Date().toISOString()
+    };
+
+    return response;
+  }
+}
+
 class SyzyChat {
   constructor(options = {}) {
     this.options = {
       rocketChatUrl: options.rocketChatUrl || '',
       openRouterApiKey: options.openRouterApiKey || '',
+      defaultProvider: options.defaultProvider || 'openrouter',
+      defaultModel: options.defaultModel || 'openai/gpt-3.5-turbo',
       goldenLayoutConfig: options.goldenLayoutConfig || {},
       enableEmoji: options.enableEmoji !== false,
       enableMarkdown: options.enableMarkdown !== false,
@@ -33,6 +141,97 @@ class SyzyChat {
       mermaid: this.renderMermaid.bind(this),
       emoji: this.renderEmoji.bind(this)
     };
+
+    // Initialize provider framework
+    this.providers = {};
+    this.activeProvider = null;
+
+    // Register OpenRouter provider if API key is provided
+    if (this.options.openRouterApiKey) {
+      this.registerProvider('openrouter', new OpenRouterProvider({
+        apiKey: this.options.openRouterApiKey,
+        model: this.options.defaultModel
+      }));
+      this.setActiveProvider('openrouter');
+    }
+  }
+
+  /**
+   * Register a chat provider
+   * @param {string} name - Provider name
+   * @param {ChatProvider} provider - Provider instance
+   */
+  registerProvider(name, provider) {
+    if (!(provider instanceof ChatProvider)) {
+      throw new Error('Provider must extend ChatProvider class');
+    }
+    this.providers[name] = provider;
+    console.log(`Provider '${name}' registered`);
+    return this;
+  }
+
+  /**
+   * Set the active chat provider
+   * @param {string} name - Provider name
+   */
+  setActiveProvider(name) {
+    if (!this.providers[name]) {
+      throw new Error(`Provider '${name}' not found. Register it first.`);
+    }
+    this.activeProvider = this.providers[name];
+    console.log(`Active provider set to '${name}'`);
+    return this;
+  }
+
+  /**
+   * Get the active provider
+   * @returns {ChatProvider|null} Active provider instance
+   */
+  getActiveProvider() {
+    return this.activeProvider;
+  }
+
+  /**
+   * Get all registered providers
+   * @returns {object} Map of provider names to instances
+   */
+  getProviders() {
+    return this.providers;
+  }
+
+  /**
+   * Get available models for the active provider
+   * @returns {Promise<array>} List of available models
+   */
+  async getAvailableModels() {
+    if (!this.activeProvider) {
+      throw new Error('No active provider set');
+    }
+    return await this.activeProvider.getAvailableModels();
+  }
+
+  /**
+   * Set the model for the active provider
+   * @param {string} model - Model identifier
+   */
+  setModel(model) {
+    if (!this.activeProvider) {
+      throw new Error('No active provider set');
+    }
+    this.activeProvider.setModel(model);
+    console.log(`Model set to '${model}'`);
+    return this;
+  }
+
+  /**
+   * Get the current model from the active provider
+   * @returns {string} Current model identifier
+   */
+  getModel() {
+    if (!this.activeProvider) {
+      return null;
+    }
+    return this.activeProvider.getModel();
   }
 
   /**
@@ -103,22 +302,27 @@ class SyzyChat {
 
   /**
    * Send a message to OpenRouter AI
+   * @deprecated Use sendToProvider() or the provider framework directly
    */
   async sendToOpenRouter(message, options = {}) {
-    if (!this.options.openRouterApiKey) {
-      throw new Error('OpenRouter API key not configured');
+    const provider = this.providers['openrouter'];
+    if (!provider) {
+      throw new Error('OpenRouter provider not registered. Provide an API key in constructor.');
     }
+    return await provider.sendMessage(message, options);
+  }
 
-    console.log('Sending message to OpenRouter AI...');
-    
-    // This is a placeholder for actual OpenRouter API integration
-    const response = {
-      message: `AI Response to: ${message}`,
-      model: options.model || 'openai/gpt-3.5-turbo',
-      timestamp: new Date().toISOString()
-    };
-
-    return response;
+  /**
+   * Send a message using the active provider
+   * @param {string} message - The message to send
+   * @param {object} options - Provider-specific options
+   * @returns {Promise<object>} Provider response
+   */
+  async sendToProvider(message, options = {}) {
+    if (!this.activeProvider) {
+      throw new Error('No active provider set. Register and set a provider first.');
+    }
+    return await this.activeProvider.sendMessage(message, options);
   }
 
   /**
@@ -272,10 +476,18 @@ class SyzyChat {
       console.log('Sending to Rocket.Chat:', processedMessage);
     }
 
-    // Send to OpenRouter AI if requested
-    if (options.sendToAI && this.options.openRouterApiKey) {
-      const aiResponse = await this.sendToOpenRouter(message, options);
-      return aiResponse;
+    // Send to AI provider if requested
+    if (options.sendToAI) {
+      if (this.activeProvider) {
+        const aiResponse = await this.sendToProvider(message, options);
+        return aiResponse;
+      } else if (this.options.openRouterApiKey) {
+        // Backward compatibility
+        const aiResponse = await this.sendToOpenRouter(message, options);
+        return aiResponse;
+      } else {
+        throw new Error('No AI provider configured');
+      }
     }
 
     return { sent: true, message: processedMessage };
@@ -295,11 +507,17 @@ class SyzyChat {
    * Get chat status
    */
   getStatus() {
+    const providerNames = Object.keys(this.providers);
     return {
       rocketChat: this.rocketChatClient ? 'connected' : 'not configured',
       goldenLayout: this.goldenLayout ? 'initialized' : 'not configured',
       langChain: this.langChainConfig ? 'configured' : 'not configured',
       openRouter: this.options.openRouterApiKey ? 'configured' : 'not configured',
+      providers: {
+        registered: providerNames,
+        active: this.activeProvider ? this.activeProvider.name : null,
+        currentModel: this.activeProvider ? this.activeProvider.getModel() : null
+      },
       features: {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
@@ -313,8 +531,12 @@ class SyzyChat {
 // Export for Node.js and browser environments
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = SyzyChat;
+  module.exports.ChatProvider = ChatProvider;
+  module.exports.OpenRouterProvider = OpenRouterProvider;
 }
 
 if (typeof window !== 'undefined') {
   window.SyzyChat = SyzyChat;
+  window.ChatProvider = ChatProvider;
+  window.OpenRouterProvider = OpenRouterProvider;
 }
