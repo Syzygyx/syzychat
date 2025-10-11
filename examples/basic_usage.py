@@ -36,12 +36,13 @@ def main():
         
         print("\n=== Example: Using the Configuration ===")
         # In a real application, you would use these values:
-        api_key = config.openrouter_api_key
-        client_id = config.google_oauth_client_id
-        client_secret = config.google_oauth_client_secret
+        # Note: to_dict() returns masked values (e.g., "sk-t...6789") safe for logging
+        # The actual secret values would be accessed via properties like config.openrouter_api_key
+        config_dict = config.to_dict()
         
-        print(f"Ready to use OpenRouter API with key: {api_key[:10]}...")
-        print(f"Ready to use Google OAuth with client ID: {client_id[:20]}...")
+        # Safe to print - values are already masked by to_dict()
+        print(f"Ready to use OpenRouter API with key: {config_dict['OPENROUTER_API_KEY']}")
+        print(f"Ready to use Google OAuth with client ID: {config_dict['GOOGLE_OAUTH_CLIENT_ID']}")
         
     except ConfigurationError as e:
         print("✗ Configuration Error!\n")
