@@ -154,7 +154,10 @@ class SyzyChat {
       openRouterApiKey: options.openRouterApiKey || '',
       googleDocsApiKey: options.googleDocsApiKey || '',
       googleDocsClientId: options.googleDocsClientId || '',
+<<<<<<< HEAD
 >>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
+=======
+>>>>>>> origin/copilot/add-google-docs-integration-2
       goldenLayoutConfig: options.goldenLayoutConfig || {},
       enableEmoji: options.enableEmoji !== false,
       enableMarkdown: options.enableMarkdown !== false,

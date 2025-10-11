@@ -327,10 +327,14 @@ console.log(status);
 //   langChain: 'configured',
 //   openRouter: 'configured',
 <<<<<<< HEAD
+<<<<<<< HEAD
 //   openRouterKey: 'sk-o***r123',  // Masked for security
 =======
 //   googleDocs: 'connected',
 >>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
+=======
+//   googleDocs: 'connected',
+>>>>>>> origin/copilot/add-google-docs-integration-2
 //   features: { emoji: true, markdown: true, ... }
 // }
 ```
