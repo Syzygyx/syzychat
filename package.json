@@ -1,0 +1,25 @@
+{
+  "name": "syzychat",
+  "version": "1.0.0",
+  "description": "Syzygyx Chat - A library with file viewing capabilities in Golden Layout",
+  "main": "dist/syzychat.js",
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack --mode development --watch",
+    "serve": "npx http-server . -p 8080"
+  },
+  "keywords": ["chat", "golden-layout", "pdf-viewer", "markdown-viewer"],
+  "author": "Syzygyx",
+  "license": "MIT",
+  "dependencies": {
+    "golden-layout": "^2.6.0",
+    "marked": "^9.1.6",
+    "pdfjs-dist": "^3.11.174"
+  },
+  "devDependencies": {
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4",
+    "css-loader": "^6.8.1",
+    "style-loader": "^3.3.3"
+  }
+}
