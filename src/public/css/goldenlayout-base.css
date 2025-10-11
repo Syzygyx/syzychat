@@ -1,0 +1,59 @@
+/* Golden Layout Base CSS - Minimal required styles */
+.lm_root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.lm_row, .lm_column, .lm_stack {
+  position: relative;
+}
+
+.lm_content {
+  overflow: auto;
+  position: relative;
+}
+
+.lm_header {
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+
+.lm_controls {
+  position: absolute;
+  right: 3px;
+}
+
+.lm_tab {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+}
+
+.lm_title {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm_close_tab {
+  cursor: pointer;
+  display: inline-block;
+}
+
+.lm_splitter {
+  position: absolute;
+  z-index: 2;
+}
+
+.lm_splitter:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lm_item_container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
