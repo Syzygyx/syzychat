@@ -10,11 +10,143 @@
  * - HTML, Markdown, and Mermaid rendering
  */
 
+/**
+ * ConfigManager - Secure configuration management for API keys and secrets
+ */
+class ConfigManager {
+  constructor() {
+    this.sensitiveKeys = new Set([
+      'openRouterApiKey',
+      'apiKey',
+      'api_key',
+      'secret',
+      'password',
+      'token',
+      'auth',
+      'credential'
+    ]);
+  }
+
+  /**
+   * Get configuration value from environment or options
+   * Priority: options > environment variables
+   */
+  get(key, options = {}, envPrefix = 'SYZYCHAT_') {
+    // First check if provided in options
+    if (options[key] !== undefined && options[key] !== '') {
+      return this.validate(key, options[key]);
+    }
+
+    // Then check environment variables (Node.js only)
+    if (typeof process !== 'undefined' && process.env) {
+      const envKey = envPrefix + key.replace(/([A-Z])/g, '_$1').toUpperCase();
+      const envValue = process.env[envKey];
+      if (envValue !== undefined && envValue !== '') {
+        return this.validate(key, envValue);
+      }
+    }
+
+    return options[key] || '';
+  }
+
+  /**
+   * Validate configuration value
+   */
+  validate(key, value) {
+    if (!value) {
+      return value;
+    }
+
+    // Basic validation for URLs
+    if (key.toLowerCase().includes('url')) {
+      if (typeof value === 'string' && value.trim()) {
+        try {
+          // Try to parse as URL to validate format
+          if (value.startsWith('http://') || value.startsWith('https://')) {
+            new URL(value);
+          }
+        } catch (e) {
+          console.warn(`Invalid URL format for ${key}: ${this.mask(value)}`);
+        }
+      }
+    }
+
+    // Validate API keys are not empty or placeholder values
+    if (this.isSensitive(key)) {
+      if (typeof value === 'string') {
+        const lower = value.toLowerCase();
+        if (lower.includes('your-api-key') || 
+            lower.includes('your-key') || 
+            lower.includes('placeholder') ||
+            lower.includes('demo-key') ||
+            lower === 'test') {
+          console.warn(`Warning: ${key} appears to be a placeholder value`);
+        }
+      }
+    }
+
+    return value;
+  }
+
+  /**
+   * Check if a key contains sensitive information
+   */
+  isSensitive(key) {
+    const lowerKey = key.toLowerCase();
+    for (const sensitiveKey of this.sensitiveKeys) {
+      if (lowerKey.includes(sensitiveKey.toLowerCase())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Mask sensitive values for logging
+   */
+  mask(value) {
+    if (!value || typeof value !== 'string') {
+      return value;
+    }
+
+    const length = value.length;
+    if (length <= 4) {
+      return '***';
+    }
+    if (length <= 8) {
+      return value.substring(0, 2) + '***';
+    }
+    // Show first 4 and last 4 characters
+    return value.substring(0, 4) + '***' + value.substring(length - 4);
+  }
+
+  /**
+   * Create a safe logging object with masked sensitive values
+   */
+  createSafeLogObject(obj) {
+    const safe = {};
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        if (this.isSensitive(key)) {
+          safe[key] = this.mask(obj[key]);
+        } else if (typeof obj[key] === 'object' && obj[key] !== null) {
+          safe[key] = this.createSafeLogObject(obj[key]);
+        } else {
+          safe[key] = obj[key];
+        }
+      }
+    }
+    return safe;
+  }
+}
+
 class SyzyChat {
   constructor(options = {}) {
+    this.configManager = new ConfigManager();
+    
     this.options = {
-      rocketChatUrl: options.rocketChatUrl || '',
-      openRouterApiKey: options.openRouterApiKey || '',
+      rocketChatUrl: this.configManager.get('rocketChatUrl', options),
+      openRouterApiKey: this.configManager.get('openRouterApiKey', options),
       goldenLayoutConfig: options.goldenLayoutConfig || {},
       enableEmoji: options.enableEmoji !== false,
       enableMarkdown: options.enableMarkdown !== false,
@@ -39,7 +171,17 @@ class SyzyChat {
    * Initialize the chat library
    */
   async initialize() {
-    console.log('Initializing SyzyChat...');
+    const safeConfig = this.configManager.createSafeLogObject({
+      rocketChatUrl: this.options.rocketChatUrl,
+      openRouterApiKey: this.options.openRouterApiKey,
+      features: {
+        emoji: this.options.enableEmoji,
+        markdown: this.options.enableMarkdown,
+        mermaid: this.options.enableMermaid,
+        html: this.options.enableHTML
+      }
+    });
+    console.log('Initializing SyzyChat with config:', safeConfig);
     
     if (this.options.rocketChatUrl) {
       await this.initializeRocketChat();
@@ -109,7 +251,8 @@ class SyzyChat {
       throw new Error('OpenRouter API key not configured');
     }
 
-    console.log('Sending message to OpenRouter AI...');
+    const maskedKey = this.configManager.mask(this.options.openRouterApiKey);
+    console.log(`Sending message to OpenRouter AI with key: ${maskedKey}`);
     
     // This is a placeholder for actual OpenRouter API integration
     const response = {
@@ -295,7 +438,7 @@ class SyzyChat {
    * Get chat status
    */
   getStatus() {
-    return {
+    const status = {
       rocketChat: this.rocketChatClient ? 'connected' : 'not configured',
       goldenLayout: this.goldenLayout ? 'initialized' : 'not configured',
       langChain: this.langChainConfig ? 'configured' : 'not configured',
@@ -307,14 +450,23 @@ class SyzyChat {
         html: this.options.enableHTML
       }
     };
+
+    // Optionally add masked config info for debugging
+    if (this.options.openRouterApiKey) {
+      status.openRouterKey = this.configManager.mask(this.options.openRouterApiKey);
+    }
+
+    return status;
   }
 }
 
 // Export for Node.js and browser environments
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = SyzyChat;
+  module.exports.ConfigManager = ConfigManager;
 }
 
 if (typeof window !== 'undefined') {
   window.SyzyChat = SyzyChat;
+  window.SyzyConfigManager = ConfigManager;
 }
