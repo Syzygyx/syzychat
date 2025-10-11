@@ -8,6 +8,7 @@
  * - LangChain.js support
  * - Emoji support
  * - HTML, Markdown, and Mermaid rendering
+ * - File viewing (PDF and Markdown)
  */
 
 class SyzyChat {
@@ -20,6 +21,8 @@ class SyzyChat {
       enableMarkdown: options.enableMarkdown !== false,
       enableMermaid: options.enableMermaid !== false,
       enableHTML: options.enableHTML !== false,
+      enableFileViewer: options.enableFileViewer !== false,
+      supportedFileTypes: options.supportedFileTypes || ['pdf', 'md', 'markdown'],
       ...options
     };
 
@@ -31,7 +34,9 @@ class SyzyChat {
       html: this.renderHTML.bind(this),
       markdown: this.renderMarkdown.bind(this),
       mermaid: this.renderMermaid.bind(this),
-      emoji: this.renderEmoji.bind(this)
+      emoji: this.renderEmoji.bind(this),
+      pdf: this.renderPDF.bind(this),
+      markdownFile: this.renderMarkdownFile.bind(this)
     };
   }
 
@@ -233,9 +238,122 @@ class SyzyChat {
   }
 
   /**
+   * Render PDF file viewer
+   */
+  renderPDF(fileUrl) {
+    if (!this.options.enableFileViewer) {
+      return fileUrl;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'syzychat-pdf-viewer';
+    
+    // Create iframe for PDF viewing
+    const iframe = document.createElement('iframe');
+    iframe.src = fileUrl;
+    iframe.style.width = '100%';
+    iframe.style.height = '600px';
+    iframe.style.border = '1px solid #ddd';
+    iframe.style.borderRadius = '4px';
+    iframe.setAttribute('type', 'application/pdf');
+    
+    // Add title
+    const title = document.createElement('div');
+    title.className = 'syzychat-file-title';
+    title.innerHTML = `<strong>📄 PDF Document:</strong> ${fileUrl.split('/').pop()}`;
+    title.style.marginBottom = '10px';
+    title.style.padding = '10px';
+    title.style.background = '#f0f0f0';
+    title.style.borderRadius = '4px';
+    
+    wrapper.appendChild(title);
+    wrapper.appendChild(iframe);
+    
+    console.log('PDF viewer created for:', fileUrl);
+    
+    return wrapper;
+  }
+
+  /**
+   * Render Markdown file viewer
+   */
+  renderMarkdownFile(content, filename = 'file.md') {
+    if (!this.options.enableFileViewer) {
+      return content;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'syzychat-markdown-file-viewer';
+    
+    // Add title
+    const title = document.createElement('div');
+    title.className = 'syzychat-file-title';
+    title.innerHTML = `<strong>📝 Markdown File:</strong> ${filename}`;
+    title.style.marginBottom = '10px';
+    title.style.padding = '10px';
+    title.style.background = '#f0f0f0';
+    title.style.borderRadius = '4px';
+    
+    // Render the markdown content
+    const contentDiv = this.renderMarkdown(content);
+    contentDiv.style.padding = '20px';
+    contentDiv.style.background = '#fff';
+    contentDiv.style.border = '1px solid #ddd';
+    contentDiv.style.borderRadius = '4px';
+    contentDiv.style.minHeight = '200px';
+    
+    wrapper.appendChild(title);
+    wrapper.appendChild(contentDiv);
+    
+    console.log('Markdown file viewer created for:', filename);
+    
+    return wrapper;
+  }
+
+  /**
+   * View a file with automatic type detection
+   */
+  viewFile(fileUrl, options = {}) {
+    if (!this.options.enableFileViewer) {
+      throw new Error('File viewer is not enabled. Set enableFileViewer: true in options.');
+    }
+
+    // Detect file type from URL or provided type
+    let fileType = options.type;
+    if (!fileType) {
+      const extension = fileUrl.split('.').pop().toLowerCase();
+      if (extension === 'pdf') {
+        fileType = 'pdf';
+      } else if (extension === 'md' || extension === 'markdown') {
+        fileType = 'markdown';
+      }
+    }
+
+    // Check if file type is supported
+    if (!this.options.supportedFileTypes.includes(fileType)) {
+      throw new Error(`File type '${fileType}' is not supported. Supported types: ${this.options.supportedFileTypes.join(', ')}`);
+    }
+
+    // Render based on file type
+    switch (fileType) {
+      case 'pdf':
+        return this.renderPDF(fileUrl);
+      case 'markdown':
+      case 'md':
+        // For markdown, content should be provided in options
+        if (!options.content) {
+          throw new Error('Markdown content must be provided in options.content');
+        }
+        return this.renderMarkdownFile(options.content, fileUrl.split('/').pop());
+      default:
+        throw new Error(`Unsupported file type: ${fileType}`);
+    }
+  }
+
+  /**
    * Process and render a message with all enabled features
    */
-  processMessage(message, type = 'text') {
+  processMessage(message, type = 'text', options = {}) {
     let processed = message;
 
     // Apply emoji rendering first
@@ -251,6 +369,10 @@ class SyzyChat {
         return this.renderMarkdown(processed);
       case 'mermaid':
         return this.renderMermaid(processed);
+      case 'pdf':
+        return this.renderPDF(processed);
+      case 'markdownFile':
+        return this.renderMarkdownFile(processed, options.filename);
       default:
         return processed;
     }
@@ -304,7 +426,9 @@ class SyzyChat {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,
         mermaid: this.options.enableMermaid,
-        html: this.options.enableHTML
+        html: this.options.enableHTML,
+        fileViewer: this.options.enableFileViewer,
+        supportedFileTypes: this.options.supportedFileTypes
       }
     };
   }

@@ -64,6 +64,17 @@
             border-radius: 4px;
             margin: 10px 0;
         }
+        .syzychat-pdf-viewer,
+        .syzychat-markdown-file-viewer {
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .syzychat-file-title {
+            font-size: 14px;
+            color: #333;
+        }
         .status {
             background: #e3f2fd;
             padding: 15px;
@@ -138,6 +149,14 @@
         </div>
 
         <div class="demo-section">
+            <h2>File Viewer</h2>
+            <p>View PDF and Markdown files directly in chat:</p>
+            <button onclick="demoPDFViewer()">Demo PDF Viewer</button>
+            <button onclick="demoMarkdownFileViewer()">Demo Markdown File Viewer</button>
+            <div id="fileViewerOutput"></div>
+        </div>
+
+        <div class="demo-section">
             <h2>Message Handling</h2>
             <p>Send and process messages:</p>
             <button onclick="demoSendMessage()">Send Message</button>
@@ -154,7 +173,8 @@
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
-            enableHTML: true
+            enableHTML: true,
+            enableFileViewer: true
         });
 
         // Initialize and display status
@@ -177,6 +197,8 @@
                     <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+                    <div>• File Viewer: ${status.features.fileViewer ? '✅' : '❌'}</div>
+                    <div>• Supported File Types: ${status.features.supportedFileTypes ? status.features.supportedFileTypes.join(', ') : 'none'}</div>
                 </div>
             `;
         }
@@ -281,6 +303,66 @@ This is **bold** and this is *italic*.
                 }
             } catch (error) {
                 document.getElementById('messageOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        function demoPDFViewer() {
+            try {
+                // Demo with a sample PDF URL (using a public PDF for demonstration)
+                const pdfUrl = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+                const viewer = chat.viewFile(pdfUrl, { type: 'pdf' });
+                
+                const output = document.getElementById('fileViewerOutput');
+                output.innerHTML = '<strong>PDF File Viewer:</strong>';
+                output.appendChild(viewer);
+            } catch (error) {
+                document.getElementById('fileViewerOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        function demoMarkdownFileViewer() {
+            try {
+                // Demo with sample markdown content
+                const markdownContent = `# Welcome to SyzyChat File Viewer
+
+## Features
+
+This is a demonstration of the **Markdown file viewer** capability.
+
+### Supported Elements
+
+- **Bold text** using double asterisks
+- *Italic text* using single asterisks
+- Headers at multiple levels
+
+### Code Example
+
+You can view markdown files directly in the chat interface!
+
+## Benefits
+
+1. Easy file sharing
+2. Proper formatting preserved
+3. Integrated viewing experience
+
+---
+
+*Powered by SyzyChat* :rocket:`;
+
+                const viewer = chat.viewFile('demo-document.md', { 
+                    type: 'markdown',
+                    content: markdownContent
+                });
+                
+                const output = document.getElementById('fileViewerOutput');
+                output.innerHTML = '<strong>Markdown File Viewer:</strong>';
+                output.appendChild(viewer);
+            } catch (error) {
+                document.getElementById('fileViewerOutput').innerHTML = `
                     <strong>Error:</strong> ${error.message}
                 `;
             }
