@@ -13,7 +13,7 @@
   "license": "MIT",
   "dependencies": {
     "marked": "^9.1.6",
-    "pdfjs-dist": "^3.11.174"
+    "pdfjs-dist": "^4.8.69"
   },
   "devDependencies": {
     "webpack": "^5.89.0",

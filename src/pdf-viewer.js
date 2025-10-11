@@ -1,7 +1,7 @@
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
+import * as pdfjsLib from 'pdfjs-dist';
 
 // Set the worker source to local file
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/public/js/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/public/js/pdf.worker.min.mjs';
 
 export class PDFViewer {
   constructor(container, state) {
