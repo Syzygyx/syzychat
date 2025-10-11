@@ -578,10 +578,10 @@
                               null
         });
 
-        // Debug API key loading
+        // Debug API key loading (without exposing the key)
         console.log('API Key loaded:', chat.options.openRouterApiKey ? 'Yes' : 'No');
         console.log('Config available:', window.SYZYCHAT_CONFIG ? 'Yes' : 'No');
-        console.log('API Key value:', chat.options.openRouterApiKey ? chat.options.openRouterApiKey.substring(0, 10) + '...' : 'None');
+        console.log('API Key length:', chat.options.openRouterApiKey ? chat.options.openRouterApiKey.length : 0);
 
         let layout;
         let currentConversation = [];
@@ -592,7 +592,7 @@
                 await chat.initialize();
                 setupGoldenLayout();
                 setupEventListeners();
-                addSystemMessage('Welcome to SyzyChat! 🌙 Dark mode is enabled by default.');
+                addSystemMessage('Welcome to SyzyChat! 🌙 Dark mode is enabled by default.\n\n⚠️ SECURITY NOTICE: This demo stores API keys in your browser. Only use test keys with limited access!');
             } catch (error) {
                 console.error('Error initializing SyzyChat:', error);
                 addSystemMessage(`Initialization error: ${error.message}`);
@@ -768,7 +768,7 @@
 
         // Function to help users get API key
         function showApiKeyHelp() {
-            addMessage('system', 'To get a working API key:\n\n1. Go to https://openrouter.ai/\n2. Sign up for an account\n3. Go to API Keys section\n4. Create a new API key\n5. Copy the key (starts with sk-or-v1-)\n6. Click the settings gear (⚙️) in this chat\n7. Paste your API key and click "Save Key"');
+            addMessage('system', '⚠️ SECURITY WARNING: This app stores API keys in your browser. Only use test/limited keys!\n\nTo get a working API key:\n\n1. Go to https://openrouter.ai/\n2. Sign up for an account\n3. Go to API Keys section\n4. Create a NEW API key (not your main one)\n5. Set low rate limits and monitor usage\n6. Copy the key (starts with sk-or-v1-)\n7. Click the settings gear (⚙️) in this chat\n8. Paste your API key and click "Save Key"\n\n🔒 For production use, implement a backend proxy!');
         }
 
         // Setup event listeners
