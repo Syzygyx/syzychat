@@ -470,6 +470,7 @@
             </div>
         </div>
 
+<<<<<<< HEAD
         <!-- Advanced Message Handling -->
         <div class="panel">
             <h2>⚡ Advanced Message Handling</h2>
@@ -478,6 +479,28 @@
                 <button onclick="demoSendMessage()">Send Mixed Content</button>
                 <button onclick="demoMessageHandlers()">Test Message Handlers</button>
             </div>
+=======
+        <div class="demo-section">
+            <h2>LangChain.js Support</h2>
+            <p>Process messages with LangChain.js:</p>
+            <button onclick="demoLangChain()">Demo LangChain</button>
+            <div id="langChainOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Google Docs Integration</h2>
+            <p>Interact with Google Docs using natural language commands:</p>
+            <button onclick="demoGoogleDocsCreate()">Create Document</button>
+            <button onclick="demoGoogleDocsUpdate()">Update Document</button>
+            <button onclick="demoGoogleDocsNaturalLanguage()">Natural Language Demo</button>
+            <div id="googleDocsOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Message Handling</h2>
+            <p>Send and process messages:</p>
+            <button onclick="demoSendMessage()">Send Message</button>
+>>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
             <div id="messageOutput" class="output"></div>
         </div>
     </div>
@@ -488,6 +511,8 @@
         const chat = new SyzyChat({
             rocketChatUrl: 'https://demo.rocket.chat',
             openRouterApiKey: 'demo-key',
+            googleDocsApiKey: 'demo-google-api-key',
+            googleDocsClientId: 'demo-google-client-id',
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
@@ -507,6 +532,7 @@
             const status = chat.getStatus();
             const statusDiv = document.getElementById('status');
             statusDiv.innerHTML = `
+<<<<<<< HEAD
                 <div class="status-grid">
                     <div class="status-item">
                         <strong>🚀 Rocket.Chat</strong>
@@ -549,6 +575,19 @@
                             🌐 HTML ${status.features.html ? '✅' : '❌'}
                         </span>
                     </div>
+=======
+                <div class="status-item"><strong>Rocket.Chat:</strong> ${status.rocketChat}</div>
+                <div class="status-item"><strong>GoldenLayout:</strong> ${status.goldenLayout}</div>
+                <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
+                <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
+                <div class="status-item"><strong>Google Docs:</strong> ${status.googleDocs}</div>
+                <div class="status-item"><strong>Features:</strong></div>
+                <div style="margin-left: 20px;">
+                    <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
+                    <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
+                    <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
+                    <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+>>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
                 </div>
             `;
         }
@@ -872,7 +911,100 @@ The library supports multiple **integration points** for *maximum flexibility*.`
             }
         }
 
+<<<<<<< HEAD
         // Advanced Message Handling
+=======
+        async function demoGoogleDocsCreate() {
+            try {
+                const result = await chat.createGoogleDoc('Demo Document', 'This is initial content for the demo.');
+                document.getElementById('googleDocsOutput').innerHTML = `
+                    <strong>Document Created:</strong><br>
+                    <strong>ID:</strong> ${result.documentId}<br>
+                    <strong>Title:</strong> ${result.title}<br>
+                    <strong>URL:</strong> <a href="${result.url}" target="_blank">${result.url}</a><br><br>
+                    <em>Note: This is a demo. In production, this would create an actual Google Doc.</em>
+                `;
+            } catch (error) {
+                document.getElementById('googleDocsOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        async function demoGoogleDocsUpdate() {
+            try {
+                // First create a document
+                const createResult = await chat.createGoogleDoc('Update Demo', 'Original content');
+                const docId = createResult.documentId;
+                
+                // Then update it
+                await chat.updateGoogleDoc(docId, {
+                    append: '\n\nThis text was appended!'
+                });
+                
+                // Get the updated document
+                const doc = await chat.getGoogleDoc(docId);
+                
+                document.getElementById('googleDocsOutput').innerHTML = `
+                    <strong>Document Updated:</strong><br>
+                    <strong>ID:</strong> ${doc.document.id}<br>
+                    <strong>Title:</strong> ${doc.document.title}<br>
+                    <strong>Content:</strong><pre>${doc.document.content}</pre><br>
+                    <strong>Last Updated:</strong> ${doc.document.updatedAt}
+                `;
+            } catch (error) {
+                document.getElementById('googleDocsOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        async function demoGoogleDocsNaturalLanguage() {
+            try {
+                const commands = [
+                    'create document "Natural Language Demo"',
+                    'Created document',
+                    'Retrieved document',
+                    'Updated with natural language'
+                ];
+                
+                // Create document
+                const createResult = await chat.executeGoogleDocsCommand(commands[0]);
+                const docId = createResult.documentId;
+                
+                // Get the document
+                const getCommand = `get document ${docId}`;
+                const getResult = await chat.executeGoogleDocsCommand(getCommand);
+                
+                // Update the document
+                const updateCommand = `update document ${docId} with "## Natural Language Demo\nThis document was created and updated using natural language commands!"`;
+                await chat.executeGoogleDocsCommand(updateCommand);
+                
+                // Get final version
+                const finalDoc = await chat.getGoogleDoc(docId);
+                
+                document.getElementById('googleDocsOutput').innerHTML = `
+                    <strong>Natural Language Commands Demo:</strong><br><br>
+                    <strong>Command 1:</strong> "${commands[0]}"<br>
+                    <strong>Result:</strong> Document created with ID ${docId}<br><br>
+                    <strong>Command 2:</strong> "get document ${docId}"<br>
+                    <strong>Result:</strong> Retrieved document "${getResult.document.title}"<br><br>
+                    <strong>Command 3:</strong> "update document ${docId} with ..."<br>
+                    <strong>Final Content:</strong><pre>${finalDoc.document.content}</pre><br>
+                    <em>Try these commands:</em><br>
+                    • "create document 'My Notes'"<br>
+                    • "get document doc_123"<br>
+                    • "update document doc_123 with 'New text'"<br>
+                    • "append 'More text' to document doc_123"
+                `;
+            } catch (error) {
+                document.getElementById('googleDocsOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+>>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
         async function demoSendMessage() {
             const message = "Hello :rocket: This is a **markdown** message with *formatting*!";
             const output = document.getElementById('messageOutput');
