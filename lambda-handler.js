@@ -155,14 +155,11 @@ module.exports.handler = async (event, context) => {
         
         // Health check
         if (path === '/health' && httpMethod === 'GET') {
-            return {
-                statusCode: 200,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Access-Control-Allow-Origin': 'https://syzygyx.github.io',
-                    'Access-Control-Allow-Headers': 'Content-Type',
-                    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
-                },
+                return {
+                    statusCode: 200,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
                 body: JSON.stringify({ 
                     status: 'ok', 
                     timestamp: new Date().toISOString(),
@@ -179,7 +176,6 @@ module.exports.handler = async (event, context) => {
                     statusCode: 500,
                     headers: {
                         'Content-Type': 'application/json',
-                        'Access-Control-Allow-Origin': 'https://syzygyx.github.io'
                     },
                     body: JSON.stringify({ error: 'OpenRouter API key not configured' })
                 };
@@ -194,7 +190,6 @@ module.exports.handler = async (event, context) => {
                     statusCode: 400,
                     headers: {
                         'Content-Type': 'application/json',
-                        'Access-Control-Allow-Origin': 'https://syzygyx.github.io'
                     },
                     body: JSON.stringify({ error: 'Message is required' })
                 };
@@ -213,6 +208,10 @@ module.exports.handler = async (event, context) => {
                     body: JSON.stringify({
                         model: model,
                         messages: [
+                            {
+                                role: 'system',
+                                content: 'You are SyzyChat, an AI assistant integrated into a chat application. You can help users with various tasks including creating diagrams, flowcharts, and visual representations. When users ask for diagrams, flowcharts, or visual content, you should respond with Mermaid syntax that will be automatically rendered. The chat interface supports Mermaid diagrams, so you can create flowcharts, sequence diagrams, class diagrams, and other visual content using Mermaid syntax. Always use proper Mermaid syntax and wrap diagrams in ```mermaid code blocks.'
+                            },
                             {
                                 role: 'user',
                                 content: message
@@ -249,7 +248,6 @@ module.exports.handler = async (event, context) => {
                         statusCode: statusCode,
                         headers: {
                             'Content-Type': 'application/json',
-                            'Access-Control-Allow-Origin': 'https://syzygyx.github.io'
                         },
                         body: JSON.stringify({ error: errorMessage })
                     };
@@ -262,7 +260,6 @@ module.exports.handler = async (event, context) => {
                     statusCode: 200,
                     headers: {
                         'Content-Type': 'application/json',
-                        'Access-Control-Allow-Origin': 'https://syzygyx.github.io'
                     },
                     body: JSON.stringify({
                         reply: reply,
@@ -277,7 +274,6 @@ module.exports.handler = async (event, context) => {
                     statusCode: 500,
                     headers: {
                         'Content-Type': 'application/json',
-                        'Access-Control-Allow-Origin': 'https://syzygyx.github.io'
                     },
                     body: JSON.stringify({ error: 'Internal server error: ' + error.message })
                 };
@@ -289,9 +285,6 @@ module.exports.handler = async (event, context) => {
             return {
                 statusCode: 200,
                 headers: {
-                    'Access-Control-Allow-Origin': 'https://syzygyx.github.io',
-                    'Access-Control-Allow-Headers': 'Content-Type, X-Amz-Date, Authorization, X-Api-Key',
-                    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
                 },
                 body: ''
             };
@@ -302,7 +295,6 @@ module.exports.handler = async (event, context) => {
             statusCode: 404,
             headers: {
                 'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': 'https://syzygyx.github.io'
             },
             body: JSON.stringify({ error: 'Not found' })
         };
@@ -313,7 +305,6 @@ module.exports.handler = async (event, context) => {
             statusCode: 500,
             headers: {
                 'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': 'https://syzygyx.github.io'
             },
             body: JSON.stringify({ error: 'Internal server error: ' + error.message })
         };
