@@ -142,6 +142,44 @@ Process a message using LangChain.js.
 const result = await chat.processWithLangChain('Analyze this text');
 ```
 
+### LangGraph.js Methods
+
+#### `configureLangGraph(config)`
+Configure LangGraph.js integration for language graph visualizations.
+
+```javascript
+chat.configureLangGraph({
+    maxNodes: 50,                    // Maximum number of nodes in graph
+    maxEdges: 100,                   // Maximum number of edges in graph
+    minRelationStrength: 0.3,        // Minimum strength for relationships
+    visualizationType: 'force-directed' // Type of visualization
+});
+```
+
+#### `extractTermsAndRelationships(text, options)`
+Extract terms and relationships from text for graph visualization.
+
+```javascript
+const data = chat.extractTermsAndRelationships('The cat sat on the mat. The dog ran in the park.', {
+    minTermLength: 3,
+    includeStopWords: false
+});
+console.log(data.terms);        // ['cat', 'sat', 'mat', 'dog', 'ran', 'park']
+console.log(data.relationships); // Array of relationship objects
+```
+
+#### `visualizeGraph(data, options)`
+Create a language graph visualization from extracted data.
+
+```javascript
+const visualization = await chat.visualizeGraph(data, {
+    layout: 'force-directed',
+    showLabels: true
+});
+console.log(visualization.nodes); // Array of node objects
+console.log(visualization.edges); // Array of edge objects
+```
+
 ### Rendering Methods
 
 #### `renderEmoji(content)`
@@ -280,6 +318,28 @@ graph LR
 `;
 
 await chat.sendMessage(diagram, { type: 'mermaid' });
+```
+
+### Example 8: LangGraph Visualizations
+
+```javascript
+const chat = new SyzyChat();
+await chat.initialize();
+
+// Configure LangGraph
+chat.configureLangGraph({
+    maxNodes: 20,
+    maxEdges: 30,
+    minRelationStrength: 0.2
+});
+
+// Extract terms and relationships from text
+const text = 'The artificial intelligence system processes natural language data. Machine learning algorithms analyze patterns.';
+const data = chat.extractTermsAndRelationships(text);
+
+// Create visualization
+const graph = await chat.visualizeGraph(data);
+console.log(`Graph has ${graph.nodes.length} nodes and ${graph.edges.length} edges`);
 ```
 
 ## Demo

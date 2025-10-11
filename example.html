@@ -138,6 +138,13 @@
         </div>
 
         <div class="demo-section">
+            <h2>LangGraph.js Visualizations</h2>
+            <p>Extract terms and relationships, create language graphs:</p>
+            <button onclick="demoLangGraph()">Demo LangGraph</button>
+            <div id="langGraphOutput" class="output"></div>
+        </div>
+
+        <div class="demo-section">
             <h2>Message Handling</h2>
             <p>Send and process messages:</p>
             <button onclick="demoSendMessage()">Send Message</button>
@@ -253,6 +260,38 @@ This is **bold** and this is *italic*.
                 `;
             } catch (error) {
                 document.getElementById('langChainOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+        async function demoLangGraph() {
+            // Configure LangGraph first
+            chat.configureLangGraph({
+                maxNodes: 20,
+                maxEdges: 30,
+                minRelationStrength: 0.2,
+                visualizationType: 'force-directed'
+            });
+
+            const text = 'The artificial intelligence system processes natural language data. Machine learning algorithms analyze patterns in the data. The neural network learns from examples and improves its performance over time.';
+            
+            try {
+                // Extract terms and relationships
+                const extracted = chat.extractTermsAndRelationships(text);
+                
+                // Create visualization
+                const visualization = await chat.visualizeGraph(extracted);
+                
+                document.getElementById('langGraphOutput').innerHTML = `
+                    <strong>Input Text:</strong> ${text}<br><br>
+                    <strong>Extracted Terms:</strong> ${extracted.terms.join(', ')}<br><br>
+                    <strong>Relationships:</strong> ${extracted.relationships.length} found<br><br>
+                    <strong>Visualization:</strong> ${visualization.graph.metadata.visualizationType} graph with ${visualization.graph.nodes.length} nodes and ${visualization.graph.edges.length} edges<br><br>
+                    <strong>Metadata:</strong> ${JSON.stringify(extracted.metadata, null, 2)}
+                `;
+            } catch (error) {
+                document.getElementById('langGraphOutput').innerHTML = `
                     <strong>Error:</strong> ${error.message}
                 `;
             }
