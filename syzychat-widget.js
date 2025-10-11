@@ -649,18 +649,30 @@
         
         // Process content for Mermaid diagrams
         if (content.includes('```mermaid')) {
-            const mermaidContent = content.replace(/```mermaid\n([\s\S]*?)\n```/g, (match, diagram) => {
-                const mermaidDiv = document.createElement('div');
-                mermaidDiv.className = 'mermaid';
-                mermaidDiv.textContent = diagram;
-                return mermaidDiv.outerHTML;
+            // Replace Mermaid code blocks with proper div elements
+            const processedContent = content.replace(/```mermaid\n([\s\S]*?)\n```/g, (match, diagram) => {
+                const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                return `<div class="mermaid" id="${diagramId}">${diagram.trim()}</div>`;
             });
-            messageDiv.innerHTML = mermaidContent;
             
-            // Initialize Mermaid if available
+            // Set innerHTML with processed content
+            messageDiv.innerHTML = processedContent;
+            
+            // Render Mermaid diagrams if available
             if (typeof mermaid !== 'undefined') {
                 setTimeout(() => {
-                    mermaid.init(undefined, messageDiv.querySelectorAll('.mermaid'));
+                    const mermaidElements = messageDiv.querySelectorAll('.mermaid');
+                    if (mermaidElements.length > 0) {
+                        try {
+                            mermaid.run({ nodes: mermaidElements });
+                        } catch (error) {
+                            console.error('Error rendering Mermaid diagrams:', error);
+                            // Display error in the diagram
+                            mermaidElements.forEach(el => {
+                                el.innerHTML = `<pre style="color: red; border: 1px solid red; padding: 10px; border-radius: 4px;">Mermaid Error: ${error.message}</pre>`;
+                            });
+                        }
+                    }
                 }, 100);
             }
         } else {
