@@ -3,6 +3,6 @@
 
 window.SYZYCHAT_CONFIG = {
     openRouterApiKey: null, // No longer needed - using secure backend
-    backendUrl: 'https://tt3vqjidtw.us-east-1.awsapprunner.com',
+    backendUrl: 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws',
     // This placeholder will be replaced during deployment with the actual secret
 };

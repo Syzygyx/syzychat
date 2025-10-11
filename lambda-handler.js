@@ -137,8 +137,15 @@ module.exports.handler = async (event, context) => {
             headers = event.headers || {};
             body = event.body;
             queryStringParameters = event.queryStringParameters;
+        } else if (event.rawPath) {
+            // Lambda Function URL event (new format)
+            httpMethod = event.requestContext?.http?.method || 'GET';
+            path = event.rawPath;
+            headers = event.headers || {};
+            body = event.body;
+            queryStringParameters = event.queryStringParameters;
         } else {
-            // Lambda URL event
+            // Legacy Lambda URL event
             httpMethod = event.httpMethod;
             path = event.path;
             headers = event.headers || {};
