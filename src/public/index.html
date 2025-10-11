@@ -21,7 +21,12 @@
         <button id="searchBtn" disabled>Search All</button>
       </div>
     </header>
-    <div id="goldenLayoutContainer"></div>
+    <div id="mainContent">
+      <div class="tabs-container">
+        <div class="tabs" id="tabs"></div>
+        <div class="tab-content" id="tabContent"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Templates -->
@@ -56,7 +61,6 @@
     </div>
   </template>
 
-  <script src="https://cdn.jsdelivr.net/npm/golden-layout@2.7.1/dist/umd/golden-layout.min.js"></script>
-  <script src="/js/app.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

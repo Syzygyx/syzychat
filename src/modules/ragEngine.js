@@ -70,18 +70,24 @@ class RAGEngine {
     const embeddingSize = 128;
     const embedding = new Array(embeddingSize).fill(0);
     
-    const words = text.toLowerCase().split(/\s+/);
+    // Limit text length to prevent DoS
+    const maxLength = 10000;
+    const safeText = text.slice(0, maxLength);
     
-    // Character-level features
-    for (let i = 0; i < text.length; i++) {
-      const charCode = text.charCodeAt(i);
+    const words = safeText.toLowerCase().split(/\s+/).slice(0, 1000); // Limit words
+    
+    // Character-level features (bounded)
+    const charLength = Math.min(safeText.length, maxLength);
+    for (let i = 0; i < charLength; i++) {
+      const charCode = safeText.charCodeAt(i);
       const index = charCode % embeddingSize;
       embedding[index] += 1;
     }
     
-    // Word-level features
+    // Word-level features (bounded)
     words.forEach((word, wordIdx) => {
-      for (let i = 0; i < word.length; i++) {
+      const wordLength = Math.min(word.length, 100); // Limit word length
+      for (let i = 0; i < wordLength; i++) {
         const charCode = word.charCodeAt(i);
         const index = (charCode + wordIdx) % embeddingSize;
         embedding[index] += 0.5;

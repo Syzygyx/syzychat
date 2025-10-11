@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const rateLimit = require('express-rate-limit');
 const ConversationManager = require('../modules/conversationManager');
 const RAGEngine = require('../modules/ragEngine');
 
@@ -7,8 +8,17 @@ const app = express();
 const conversationManager = new ConversationManager();
 const ragEngine = new RAGEngine();
 
+// Rate limiting middleware
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Middleware
 app.use(express.json());
+app.use(limiter);
 app.use(express.static(path.join(__dirname, '../public')));
 
 // Initialize RAG engine

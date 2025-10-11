@@ -3,14 +3,14 @@ class SyzychatApp {
   constructor() {
     this.currentProject = null;
     this.conversations = new Map();
-    this.goldenLayout = null;
+    this.tabs = new Map();
+    this.activeTab = null;
     this.init();
   }
 
   async init() {
     this.setupEventListeners();
     await this.loadProjects();
-    this.initGoldenLayout();
   }
 
   setupEventListeners() {
@@ -131,57 +131,61 @@ class SyzychatApp {
     }
   }
 
-  initGoldenLayout() {
-    const container = document.getElementById('goldenLayoutContainer');
-    
-    const config = {
-      content: [{
-        type: 'row',
-        content: []
-      }]
-    };
-
-    this.goldenLayout = new GoldenLayout(config, container);
-    
-    // Register conversation component
-    this.goldenLayout.registerComponent('conversation', (container, componentState) => {
-      this.createConversationPanel(container, componentState.conversationId);
-    });
-
-    // Register search component
-    this.goldenLayout.registerComponent('search', (container, componentState) => {
-      this.createSearchPanel(container);
-    });
-
-    this.goldenLayout.init();
-  }
-
   openConversation(conversation) {
-    if (this.conversations.has(conversation.id)) {
-      return; // Already open
+    if (this.tabs.has(conversation.id)) {
+      this.switchTab(conversation.id);
+      return;
     }
 
     this.conversations.set(conversation.id, conversation);
-
-    const componentConfig = {
-      type: 'component',
-      componentName: 'conversation',
-      componentState: { conversationId: conversation.id },
-      title: conversation.name
-    };
-
-    if (this.goldenLayout.root.contentItems.length > 0) {
-      this.goldenLayout.root.contentItems[0].addChild(componentConfig);
-    }
+    this.createConversationTab(conversation);
   }
 
-  createConversationPanel(container, conversationId) {
+  createConversationTab(conversation) {
+    const tabsContainer = document.getElementById('tabs');
+    const contentContainer = document.getElementById('tabContent');
+
+    // Create tab button
+    const tab = document.createElement('button');
+    tab.className = 'tab';
+    tab.dataset.tabId = conversation.id;
+    
+    const tabTitle = document.createElement('span');
+    tabTitle.textContent = conversation.name;
+    tab.appendChild(tabTitle);
+    
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'tab-close';
+    closeBtn.textContent = '×';
+    closeBtn.onclick = (e) => {
+      e.stopPropagation();
+      this.closeTab(conversation.id);
+    };
+    tab.appendChild(closeBtn);
+    
+    tab.onclick = () => this.switchTab(conversation.id);
+    tabsContainer.appendChild(tab);
+
+    // Create tab content panel
     const template = document.getElementById('conversationTemplate');
     const panel = template.content.cloneNode(true);
-    
-    container.getElement()[0].appendChild(panel);
-    
-    const element = container.getElement()[0];
+    const panelDiv = document.createElement('div');
+    panelDiv.className = 'tab-panel';
+    panelDiv.dataset.tabId = conversation.id;
+    panelDiv.appendChild(panel);
+    contentContainer.appendChild(panelDiv);
+
+    // Setup panel
+    this.setupConversationPanel(conversation.id, panelDiv);
+
+    // Store tab reference
+    this.tabs.set(conversation.id, { tab, panel: panelDiv });
+
+    // Activate the tab
+    this.switchTab(conversation.id);
+  }
+
+  setupConversationPanel(conversationId, element) {
     const conversation = this.conversations.get(conversationId);
     
     // Set conversation title
@@ -203,9 +207,45 @@ class SyzychatApp {
     });
 
     element.querySelector('.close-conversation-btn').addEventListener('click', () => {
-      container.close();
-      this.conversations.delete(conversationId);
+      this.closeTab(conversationId);
     });
+  }
+
+  switchTab(tabId) {
+    // Deactivate all tabs
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+    // Activate selected tab
+    const tabData = this.tabs.get(tabId);
+    if (tabData) {
+      tabData.tab.classList.add('active');
+      tabData.panel.classList.add('active');
+      this.activeTab = tabId;
+    }
+  }
+
+  closeTab(tabId) {
+    const tabData = this.tabs.get(tabId);
+    if (!tabData) return;
+
+    // Remove elements
+    tabData.tab.remove();
+    tabData.panel.remove();
+
+    // Remove from maps
+    this.tabs.delete(tabId);
+    this.conversations.delete(tabId);
+
+    // Switch to another tab if this was active
+    if (this.activeTab === tabId) {
+      const remainingTabs = Array.from(this.tabs.keys());
+      if (remainingTabs.length > 0) {
+        this.switchTab(remainingTabs[0]);
+      } else {
+        this.activeTab = null;
+      }
+    }
   }
 
   async loadMessages(conversationId, element) {
@@ -347,34 +387,66 @@ class SyzychatApp {
   openSearch() {
     if (!this.currentProject) return;
 
-    const componentConfig = {
-      type: 'component',
-      componentName: 'search',
-      componentState: {},
-      title: 'Search'
-    };
-
-    if (this.goldenLayout.root.contentItems.length > 0) {
-      this.goldenLayout.root.contentItems[0].addChild(componentConfig);
+    const searchId = 'search-panel';
+    if (this.tabs.has(searchId)) {
+      this.switchTab(searchId);
+      return;
     }
+
+    this.createSearchTab();
   }
 
-  createSearchPanel(container) {
+  createSearchTab() {
+    const searchId = 'search-panel';
+    const tabsContainer = document.getElementById('tabs');
+    const contentContainer = document.getElementById('tabContent');
+
+    // Create tab button
+    const tab = document.createElement('button');
+    tab.className = 'tab';
+    tab.dataset.tabId = searchId;
+    
+    const tabTitle = document.createElement('span');
+    tabTitle.textContent = '🔍 Search';
+    tab.appendChild(tabTitle);
+    
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'tab-close';
+    closeBtn.textContent = '×';
+    closeBtn.onclick = (e) => {
+      e.stopPropagation();
+      this.closeTab(searchId);
+    };
+    tab.appendChild(closeBtn);
+    
+    tab.onclick = () => this.switchTab(searchId);
+    tabsContainer.appendChild(tab);
+
+    // Create search panel
     const template = document.getElementById('searchTemplate');
     const panel = template.content.cloneNode(true);
+    const panelDiv = document.createElement('div');
+    panelDiv.className = 'tab-panel';
+    panelDiv.dataset.tabId = searchId;
+    panelDiv.appendChild(panel);
+    contentContainer.appendChild(panelDiv);
+
+    // Setup search functionality
+    const searchBtn = panelDiv.querySelector('.search-execute-btn');
+    const searchQuery = panelDiv.querySelector('.search-query');
     
-    container.getElement()[0].appendChild(panel);
-    
-    const element = container.getElement()[0];
-    const searchBtn = element.querySelector('.search-execute-btn');
-    const searchQuery = element.querySelector('.search-query');
-    
-    searchBtn.addEventListener('click', () => this.executeSearch(element));
+    searchBtn.addEventListener('click', () => this.executeSearch(panelDiv));
     searchQuery.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
-        this.executeSearch(element);
+        this.executeSearch(panelDiv);
       }
     });
+
+    // Store tab reference
+    this.tabs.set(searchId, { tab, panel: panelDiv });
+
+    // Activate the tab
+    this.switchTab(searchId);
   }
 
   async executeSearch(element) {
