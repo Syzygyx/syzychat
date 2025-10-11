@@ -22,7 +22,11 @@
         title: 'SyzyChat',
         placeholder: 'Type your message here...',
         welcomeMessage: 'Hello! How can I help you today?',
-        showWelcomeMessage: true
+        showWelcomeMessage: true,
+        contextAware: true, // Enable context awareness
+        includePageContent: true, // Include page content in context
+        includeHighlightedText: true, // Include highlighted text in context
+        maxContextLength: 2000 // Maximum characters of context to include
     };
     
     // Widget state
@@ -33,6 +37,8 @@
     let messagesContainer = null;
     let inputElement = null;
     let conversationHistory = [];
+    let lastContextUpdate = 0;
+    let cachedContext = null;
     
     // Initialize the widget
     function init(options = {}) {
@@ -49,6 +55,139 @@
         
         isInitialized = true;
         console.log('SyzyChat Widget initialized');
+    }
+    
+    // Get highlighted text from the page
+    function getHighlightedText() {
+        const selection = window.getSelection();
+        if (selection.rangeCount > 0) {
+            const text = selection.toString().trim();
+            if (text.length > 0) {
+                return text;
+            }
+        }
+        return null;
+    }
+    
+    // Get page content for context
+    function getPageContent() {
+        // Get page title
+        const title = document.title || '';
+        
+        // Get meta description
+        const metaDesc = document.querySelector('meta[name="description"]');
+        const description = metaDesc ? metaDesc.getAttribute('content') : '';
+        
+        // Get main content areas
+        const mainContent = document.querySelector('main') || 
+                           document.querySelector('article') || 
+                           document.querySelector('.content') ||
+                           document.querySelector('#content') ||
+                           document.body;
+        
+        // Extract text content
+        let content = '';
+        if (mainContent) {
+            // Remove script and style elements
+            const clone = mainContent.cloneNode(true);
+            const scripts = clone.querySelectorAll('script, style, nav, header, footer, .sidebar, .widget, #syzychat-widget');
+            scripts.forEach(el => el.remove());
+            
+            content = clone.textContent || clone.innerText || '';
+        }
+        
+        // Clean up content
+        content = content
+            .replace(/\s+/g, ' ') // Replace multiple whitespace with single space
+            .replace(/\n\s*\n/g, '\n') // Remove empty lines
+            .trim();
+        
+        // Limit content length
+        if (content.length > CONFIG.maxContextLength) {
+            content = content.substring(0, CONFIG.maxContextLength) + '...';
+        }
+        
+        return {
+            title,
+            description,
+            content,
+            url: window.location.href,
+            timestamp: new Date().toISOString()
+        };
+    }
+    
+    // Get current page context
+    function getPageContext() {
+        const now = Date.now();
+        
+        // Return cached context if it's recent (less than 5 seconds old)
+        if (cachedContext && (now - lastContextUpdate) < 5000) {
+            return cachedContext;
+        }
+        
+        const context = {
+            page: CONFIG.includePageContent ? getPageContent() : null,
+            highlighted: CONFIG.includeHighlightedText ? getHighlightedText() : null
+        };
+        
+        // Cache the context
+        cachedContext = context;
+        lastContextUpdate = now;
+        
+        return context;
+    }
+    
+    // Format context for AI
+    function formatContextForAI(context) {
+        let contextText = '';
+        
+        if (context.page) {
+            contextText += `Current Page Context:\n`;
+            contextText += `Title: ${context.page.title}\n`;
+            if (context.page.description) {
+                contextText += `Description: ${context.page.description}\n`;
+            }
+            contextText += `URL: ${context.page.url}\n`;
+            if (context.page.content) {
+                contextText += `Content: ${context.page.content}\n`;
+            }
+            contextText += '\n';
+        }
+        
+        if (context.highlighted) {
+            contextText += `Highlighted Text: "${context.highlighted}"\n\n`;
+        }
+        
+        return contextText;
+    }
+    
+    // Update context indicator in the UI
+    function updateContextIndicator() {
+        if (!CONFIG.contextAware) return;
+        
+        const indicator = document.getElementById('syzychat-context-indicator');
+        if (!indicator) return;
+        
+        const context = getPageContext();
+        const hasContext = context.page || context.highlighted;
+        
+        if (hasContext) {
+            indicator.style.display = 'flex';
+            
+            // Update indicator text based on what context is available
+            const contextText = indicator.querySelector('.syzychat-context-text');
+            if (contextText) {
+                if (context.highlighted) {
+                    contextText.textContent = 'Highlighted text detected';
+                    indicator.querySelector('.syzychat-context-icon').textContent = '✏️';
+                } else if (context.page) {
+                    contextText.textContent = 'Page context active';
+                    indicator.querySelector('.syzychat-context-icon').textContent = '📄';
+                }
+            }
+        } else {
+            indicator.style.display = 'none';
+        }
     }
     
     // Create the widget HTML structure
@@ -69,7 +208,13 @@
                 <!-- Chat Panel -->
                 <div class="syzychat-panel" id="syzychat-panel">
                     <div class="syzychat-header">
-                        <h3>${CONFIG.title}</h3>
+                        <div class="syzychat-header-content">
+                            <h3>${CONFIG.title}</h3>
+                            <div class="syzychat-context-indicator" id="syzychat-context-indicator" style="display: none;">
+                                <span class="syzychat-context-icon">📄</span>
+                                <span class="syzychat-context-text">Page context active</span>
+                            </div>
+                        </div>
                         <button class="syzychat-minimize" id="syzychat-minimize">−</button>
                     </div>
                     <div class="syzychat-messages" id="syzychat-messages"></div>
@@ -77,7 +222,7 @@
                         <textarea 
                             class="syzychat-input" 
                             id="syzychat-input" 
-                            placeholder="${CONFIG.placeholder}"
+                            placeholder="${CONFIG.contextAware ? 'Ask about this page or highlight text first...' : CONFIG.placeholder}"
                             rows="1"
                         ></textarea>
                         <button class="syzychat-send" id="syzychat-send">
@@ -188,6 +333,28 @@
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
+            }
+            
+            .syzychat-header-content {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+            
+            .syzychat-context-indicator {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 12px;
+                color: ${CONFIG.theme === 'dark' ? '#888' : '#666'};
+                background: ${CONFIG.theme === 'dark' ? '#333' : '#e8f4fd'};
+                padding: 4px 8px;
+                border-radius: 12px;
+                border: 1px solid ${CONFIG.theme === 'dark' ? '#555' : '#b3d9ff'};
+            }
+            
+            .syzychat-context-icon {
+                font-size: 14px;
             }
             
             .syzychat-header h3 {
@@ -376,6 +543,28 @@
             inputElement.style.height = 'auto';
             inputElement.style.height = Math.min(inputElement.scrollHeight, 100) + 'px';
         });
+        
+        // Context awareness listeners
+        if (CONFIG.contextAware) {
+            // Listen for text selection changes
+            document.addEventListener('selectionchange', updateContextIndicator);
+            
+            // Listen for page content changes (for SPAs)
+            const observer = new MutationObserver(() => {
+                // Clear cached context when page content changes
+                cachedContext = null;
+                updateContextIndicator();
+            });
+            
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+                characterData: true
+            });
+            
+            // Initial context update
+            updateContextIndicator();
+        }
     }
     
     // Open chat
@@ -410,13 +599,23 @@
         sendBtn.innerHTML = '<div class="syzychat-loading"></div>';
         
         try {
+            // Get page context if enabled
+            let contextMessage = message;
+            if (CONFIG.contextAware) {
+                const context = getPageContext();
+                const contextText = formatContextForAI(context);
+                if (contextText) {
+                    contextMessage = contextText + `User Question: ${message}`;
+                }
+            }
+            
             // Send to backend
             const response = await fetch(`${CONFIG.backendUrl}/api/chat`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ message: message })
+                body: JSON.stringify({ message: contextMessage })
             });
             
             if (!response.ok) {
@@ -497,6 +696,22 @@
                     addMessage('assistant', CONFIG.welcomeMessage);
                 }
             }
+        },
+        getContext: getPageContext,
+        updateContext: updateContextIndicator,
+        setContextAware: (enabled) => {
+            CONFIG.contextAware = enabled;
+            updateContextIndicator();
+        },
+        setIncludePageContent: (enabled) => {
+            CONFIG.includePageContent = enabled;
+            cachedContext = null; // Clear cache
+            updateContextIndicator();
+        },
+        setIncludeHighlightedText: (enabled) => {
+            CONFIG.includeHighlightedText = enabled;
+            cachedContext = null; // Clear cache
+            updateContextIndicator();
         }
     };
     
@@ -515,6 +730,10 @@
             if (script.dataset.placeholder) options.placeholder = script.dataset.placeholder;
             if (script.dataset.welcomeMessage) options.welcomeMessage = script.dataset.welcomeMessage;
             if (script.dataset.showWelcomeMessage) options.showWelcomeMessage = script.dataset.showWelcomeMessage === 'true';
+            if (script.dataset.contextAware) options.contextAware = script.dataset.contextAware === 'true';
+            if (script.dataset.includePageContent) options.includePageContent = script.dataset.includePageContent === 'true';
+            if (script.dataset.includeHighlightedText) options.includeHighlightedText = script.dataset.includeHighlightedText === 'true';
+            if (script.dataset.maxContextLength) options.maxContextLength = parseInt(script.dataset.maxContextLength);
             
             init(options);
         }

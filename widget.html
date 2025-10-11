@@ -82,6 +82,7 @@
                 <li>Popup chat interface that doesn't interfere with your site</li>
                 <li>AI-powered responses using OpenRouter</li>
                 <li>Mermaid diagram support for visual content</li>
+                <li>Context awareness - understands page content and highlighted text</li>
                 <li>Dark and light themes</li>
                 <li>Responsive design for mobile and desktop</li>
                 <li>Easy integration with just one script tag</li>
@@ -99,6 +100,18 @@
         </div>
         
         <div class="demo-section">
+            <h2>Context Awareness</h2>
+            <p>The widget can understand the current page content and highlighted text:</p>
+            <ul>
+                <li><strong>Page Context:</strong> Automatically reads page title, description, and main content</li>
+                <li><strong>Highlighted Text:</strong> Detects when users select text and includes it in context</li>
+                <li><strong>Smart Responses:</strong> AI can answer questions about the current page content</li>
+                <li><strong>Visual Indicators:</strong> Shows when context is active with status indicators</li>
+            </ul>
+            <p><strong>Try this:</strong> Highlight some text on this page, then ask the chat about it!</p>
+        </div>
+        
+        <div class="demo-section">
             <h2>Advanced Configuration</h2>
             <p>Customize the widget with data attributes:</p>
             <div class="code">
@@ -109,7 +122,11 @@
     data-title="Support Chat"
     data-placeholder="How can we help you?"
     data-welcome-message="Welcome! We're here to help."
-    data-backend-url="https://your-backend-url.com"&gt;
+    data-backend-url="https://your-backend-url.com"
+    data-context-aware="true"
+    data-include-page-content="true"
+    data-include-highlighted-text="true"
+    data-max-context-length="2000"&gt;
 &lt;/script&gt;
             </div>
         </div>
@@ -123,7 +140,11 @@ SyzyChatWidget.init({
     theme: 'dark',
     position: 'bottom-right',
     title: 'My Chat',
-    backendUrl: 'https://your-backend-url.com'
+    backendUrl: 'https://your-backend-url.com',
+    contextAware: true,
+    includePageContent: true,
+    includeHighlightedText: true,
+    maxContextLength: 2000
 });
 
 // Open/close the chat
@@ -132,6 +153,18 @@ SyzyChatWidget.close();
 
 // Send a message programmatically
 SyzyChatWidget.sendMessage('Hello from JavaScript!');
+
+// Context awareness controls
+SyzyChatWidget.setContextAware(true);
+SyzyChatWidget.setIncludePageContent(true);
+SyzyChatWidget.setIncludeHighlightedText(true);
+
+// Get current page context
+const context = SyzyChatWidget.getContext();
+console.log('Page context:', context);
+
+// Update context indicator
+SyzyChatWidget.updateContext();
 
 // Get conversation history
 const history = SyzyChatWidget.getHistory();
@@ -147,7 +180,13 @@ SyzyChatWidget.clearHistory();
             <button class="button" onclick="SyzyChatWidget.open()">Open Chat</button>
             <button class="button" onclick="SyzyChatWidget.close()">Close Chat</button>
             <button class="button" onclick="SyzyChatWidget.sendMessage('Create a flowchart showing the process of making a sandwich')">Ask for Diagram</button>
+            <button class="button" onclick="SyzyChatWidget.sendMessage('What is this page about?')">Ask About Page</button>
             <button class="button" onclick="SyzyChatWidget.clearHistory()">Clear History</button>
+            <br><br>
+            <p><strong>Context Awareness Test:</strong></p>
+            <p>1. Highlight some text below, then ask the chat about it</p>
+            <p>2. Ask "What did I highlight?" to see if the widget detected your selection</p>
+            <p>3. Ask "Summarize this page" to test page content understanding</p>
         </div>
         
         <div class="demo-section">
