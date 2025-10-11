@@ -1,0 +1,2 @@
+# syzychat
+Syzygyx Chat
