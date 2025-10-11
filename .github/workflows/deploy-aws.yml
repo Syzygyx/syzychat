@@ -46,7 +46,7 @@ jobs:
                 "CodeConfiguration": {
                   "ConfigurationSource": "REPOSITORY",
                   "CodeConfigurationValues": {
-                    "Runtime": "NODEJS_18",
+                    "Runtime": "NODEJS_16",
                     "BuildCommand": "npm install",
                     "StartCommand": "node backend-proxy-example.js",
                     "RuntimeEnvironmentVariables": {
