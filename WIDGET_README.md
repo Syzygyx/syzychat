@@ -163,10 +163,26 @@ The widget uses CSS custom properties that can be overridden:
 
 ## Mobile Responsiveness
 
-The widget automatically adapts to mobile screens:
+The widget automatically adapts to mobile screens with special optimizations for iOS Safari:
+
+### Features
 - On screens smaller than 480px, the chat panel takes full width
 - Touch-friendly interface with appropriate sizing
 - Optimized for mobile keyboards
+
+### iOS Safari Compatibility
+The widget includes specific fixes for iOS Safari where the bottom navigation bar can occlude input fields:
+
+- **Safe Area Insets**: Uses CSS `env(safe-area-inset-*)` to respect device safe areas and notches
+- **Visual Viewport API**: Dynamically adjusts panel height when the keyboard appears/disappears
+- **Smart Focus Handling**: Automatically scrolls the input field into view when focused on iOS
+- **Viewport-Fit Meta Tag**: Ensure your page includes `viewport-fit=cover` in the viewport meta tag:
+  ```html
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  ```
+
+### Testing on Mobile
+A test page is available at `test-mobile-widget.html` to verify mobile functionality, especially on iOS Safari.
 
 ## Browser Support
 
@@ -224,6 +240,17 @@ The widget automatically adapts to mobile screens:
 ### Mermaid Diagrams Not Rendering
 1. Include Mermaid.js in your page: `<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>`
 2. Initialize Mermaid: `mermaid.initialize({ startOnLoad: true });`
+
+### Mobile Input Field Issues (iOS Safari)
+If the input field is hidden by the browser navigation bar:
+1. Ensure your page includes the viewport meta tag with `viewport-fit=cover`:
+   ```html
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+   ```
+2. Clear browser cache and reload the page
+3. Test with the provided `test-mobile-widget.html` page
+4. Check browser console for any JavaScript errors
+5. Verify you're using the latest version of the widget script
 
 ## License
 
