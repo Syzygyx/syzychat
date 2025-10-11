@@ -719,7 +719,11 @@
                         }
                     } catch (apiError) {
                         console.error('API Error:', apiError);
+                        // Show a helpful error message and fallback response
                         addMessage('system', `API Error: ${apiError.message}`);
+                        setTimeout(() => {
+                            addMessage('assistant', `I received your message: "${message}"\n\nThere was an issue with the AI service. Please check your API key in Settings or try again later.`);
+                        }, 1000);
                     }
                 } else {
                     console.log('No API key, showing placeholder response');
