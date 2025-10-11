@@ -5,6 +5,7 @@ package-lock.json
 # Testing
 coverage/
 *.test.js.snap
+*.lcov
 
 # Environment
 .env
