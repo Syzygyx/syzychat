@@ -210,7 +210,7 @@ module.exports.handler = async (event, context) => {
                         messages: [
                             {
                                 role: 'system',
-                                content: 'You are SyzyChat, an AI assistant integrated into a chat application. You can help users with various tasks including creating diagrams, flowcharts, and visual representations. When users ask for diagrams, flowcharts, or visual content, you should respond with Mermaid syntax that will be automatically rendered. The chat interface supports Mermaid diagrams, so you can create flowcharts, sequence diagrams, class diagrams, and other visual content using Mermaid syntax. Always use proper Mermaid syntax and wrap diagrams in ```mermaid code blocks.'
+                                content: 'You are SyzyChat, an AI assistant integrated into a chat application. You can help users with various tasks including creating diagrams, flowcharts, visual representations, and chemical structure visualization. When users ask for diagrams, flowcharts, or visual content, you should respond with Mermaid syntax that will be automatically rendered. The chat interface supports Mermaid diagrams, so you can create flowcharts, sequence diagrams, class diagrams, and other visual content using Mermaid syntax. Always use proper Mermaid syntax and wrap diagrams in ```mermaid code blocks.\n\nYou also have access to RDKit.js for chemical informatics. When users ask to render molecules or calculate molecular properties, you can use the following commands:\n- `/render-molecule <SMILES>` - Render a molecule from SMILES notation\n- `/calculate-properties <SMILES>` - Calculate molecular properties\n\nExample: "/render-molecule CCO" will render ethanol.\nExample: "/calculate-properties c1ccccc1" will calculate properties for benzene.'
                             },
                             {
                                 role: 'user',
@@ -280,6 +280,88 @@ module.exports.handler = async (event, context) => {
             }
         }
         
+        // Render molecule endpoint
+        if (path === '/api/render-molecule' && httpMethod === 'POST') {
+            try {
+                const requestBody = JSON.parse(body || '{}');
+                const { smiles, options = {} } = requestBody;
+                
+                if (!smiles) {
+                    return {
+                        statusCode: 400,
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ error: 'SMILES notation is required' })
+                    };
+                }
+                
+                // Return rendering instructions for the client
+                return {
+                    statusCode: 200,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'render-molecule',
+                        smiles: smiles,
+                        options: options,
+                        message: `Rendering molecule: ${smiles}`
+                    })
+                };
+            } catch (error) {
+                console.error('Render molecule error:', error);
+                return {
+                    statusCode: 500,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ error: 'Internal server error: ' + error.message })
+                };
+            }
+        }
+
+        // Calculate properties endpoint
+        if (path === '/api/calculate-properties' && httpMethod === 'POST') {
+            try {
+                const requestBody = JSON.parse(body || '{}');
+                const { smiles, properties = ['all'] } = requestBody;
+                
+                if (!smiles) {
+                    return {
+                        statusCode: 400,
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ error: 'SMILES notation is required' })
+                    };
+                }
+                
+                // Return calculation instructions for the client
+                return {
+                    statusCode: 200,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'calculate-properties',
+                        smiles: smiles,
+                        properties: properties,
+                        message: `Calculating properties for: ${smiles}`
+                    })
+                };
+            } catch (error) {
+                console.error('Calculate properties error:', error);
+                return {
+                    statusCode: 500,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ error: 'Internal server error: ' + error.message })
+                };
+            }
+        }
+
         // Handle OPTIONS requests for CORS
         if (httpMethod === 'OPTIONS') {
             return {

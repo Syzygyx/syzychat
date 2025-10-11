@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat RDKit.js Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        h2 {
+            color: #666;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        input[type="text"] {
+            width: 300px;
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .output {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-height: 100px;
+        }
+        .molecule-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+        .properties-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .properties-table th,
+        .properties-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .properties-table th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .error {
+            color: red;
+            padding: 10px;
+            background-color: #ffe6e6;
+            border: 1px solid red;
+            border-radius: 4px;
+        }
+        .success {
+            color: green;
+            padding: 10px;
+            background-color: #e6ffe6;
+            border: 1px solid green;
+            border-radius: 4px;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 SyzyChat RDKit.js Integration Test</h1>
+        <p>Test the RDKit.js chemical informatics integration with SyzyChat.</p>
+    </div>
+
+    <div class="container">
+        <h2>Initialization</h2>
+        <div class="test-section">
+            <button id="init-btn">Initialize SyzyChat with RDKit</button>
+            <div id="init-output" class="output"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Molecule Rendering</h2>
+        <div class="test-section">
+            <p>Enter a SMILES notation to render a molecule:</p>
+            <input type="text" id="smiles-input" placeholder="e.g., CCO (ethanol)" value="CCO">
+            <button id="render-btn" disabled>Render Molecule</button>
+            <div id="render-output" class="output"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Example Molecules</h3>
+            <button class="example-btn" data-smiles="CCO">Ethanol (CCO)</button>
+            <button class="example-btn" data-smiles="c1ccccc1">Benzene (c1ccccc1)</button>
+            <button class="example-btn" data-smiles="CC(=O)Oc1ccccc1C(=O)O">Aspirin</button>
+            <button class="example-btn" data-smiles="CN1C=NC2=C1C(=O)N(C(=O)N2C)C">Caffeine</button>
+            <button class="example-btn" data-smiles="CC(C)Cc1ccc(cc1)C(C)C(=O)O">Ibuprofen</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Property Calculation</h2>
+        <div class="test-section">
+            <p>Calculate molecular properties for a SMILES notation:</p>
+            <input type="text" id="props-smiles-input" placeholder="e.g., c1ccccc1 (benzene)" value="c1ccccc1">
+            <button id="calculate-btn" disabled>Calculate Properties</button>
+            <div id="calculate-output" class="output"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Status Information</h2>
+        <div class="test-section">
+            <button id="status-btn" disabled>Get Status</button>
+            <div id="status-output" class="output"></div>
+        </div>
+    </div>
+
+    <!-- Include RDKit.js from CDN -->
+    <script src="https://unpkg.com/@rdkit/rdkit/Code/MinimalLib/dist/RDKit_minimal.js"></script>
+    
+    <!-- Include SyzyChat library -->
+    <script src="syzychat.js"></script>
+
+    <script>
+        let chat = null;
+
+        // Initialize button
+        document.getElementById('init-btn').addEventListener('click', async () => {
+            const output = document.getElementById('init-output');
+            output.innerHTML = '<p class="loading">Initializing SyzyChat with RDKit.js...</p>';
+            
+            try {
+                chat = new SyzyChat({
+                    enableRDKit: true,
+                    enableEmoji: true,
+                    enableMarkdown: true
+                });
+
+                await chat.initialize();
+                
+                output.innerHTML = '<p class="success">✅ SyzyChat initialized successfully!</p>';
+                
+                // Enable buttons
+                document.getElementById('render-btn').disabled = false;
+                document.getElementById('calculate-btn').disabled = false;
+                document.getElementById('status-btn').disabled = false;
+                
+            } catch (error) {
+                output.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+                console.error('Initialization error:', error);
+            }
+        });
+
+        // Render molecule button
+        document.getElementById('render-btn').addEventListener('click', async () => {
+            const smiles = document.getElementById('smiles-input').value.trim();
+            const output = document.getElementById('render-output');
+            
+            if (!smiles) {
+                output.innerHTML = '<p class="error">Please enter a SMILES notation</p>';
+                return;
+            }
+            
+            output.innerHTML = '<p class="loading">Rendering molecule...</p>';
+            
+            try {
+                const moleculeElement = chat.renderMolecule(smiles, {
+                    width: 400,
+                    height: 300,
+                    showLabel: true
+                });
+                
+                output.innerHTML = '';
+                output.appendChild(moleculeElement);
+                
+            } catch (error) {
+                output.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+                console.error('Rendering error:', error);
+            }
+        });
+
+        // Calculate properties button
+        document.getElementById('calculate-btn').addEventListener('click', async () => {
+            const smiles = document.getElementById('props-smiles-input').value.trim();
+            const output = document.getElementById('calculate-output');
+            
+            if (!smiles) {
+                output.innerHTML = '<p class="error">Please enter a SMILES notation</p>';
+                return;
+            }
+            
+            output.innerHTML = '<p class="loading">Calculating properties...</p>';
+            
+            try {
+                const properties = chat.calculateMolecularProperties(smiles);
+                
+                if (properties.error) {
+                    output.innerHTML = `<p class="error">❌ Error: ${properties.error}</p>`;
+                    return;
+                }
+                
+                let html = '<table class="properties-table">';
+                html += '<thead><tr><th>Property</th><th>Value</th></tr></thead>';
+                html += '<tbody>';
+                html += `<tr><td><strong>SMILES</strong></td><td>${properties.smiles}</td></tr>`;
+                
+                for (const [key, value] of Object.entries(properties.properties)) {
+                    const displayValue = typeof value === 'number' ? value.toFixed(4) : value;
+                    html += `<tr><td>${key}</td><td>${displayValue}</td></tr>`;
+                }
+                
+                html += '</tbody></table>';
+                output.innerHTML = html;
+                
+            } catch (error) {
+                output.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+                console.error('Calculation error:', error);
+            }
+        });
+
+        // Status button
+        document.getElementById('status-btn').addEventListener('click', () => {
+            const output = document.getElementById('status-output');
+            
+            try {
+                const status = chat.getStatus();
+                output.innerHTML = `<pre>${JSON.stringify(status, null, 2)}</pre>`;
+            } catch (error) {
+                output.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+                console.error('Status error:', error);
+            }
+        });
+
+        // Example molecule buttons
+        document.querySelectorAll('.example-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const smiles = btn.getAttribute('data-smiles');
+                document.getElementById('smiles-input').value = smiles;
+                document.getElementById('render-btn').click();
+            });
+        });
+
+        // Allow Enter key in input fields
+        document.getElementById('smiles-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('render-btn').click();
+            }
+        });
+
+        document.getElementById('props-smiles-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('calculate-btn').click();
+            }
+        });
+    </script>
+</body>
+</html>
