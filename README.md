@@ -9,10 +9,14 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
 <<<<<<< HEAD
+<<<<<<< HEAD
 - **Google Docs Integration** - Create, read, and update Google Docs using natural language commands
 =======
 - **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
 >>>>>>> 6c90828 (Changes before error encountered)
+=======
+- **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
@@ -193,6 +197,7 @@ const result = await chat.processWithLangChain('Analyze this text');
 ```
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ### Google Docs Methods
 
 #### `initializeGoogleDocs()`
@@ -263,6 +268,8 @@ Supported natural language patterns:
 - `"update document doc_123 with 'content'"` or `"update doc doc_123 to 'content'"`
 - `"append 'text' to document doc_123"` or `"add 'text' to doc doc_123"`
 =======
+=======
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
 ### RAG (Retrieval-Augmented Generation) Methods
 
 #### `createConversation(name, options)`
@@ -359,7 +366,10 @@ Get the full history of a conversation.
 const history = chat.getConversationHistory();
 // Returns: { id, name, created, messages, context, metadata }
 ```
+<<<<<<< HEAD
 >>>>>>> 6c90828 (Changes before error encountered)
+=======
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
 
 ### Rendering Methods
 

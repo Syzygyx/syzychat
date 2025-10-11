@@ -1074,8 +1074,11 @@ class SyzyChat {
       langChain: this.langChainConfig ? 'configured' : 'not configured',
       openRouter: this.options.openRouterApiKey ? 'configured' : 'not configured',
 <<<<<<< HEAD
+<<<<<<< HEAD
       googleDocs: this.googleDocsClient ? 'connected' : 'not configured',
 =======
+=======
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
       rag: this.options.enableRAG ? {
         enabled: true,
         conversations: this.conversations.size,
@@ -1083,7 +1086,10 @@ class SyzyChat {
         documents: this.documentStore.length,
         sharedContext: this.sharedContext.length
       } : 'not enabled',
+<<<<<<< HEAD
 >>>>>>> 6c90828 (Changes before error encountered)
+=======
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
       features: {
         emoji: this.options.enableEmoji,
         markdown: this.options.enableMarkdown,

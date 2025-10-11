@@ -546,12 +546,16 @@
             enableMermaid: true,
             enableHTML: true,
 <<<<<<< HEAD
+<<<<<<< HEAD
             goldenLayoutConfig: {
                 container: '#layout-container'
             }
 =======
             enableRAG: true
 >>>>>>> 6c90828 (Changes before error encountered)
+=======
+            enableRAG: true
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
         });
 
         // Initialize and display status
@@ -629,10 +633,14 @@
                 <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
                 <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
 <<<<<<< HEAD
+<<<<<<< HEAD
                 <div class="status-item"><strong>Google Docs:</strong> ${status.googleDocs}</div>
 =======
                 ${ragHTML}
 >>>>>>> 6c90828 (Changes before error encountered)
+=======
+                ${ragHTML}
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
                 <div class="status-item"><strong>Features:</strong></div>
                 <div style="margin-left: 20px;">
                     <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
@@ -640,10 +648,14 @@
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
 =======
                     <div>• RAG: ${status.features.rag ? '✅' : '❌'}</div>
 >>>>>>> 6c90828 (Changes before error encountered)
+=======
+                    <div>• RAG: ${status.features.rag ? '✅' : '❌'}</div>
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
                 </div>
             `;
         }
@@ -1234,6 +1246,32 @@ ${handlerLog.map(log => `<div style="margin: 5px 0; padding: 8px; background: wh
             }
         }
 
+<<<<<<< HEAD
+=======
+        async function demoRAGConversations() {
+            try {
+                // Create multiple conversations
+                const conv1 = chat.createConversation('Project Discussion');
+                const conv2 = chat.createConversation('Technical Support');
+                const conv3 = chat.createConversation('General Chat');
+
+                // List all conversations
+                const conversations = chat.listConversations();
+
+                document.getElementById('ragConversationsOutput').innerHTML = `
+                    <strong>Created Conversations:</strong><br><br>
+                    ${JSON.stringify(conversations, null, 2)}<br><br>
+                    <strong>Current Conversation:</strong> ${chat.getCurrentConversation().name}<br>
+                    <strong>Total Conversations:</strong> ${conversations.length}
+                `;
+            } catch (error) {
+                document.getElementById('ragConversationsOutput').innerHTML = `
+                    <strong>Error:</strong> ${error.message}
+                `;
+            }
+        }
+
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
         async function demoSemanticSearch() {
             try {
                 // Add some documents to the knowledge base
@@ -1347,7 +1385,10 @@ ${handlerLog.map(log => `<div style="margin: 5px 0; padding: 8px; background: wh
                     <strong>Error:</strong> ${error.message}
                 `;
             }
+<<<<<<< HEAD
 >>>>>>> 6c90828 (Changes before error encountered)
+=======
+>>>>>>> origin/copilot/add-multi-conversation-rag-chat
         }
 
         // Initialize on page load
