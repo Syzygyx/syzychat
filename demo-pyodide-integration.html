@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat with Pyodide - Full Integration Demo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        @media (max-width: 968px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: #2d2d2d;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .panel h2 {
+            margin: 0 0 15px 0;
+            color: #4a9eff;
+            border-bottom: 2px solid #4a9eff;
+            padding-bottom: 10px;
+        }
+        .info-box {
+            background: #1e1e1e;
+            border-left: 4px solid #4a9eff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .info-box h3 {
+            margin: 0 0 10px 0;
+            color: #4a9eff;
+        }
+        .info-box p {
+            margin: 0;
+            line-height: 1.6;
+        }
+        .demo-btn {
+            padding: 12px 24px;
+            margin: 5px;
+            background: #4a9eff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .demo-btn:hover {
+            background: #3a8eef;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(74, 158, 255, 0.4);
+        }
+        .demo-section {
+            margin: 20px 0;
+        }
+        .demo-section h3 {
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+        .code-preview {
+            background: #1e1e1e;
+            border: 1px solid #3e3e3e;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-ready {
+            background: #4caf50;
+            color: white;
+        }
+        .status-loading {
+            background: #ff9800;
+            color: white;
+        }
+        #chat-demo {
+            min-height: 400px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🐍 SyzyChat + Pyodide Integration</h1>
+        <p>Execute Python code with AI assistance in real-time</p>
+    </div>
+
+    <div class="container">
+        <div class="info-box">
+            <h3>🎯 What is this?</h3>
+            <p>
+                This demo showcases the integration of Pyodide (Python runtime for the browser) with SyzyChat.
+                You can write Python code, execute it directly in your browser, and even use AI to generate Python code for you.
+            </p>
+        </div>
+
+        <div class="demo-grid">
+            <!-- Left Panel: Python Executor -->
+            <div class="panel">
+                <h2>🐍 Python Code Executor</h2>
+                <div id="pyodide-container"></div>
+            </div>
+
+            <!-- Right Panel: AI Chat Integration -->
+            <div class="panel">
+                <h2>🤖 AI-Powered Python Generation</h2>
+                
+                <div class="info-box">
+                    <h3>How it works:</h3>
+                    <ul class="feature-list">
+                        <li>Ask AI to generate Python code</li>
+                        <li>Code is automatically sent to the executor</li>
+                        <li>Results are displayed instantly</li>
+                        <li>Iterate and refine with AI assistance</li>
+                    </ul>
+                </div>
+
+                <div class="demo-section">
+                    <h3>Try these AI prompts:</h3>
+                    <button class="demo-btn" onclick="aiPrompt('fibonacci')">
+                        Generate Fibonacci sequence
+                    </button>
+                    <button class="demo-btn" onclick="aiPrompt('sort')">
+                        Create sorting algorithm
+                    </button>
+                    <button class="demo-btn" onclick="aiPrompt('prime')">
+                        Check if number is prime
+                    </button>
+                    <button class="demo-btn" onclick="aiPrompt('stats')">
+                        Calculate statistics
+                    </button>
+                </div>
+
+                <div class="demo-section">
+                    <h3>Example AI-generated code:</h3>
+                    <div class="code-preview">
+<span style="color: #6a9955;"># AI Prompt: "Generate Python code to calculate factorial"</span>
+<span style="color: #c586c0;">def</span> <span style="color: #dcdcaa;">factorial</span>(n):
+    <span style="color: #c586c0;">if</span> n <= <span style="color: #b5cea8;">1</span>:
+        <span style="color: #c586c0;">return</span> <span style="color: #b5cea8;">1</span>
+    <span style="color: #c586c0;">return</span> n * factorial(n - <span style="color: #b5cea8;">1</span>)
+
+<span style="color: #dcdcaa;">print</span>(<span style="color: #ce9178;">f"Factorial of 5: {factorial(5)}"</span>)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration Features -->
+        <div class="panel" style="margin-top: 20px;">
+            <h2>⚡ Integration Features</h2>
+            <div class="demo-grid">
+                <div class="info-box">
+                    <h3>🔧 Technical Capabilities</h3>
+                    <ul class="feature-list">
+                        <li>Full Python 3.11 support in browser</li>
+                        <li>NumPy, Pandas, Matplotlib support</li>
+                        <li>Real-time code execution</li>
+                        <li>Automatic package installation</li>
+                        <li>Error handling and debugging</li>
+                        <li>Execution timeout protection</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h3>🤝 OpenRouter Integration</h3>
+                    <ul class="feature-list">
+                        <li>Natural language to Python code</li>
+                        <li>Code optimization suggestions</li>
+                        <li>Bug fixing assistance</li>
+                        <li>Documentation generation</li>
+                        <li>Algorithm explanations</li>
+                        <li>Best practices recommendations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Cases -->
+        <div class="panel" style="margin-top: 20px;">
+            <h2>📚 Use Cases</h2>
+            <div class="demo-grid">
+                <div class="info-box">
+                    <h3>🎓 Education</h3>
+                    <p>Interactive Python learning environment with AI tutoring, instant feedback, and step-by-step explanations.</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>🔬 Data Analysis</h3>
+                    <p>Quick data exploration, statistical analysis, and visualization without server setup.</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>🧪 Rapid Prototyping</h3>
+                    <p>Test algorithms, explore APIs, and validate ideas instantly in the browser.</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>💡 Code Generation</h3>
+                    <p>Generate, test, and refine Python code with AI assistance in real-time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load SyzyChat and Pyodide -->
+    <script src="pyodide-tool.js"></script>
+    <script src="pyodide-ui.js"></script>
+
+    <script>
+        // Initialize Pyodide Tool and UI
+        let pyodideTool;
+        let pyodideUI;
+
+        async function initDemo() {
+            try {
+                console.log('Initializing Pyodide integration demo...');
+
+                // Initialize Pyodide Tool
+                pyodideTool = new PyodideTool({
+                    timeout: 30000,
+                    allowPackageInstall: true
+                });
+
+                // Initialize UI
+                pyodideUI = new PyodideUI(pyodideTool, {
+                    containerId: 'pyodide-container',
+                    theme: 'dark',
+                    showPackageManager: true,
+                    showHistory: true
+                });
+
+                pyodideUI.render();
+
+                // Initialize Pyodide in background
+                console.log('Loading Pyodide runtime...');
+                await pyodideTool.initialize();
+                pyodideUI.updateStatus();
+
+                console.log('Demo initialized successfully!');
+            } catch (error) {
+                console.error('Failed to initialize demo:', error);
+                alert('Failed to initialize Pyodide. Please refresh the page.');
+            }
+        }
+
+        // AI prompt examples
+        const aiPromptExamples = {
+            fibonacci: `# Generate first N Fibonacci numbers
+def fibonacci(n):
+    if n <= 0:
+        return []
+    elif n == 1:
+        return [0]
+    
+    fib = [0, 1]
+    for i in range(2, n):
+        fib.append(fib[i-1] + fib[i-2])
+    return fib
+
+print("First 15 Fibonacci numbers:")
+print(fibonacci(15))`,
+
+            sort: `# Bubble sort implementation
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        swapped = False
+        for j in range(0, n-i-1):
+            if arr[j] > arr[j+1]:
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+                swapped = True
+        if not swapped:
+            break
+    return arr
+
+data = [64, 34, 25, 12, 22, 11, 90]
+print(f"Original: {data}")
+print(f"Sorted: {bubble_sort(data.copy())}")`,
+
+            prime: `# Check if a number is prime
+def is_prime(n):
+    if n < 2:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    
+    for i in range(3, int(n**0.5) + 1, 2):
+        if n % i == 0:
+            return False
+    return True
+
+# Test with several numbers
+numbers = [2, 17, 25, 37, 50, 97]
+for num in numbers:
+    result = "prime" if is_prime(num) else "not prime"
+    print(f"{num} is {result}")`,
+
+            stats: `# Statistical analysis
+import statistics
+
+data = [12, 15, 18, 20, 22, 25, 28, 30, 35, 40]
+
+print(f"Data: {data}")
+print(f"Mean: {statistics.mean(data):.2f}")
+print(f"Median: {statistics.median(data)}")
+print(f"Std Dev: {statistics.stdev(data):.2f}")
+print(f"Variance: {statistics.variance(data):.2f}")
+print(f"Min: {min(data)}")
+print(f"Max: {max(data)}")
+print(f"Range: {max(data) - min(data)}")`
+        };
+
+        function aiPrompt(type) {
+            if (aiPromptExamples[type] && pyodideUI) {
+                pyodideUI.setCode(aiPromptExamples[type]);
+                
+                // Scroll to editor
+                document.getElementById('pyodide-container').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', initDemo);
+    </script>
+</body>
+</html>

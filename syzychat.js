@@ -90,10 +90,18 @@ class SyzyChat {
       enableHTML: true,
       enableDarkMode: true,
       darkMode: true,
+      enablePyodide: false, // Enable Python code execution
       
       // API configuration
       openRouterApiKey: this.configManager.get('openRouterApiKey', options),
       backendUrl: options.backendUrl || '',
+      
+      // Pyodide configuration
+      pyodideConfig: {
+        timeout: 30000,
+        allowPackageInstall: true,
+        indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/'
+      },
       
       // Panel system
       panelSystem: {
@@ -108,6 +116,12 @@ class SyzyChat {
       
       ...options
     };
+    
+    // Initialize Pyodide tool if enabled
+    this.pyodideTool = null;
+    if (this.options.enablePyodide && typeof PyodideTool !== 'undefined') {
+      this.pyodideTool = new PyodideTool(this.options.pyodideConfig);
+    }
 
     // Panel system state
     this.panelSystem = {

@@ -17,6 +17,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 =======
 - **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
 >>>>>>> origin/copilot/add-multi-conversation-rag-chat
+- **Pyodide Integration** - Execute Python code directly in the browser with AI assistance
 - **File Upload Support** - Secure file uploads with project association, validation, and storage
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
@@ -937,6 +938,75 @@ export MAX_FILE_SIZE=10485760  # 10MB in bytes
 # Start the server
 node backend-proxy-example.js
 ```
+
+### Example 8: Python Code Execution with Pyodide
+
+```javascript
+// Initialize SyzyChat with Pyodide enabled
+const chat = new SyzyChat({ 
+    enablePyodide: true,
+    pyodideConfig: {
+        timeout: 30000,
+        allowPackageInstall: true
+    }
+});
+await chat.initialize();
+
+// Execute Python code
+const result = await chat.pyodideTool.executeCode(`
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(f"Factorial of 5: {factorial(5)}")
+`);
+
+console.log('Output:', result.stdout);
+// Output: Factorial of 5: 120
+
+// Execute Python with automatic package installation
+const dataAnalysis = await chat.pyodideTool.executeCodeWithAutoInstall(`
+import numpy as np
+
+data = np.array([1, 2, 3, 4, 5])
+print(f"Array: {data}")
+print(f"Mean: {np.mean(data)}")
+print(f"Standard Deviation: {np.std(data):.2f}")
+`);
+
+console.log('Analysis output:', dataAnalysis.stdout);
+```
+
+**Using the Pyodide UI Component:**
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Python in Browser</title>
+</head>
+<body>
+    <div id="pyodide-container"></div>
+
+    <script src="pyodide-tool.js"></script>
+    <script src="pyodide-ui.js"></script>
+    <script>
+        const tool = new PyodideTool();
+        const ui = new PyodideUI(tool, {
+            containerId: 'pyodide-container',
+            theme: 'dark',
+            showPackageManager: true
+        });
+        
+        ui.render();
+        await tool.initialize();
+    </script>
+</body>
+</html>
+```
+
+For more details, see [PYODIDE_INTEGRATION.md](PYODIDE_INTEGRATION.md).
 
 The backend provides these endpoints:
 - `POST /api/upload` - Upload a file
