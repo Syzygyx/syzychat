@@ -338,6 +338,38 @@
   fill: #6bb6ff;
 }
 
+/* Layout Controls - Panel Toggle Buttons */
+.layout-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+  z-index: 1000;
+}
+
+.layout-control {
+  background: var(--formul8-bg-card, #1e1e1e);
+  border: 1px solid var(--formul8-border, #333333);
+  border-radius: 4px;
+  padding: 4px 8px;
+  color: var(--formul8-text-secondary, #b0b0b0);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.layout-control:hover {
+  border-color: var(--formul8-primary, #00ff88);
+  color: var(--formul8-text-primary, #ffffff);
+}
+
+.layout-control.active {
+  background: var(--formul8-primary, #00ff88);
+  color: var(--formul8-bg-primary, #0a0a0a);
+  border-color: var(--formul8-primary, #00ff88);
+}
+
 /* Documents Panel Styles */
 .documents-panel {
   background: #1a1a1a;
@@ -468,9 +500,26 @@
     width: 18px;
     height: 18px;
   }
+  
+  .layout-controls {
+    top: 5px;
+    right: 5px;
+    gap: 4px;
+  }
+  
+  .layout-control {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
 }
 
 /* Simplified Layout Styles */
+.syzychat-container {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
 .syzychat-layout {
   display: flex;
   height: 100vh;

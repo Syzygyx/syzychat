@@ -28,3 +28,8 @@ lambda-env*.json
 
 # Uploads
 uploads/
+
+# Test files
+test-panel-toggles.html
+test-panel-toggle-buttons.js
+test-visual-demo.html
