@@ -183,7 +183,9 @@
                 <li>✅ Visual Viewport API for dynamic height adjustments when keyboard appears</li>
                 <li>✅ Smart focus handling with automatic scrolling on iOS</li>
                 <li>✅ Proper viewport meta tag with <code>viewport-fit=cover</code></li>
-                <li>✅ Responsive padding for input container</li>
+                <li>✅ Enhanced responsive padding for input container (increased for iOS)</li>
+                <li>✅ iOS-specific CSS via @supports (-webkit-touch-callout: none)</li>
+                <li>✅ Adjusted panel bottom positioning to prevent address bar occlusion</li>
             </ul>
         </div>
         
@@ -194,9 +196,11 @@
             
             <p style="margin-top: 15px;"><strong>Key CSS Properties:</strong></p>
             <ul>
-                <li><code>padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px))</code></li>
+                <li><code>padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px))</code> for iOS (increased from 16px)</li>
+                <li><code>bottom: calc(82px-85px + env(safe-area-inset-bottom, 0px))</code> for panel positioning (increased)</li>
                 <li><code>height: calc(100vh - 100px - env(safe-area-inset-bottom, 0px))</code></li>
                 <li>Dynamic height adjustments via JavaScript using Visual Viewport API</li>
+                <li>iOS-specific @supports rule for additional spacing</li>
             </ul>
         </div>
         

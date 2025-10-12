@@ -22,8 +22,16 @@ height: calc(100vh - 100px - env(safe-area-inset-bottom, 0px));
 /* Input container padding includes safe area */
 padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 
-/* Positioning respects safe areas */
-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+/* iOS-specific: Additional padding to prevent address bar occlusion */
+@supports (-webkit-touch-callout: none) {
+    .syzychat-input-container {
+        padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Positioning respects safe areas - adjusted for iOS address bar */
+bottom: calc(82px + env(safe-area-inset-bottom, 0px)); /* Small screens */
+bottom: calc(85px + env(safe-area-inset-bottom, 0px)); /* Medium screens */
 right: max(12px, env(safe-area-inset-right, 0px));
 ```
 
