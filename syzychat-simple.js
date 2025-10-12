@@ -109,8 +109,8 @@ class SyzyChat {
       conversations: new Map(),
       files: new Map(), // Global file storage
       documents: new Map(),
-      currentProject: 'default',
-      currentConversation: 'conv-1',
+      currentProject: null,
+      currentConversation: null,
       leftPanelCollapsed: false,
       rightPanelCollapsed: true, // Documents panel starts collapsed
       leftPanelWidth: 300,
@@ -132,21 +132,8 @@ class SyzyChat {
    * Initialize default data
    */
   initializeDefaultData() {
-    // Initialize default project
-    this.panelSystem.projects.set('default', {
-      id: 'default',
-      name: 'New Project',
-      conversations: ['conv-1'],
-      expanded: true
-    });
-
-    // Initialize default conversation
-    this.panelSystem.conversations.set('conv-1', {
-      id: 'conv-1',
-      name: 'New Chat',
-      projectId: 'default',
-      messages: []
-    });
+    // Initialize with empty state - no default project or conversation
+    // Users can create their own projects and conversations as needed
   }
 
   /**
@@ -318,7 +305,20 @@ class SyzyChat {
     }
 
     const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
-    if (!currentProject) return;
+    if (!currentProject) {
+      conversationsList.innerHTML = `
+        <div class="list" id="conversations-list-js">
+          <div class="list-container">
+            <div class="list-item empty-state">
+              <span class="item-icon">💬</span>
+              <span class="item-name">No conversations yet</span>
+              <span class="item-meta">Select a project to view conversations</span>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
 
     // Get conversations to display (either search results or all conversations)
     let conversationsToShow;
@@ -413,25 +413,27 @@ class SyzyChat {
 
     // Prepare data for List.js
     const projectsData = [];
-    for (const [projectId, project] of this.panelSystem.projects) {
-      const isActive = projectId === this.panelSystem.currentProject;
-      const conversationCount = project.conversations ? project.conversations.length : 0;
-      const fileCount = project.files ? project.files.length : 0;
-      
-      projectsData.push({
-        id: projectId,
-        name: project.name,
-        conversationCount: conversationCount,
-        fileCount: fileCount,
-        isActive: isActive
-      });
+    if (this.panelSystem.projects.size > 0) {
+      for (const [projectId, project] of this.panelSystem.projects) {
+        const isActive = projectId === this.panelSystem.currentProject;
+        const conversationCount = project.conversations ? project.conversations.length : 0;
+        const fileCount = project.files ? project.files.length : 0;
+        
+        projectsData.push({
+          id: projectId,
+          name: project.name,
+          conversationCount: conversationCount,
+          fileCount: fileCount,
+          isActive: isActive
+        });
+      }
     }
 
     // Create HTML structure for List.js
     projectsList.innerHTML = `
       <div class="list" id="projects-list-js">
         <div class="list-container">
-          ${projectsData.map(project => `
+          ${projectsData.length > 0 ? projectsData.map(project => `
             <div class="list-item project-item ${project.isActive ? 'active' : ''}" 
                  data-project-id="${project.id}"
                  onclick="window.syzyChat.switchProject('${project.id}')"
@@ -440,7 +442,13 @@ class SyzyChat {
               <span class="item-name" data-name="${project.name}">${project.name}</span>
               <span class="item-meta">${project.conversationCount} chats, ${project.fileCount} files</span>
             </div>
-          `).join('')}
+          `).join('') : `
+            <div class="list-item empty-state">
+              <span class="item-icon">📁</span>
+              <span class="item-name">No projects yet</span>
+              <span class="item-meta">Create a project to get started</span>
+            </div>
+          `}
         </div>
       </div>
     `;
