@@ -1093,7 +1093,7 @@
             enableHTML: true,
             enableDarkMode: true,
             darkMode: true,
-            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://tt3vqjidtw.us-east-1.awsapprunner.com'
+            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://sz3rg2p4o6iwft6ruk3icxvoma0uymtw.lambda-url.us-east-1.on.aws'
         });
 
         // Debug API key loading (without exposing the key)
@@ -1102,7 +1102,6 @@
         console.log('API Key length:', chat.options.openRouterApiKey ? chat.options.openRouterApiKey.length : 0);
 
         let layout;
-        let currentConversation = [];
 
         // Initialize the application
         async function init() {

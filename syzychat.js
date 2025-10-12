@@ -235,24 +235,396 @@ class SyzyChat {
   }
 
   /**
-   * Initialize GoldenLayout
+   * Initialize Custom Panel System with GoldenLayout
    */
   initializeGoldenLayout() {
-    console.log('Initializing GoldenLayout...');
-    // GoldenLayout integration would go here
+    console.log('Initializing Custom Panel System with GoldenLayout...');
+    
+    // Create panel system
+    this.panelSystem = {
+      initialized: true,
+      projects: new Map(),
+      conversations: new Map(),
+      currentProject: 'default',
+      currentConversation: 'conv-1',
+      layout: null
+    };
+    
+    // Initialize default project
+    this.panelSystem.projects.set('default', {
+      id: 'default',
+      name: 'Default Project',
+      conversations: ['conv-1'],
+      expanded: true
+    });
+    
+    // Initialize default conversation
+    this.panelSystem.conversations.set('conv-1', {
+      id: 'conv-1',
+      name: 'New Conversation',
+      projectId: 'default',
+      messages: []
+    });
+    
+    // Initialize GoldenLayout if container is provided
+    if (this.options.goldenLayoutConfig.container) {
+      this.initializeGoldenLayoutInstance();
+    }
+  }
+  
+  /**
+   * Initialize GoldenLayout instance
+   */
+  initializeGoldenLayoutInstance() {
+    if (typeof GoldenLayout === 'undefined') {
+      console.warn('GoldenLayout not loaded. Panel system will work without layout management.');
+      return;
+    }
+    
     const config = {
       content: [{
-        type: 'component',
-        componentName: 'chat',
-        componentState: { label: 'Chat' }
+        type: 'row',
+        content: [{
+          type: 'component',
+          componentName: 'sidebarPanel',
+          title: 'Projects & Conversations',
+          width: 300,
+          componentState: {},
+          isClosable: false,
+          reorderEnabled: false
+        }, {
+          type: 'component',
+          componentName: 'chatPanel',
+          title: 'SyzyChat',
+          componentState: {},
+          isClosable: false,
+          reorderEnabled: true
+        }]
       }],
       ...this.options.goldenLayoutConfig
     };
     
-    this.goldenLayout = {
-      config,
-      initialized: true
-    };
+    this.panelSystem.layout = new GoldenLayout(config, this.options.goldenLayoutConfig.container);
+    
+    // Register components
+    this.panelSystem.layout.registerComponent('sidebarPanel', (container, componentState) => {
+      this.createSidebarPanel(container);
+    });
+    
+    this.panelSystem.layout.registerComponent('chatPanel', (container, componentState) => {
+      this.createChatPanel(container);
+    });
+    
+    this.panelSystem.layout.init();
+  }
+  
+  /**
+   * Create sidebar panel component
+   */
+  createSidebarPanel(container) {
+    const element = container.getElement();
+    element.html(this.createPanelHTML());
+    this.renderPanels();
+  }
+  
+  /**
+   * Create chat panel component
+   */
+  createChatPanel(container) {
+    const element = container.getElement();
+    element.html(`
+      <div class="syzychat-container">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-container">
+          <textarea id="chat-input" placeholder="Type your message here..."></textarea>
+          <button id="send-button">Send</button>
+        </div>
+      </div>
+    `);
+  }
+  
+  /**
+   * Create expandable panel HTML with triangle controls
+   */
+  createPanelHTML() {
+    return `
+      <div class="syzychat-panel">
+        <div class="panel-header">
+          <h3>Projects & Conversations</h3>
+        </div>
+        <div class="panel-content">
+          <div class="projects-section">
+            <div class="section-header">
+              <h4>Projects</h4>
+              <button class="btn-add-project" onclick="syzyChat.addProject()" title="Add Project">+</button>
+            </div>
+            <div class="projects-list" id="projects-list">
+              <!-- Projects will be rendered here -->
+            </div>
+          </div>
+          <div class="conversations-section">
+            <div class="section-header">
+              <h4>Conversations</h4>
+              <button class="btn-add-conversation" onclick="syzyChat.addConversation()" title="Add Conversation">+</button>
+            </div>
+            <div class="conversations-list" id="conversations-list">
+              <!-- Conversations will be rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  /**
+   * Render projects and conversations
+   */
+  renderPanels() {
+    if (!this.panelSystem) return;
+    
+    const projectsList = document.getElementById('projects-list');
+    const conversationsList = document.getElementById('conversations-list');
+    
+    if (projectsList) {
+      projectsList.innerHTML = this.renderProjects();
+    }
+    
+    if (conversationsList) {
+      conversationsList.innerHTML = this.renderConversations();
+    }
+  }
+  
+  /**
+   * Render projects HTML with triangle expand/collapse
+   */
+  renderProjects() {
+    let html = '';
+    for (const [id, project] of this.panelSystem.projects) {
+      const isActive = id === this.panelSystem.currentProject;
+      const isExpanded = project.expanded;
+      
+      html += `
+        <div class="project-item ${isActive ? 'active' : ''}" data-project-id="${id}">
+          <div class="project-header" onclick="syzyChat.toggleProject('${id}')">
+            <span class="triangle ${isExpanded ? 'expanded' : ''}">▶</span>
+            <span class="project-name">${project.name}</span>
+            <div class="project-actions">
+              <button class="btn-edit" onclick="event.stopPropagation(); syzyChat.editProject('${id}')" title="Edit">✏️</button>
+              <button class="btn-delete" onclick="event.stopPropagation(); syzyChat.deleteProject('${id}')" title="Delete">🗑️</button>
+            </div>
+          </div>
+          <div class="project-conversations ${isExpanded ? 'expanded' : ''}">
+            ${this.renderProjectConversations(id)}
+          </div>
+        </div>
+      `;
+    }
+    return html;
+  }
+  
+  /**
+   * Render conversations for a project
+   */
+  renderProjectConversations(projectId) {
+    const project = this.panelSystem.projects.get(projectId);
+    if (!project) return '';
+    
+    let html = '';
+    for (const convId of project.conversations) {
+      const conversation = this.panelSystem.conversations.get(convId);
+      if (!conversation) continue;
+      
+      const isActive = convId === this.panelSystem.currentConversation;
+      
+      html += `
+        <div class="conversation-item ${isActive ? 'active' : ''}" data-conversation-id="${convId}">
+          <div class="conversation-name" onclick="syzyChat.switchConversation('${convId}')">
+            ${conversation.name}
+          </div>
+          <div class="conversation-actions">
+            <button class="btn-edit" onclick="event.stopPropagation(); syzyChat.editConversation('${convId}')" title="Rename">✏️</button>
+            <button class="btn-delete" onclick="event.stopPropagation(); syzyChat.deleteConversation('${convId}')" title="Delete">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+    return html;
+  }
+  
+  /**
+   * Render conversations HTML (for backward compatibility)
+   */
+  renderConversations() {
+    const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+    if (!currentProject) return '';
+    
+    return this.renderProjectConversations(this.panelSystem.currentProject);
+  }
+  
+  /**
+   * Toggle project expansion
+   */
+  toggleProject(projectId) {
+    const project = this.panelSystem.projects.get(projectId);
+    if (project) {
+      project.expanded = !project.expanded;
+      this.renderPanels();
+    }
+  }
+  
+  /**
+   * Add new project
+   */
+  addProject() {
+    const name = prompt('Enter project name:');
+    if (name && name.trim()) {
+      const id = 'project-' + Date.now();
+      this.panelSystem.projects.set(id, {
+        id: id,
+        name: name.trim(),
+        conversations: [],
+        expanded: true
+      });
+      this.renderPanels();
+    }
+  }
+  
+  /**
+   * Edit project
+   */
+  editProject(projectId) {
+    const project = this.panelSystem.projects.get(projectId);
+    if (project) {
+      const newName = prompt('Enter new project name:', project.name);
+      if (newName && newName.trim()) {
+        project.name = newName.trim();
+        this.renderPanels();
+      }
+    }
+  }
+  
+  /**
+   * Delete project
+   */
+  deleteProject(projectId) {
+    if (projectId === 'default') {
+      alert('Cannot delete the default project');
+      return;
+    }
+    
+    if (confirm('Are you sure you want to delete this project?')) {
+      const project = this.panelSystem.projects.get(projectId);
+      if (project) {
+        // Move conversations to default project
+        const defaultProject = this.panelSystem.projects.get('default');
+        for (const convId of project.conversations) {
+          defaultProject.conversations.push(convId);
+        }
+        
+        this.panelSystem.projects.delete(projectId);
+        
+        if (this.panelSystem.currentProject === projectId) {
+          this.panelSystem.currentProject = 'default';
+        }
+        
+        this.renderPanels();
+      }
+    }
+  }
+  
+  /**
+   * Add new conversation
+   */
+  addConversation() {
+    const name = prompt('Enter conversation name:');
+    if (name && name.trim()) {
+      const id = 'conv-' + Date.now();
+      this.panelSystem.conversations.set(id, {
+        id: id,
+        name: name.trim(),
+        projectId: this.panelSystem.currentProject,
+        messages: []
+      });
+      
+      // Add to current project
+      const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+      if (currentProject) {
+        currentProject.conversations.push(id);
+      }
+      
+      this.renderPanels();
+    }
+  }
+  
+  /**
+   * Edit conversation
+   */
+  editConversation(conversationId) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (conversation) {
+      const newName = prompt('Enter new conversation name:', conversation.name);
+      if (newName && newName.trim()) {
+        conversation.name = newName.trim();
+        this.renderPanels();
+      }
+    }
+  }
+  
+  /**
+   * Delete conversation
+   */
+  deleteConversation(conversationId) {
+    if (confirm('Are you sure you want to delete this conversation?')) {
+      this.panelSystem.conversations.delete(conversationId);
+      
+      // Remove from project
+      for (const [projectId, project] of this.panelSystem.projects) {
+        const index = project.conversations.indexOf(conversationId);
+        if (index > -1) {
+          project.conversations.splice(index, 1);
+          break;
+        }
+      }
+      
+      if (this.panelSystem.currentConversation === conversationId) {
+        // Switch to first available conversation
+        const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+        if (currentProject && currentProject.conversations.length > 0) {
+          this.panelSystem.currentConversation = currentProject.conversations[0];
+        } else {
+          // Create new conversation
+          this.addConversation();
+        }
+      }
+      
+      this.renderPanels();
+    }
+  }
+  
+  /**
+   * Switch to a conversation
+   */
+  switchConversation(conversationId) {
+    this.panelSystem.currentConversation = conversationId;
+    this.renderPanels();
+    
+    // Emit event for external handling
+    if (this.options.onConversationSwitch) {
+      this.options.onConversationSwitch(conversationId);
+    }
+  }
+  
+  /**
+   * Switch to a project
+   */
+  switchProject(projectId) {
+    this.panelSystem.currentProject = projectId;
+    this.renderPanels();
+    
+    // Emit event for external handling
+    if (this.options.onProjectSwitch) {
+      this.options.onProjectSwitch(projectId);
+    }
   }
 
   /**
