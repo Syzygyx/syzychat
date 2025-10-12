@@ -440,6 +440,13 @@
                 flex-shrink: 0;
             }
             
+            /* iOS-specific: Add extra padding to prevent address bar occlusion */
+            @supports (-webkit-touch-callout: none) {
+                .syzychat-input-container {
+                    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+                }
+            }
+            
             .syzychat-input {
                 flex: 1;
                 padding: 12px 16px;
@@ -518,7 +525,7 @@
                     height: calc(100vh - 120px - env(safe-area-inset-bottom, 0px));
                     max-width: none;
                     ${CONFIG.position.includes('right') ? 'right: max(16px, env(safe-area-inset-right, 0px));' : 'left: max(16px, env(safe-area-inset-left, 0px));'}
-                    ${CONFIG.position.includes('bottom') ? 'bottom: calc(80px + env(safe-area-inset-bottom, 0px));' : 'top: calc(80px + env(safe-area-inset-top, 0px));'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: calc(85px + env(safe-area-inset-bottom, 0px));' : 'top: calc(80px + env(safe-area-inset-top, 0px));'}
                 }
                 
                 .syzychat-header {
@@ -547,6 +554,14 @@
                 
                 .syzychat-input-container {
                     padding: 12px;
+                    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+                }
+                
+                /* iOS-specific: Additional padding for address bar */
+                @supports (-webkit-touch-callout: none) {
+                    .syzychat-input-container {
+                        padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+                    }
                 }
                 
                 .syzychat-input {
@@ -571,7 +586,7 @@
                     width: calc(100vw - 24px);
                     height: calc(100vh - 100px - env(safe-area-inset-bottom, 0px));
                     ${CONFIG.position.includes('right') ? 'right: max(12px, env(safe-area-inset-right, 0px));' : 'left: max(12px, env(safe-area-inset-left, 0px));'}
-                    ${CONFIG.position.includes('bottom') ? 'bottom: calc(76px + env(safe-area-inset-bottom, 0px));' : 'top: calc(76px + env(safe-area-inset-top, 0px));'}
+                    ${CONFIG.position.includes('bottom') ? 'bottom: calc(82px + env(safe-area-inset-bottom, 0px));' : 'top: calc(76px + env(safe-area-inset-top, 0px));'}
                 }
                 
                 .syzychat-toggle {
@@ -594,7 +609,15 @@
                 
                 .syzychat-input-container {
                     padding: 10px;
+                    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
                     gap: 6px;
+                }
+                
+                /* iOS-specific: Additional padding for address bar */
+                @supports (-webkit-touch-callout: none) {
+                    .syzychat-input-container {
+                        padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+                    }
                 }
             }
             
