@@ -275,12 +275,14 @@ The application supports Retrieval-Augmented Generation with context sharing acr
 
 ## Response Guidelines:
 - Use appropriate formatting based on the user's request
-- Prefer Mermaid diagrams for visual representations
+- Use Mermaid diagrams ONLY for process flows, organizational charts, system architectures, and workflow diagrams
+- For chemical structures, molecular formulas, or scientific data, provide text descriptions and formulas
 - Use markdown for structured text content
 - Use emoji shortcodes to make responses more engaging
 - Provide clear, accurate, and helpful information
 - When creating technical diagrams, ensure they are syntactically correct
-- For circuit/schematic requests, use the electronic schematic format`
+- For circuit/schematic requests, use the electronic schematic format
+- Do NOT use Mermaid diagrams for chemical structures, molecular formulas, or scientific data visualization`
                             },
                             {
                                 role: 'user',
