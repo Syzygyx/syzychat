@@ -137,10 +137,23 @@ class SyzyChat {
   }
 
   /**
+   * Check if device is mobile (screen width <= 768px)
+   */
+  isMobileDevice() {
+    return window.innerWidth <= 768;
+  }
+
+  /**
    * Initialize SyzyChat
    */
   async initialize() {
     console.log('Initializing SyzyChat...');
+    
+    // Collapse left panel on mobile by default
+    if (this.isMobileDevice()) {
+      this.panelSystem.leftPanelCollapsed = true;
+      console.log('Mobile device detected, collapsing left panel by default');
+    }
     
     // Load conversation history
     this.loadConversationHistory();
@@ -166,6 +179,9 @@ class SyzyChat {
     
     // Setup event listeners
     this.setupPanelEventListeners();
+    
+    // Setup window resize listener to handle orientation changes
+    this.setupResizeListener();
   }
 
   /**
@@ -631,6 +647,29 @@ class SyzyChat {
     
     // Setup resizers
     this.setupResizers();
+  }
+
+  /**
+   * Setup window resize listener for mobile/desktop transitions
+   */
+  setupResizeListener() {
+    let resizeTimer;
+    // Track previous device type
+    let wasMobileDevice = this.isMobileDevice();
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const isNowMobile = this.isMobileDevice();
+        
+        // If transitioning from desktop to mobile, collapse left panel
+        if (!wasMobileDevice && isNowMobile && !this.panelSystem.leftPanelCollapsed) {
+          console.log('Transitioning to mobile view, collapsing left panel');
+          this.toggleLeftPanel();
+        }
+        // Update previous device type
+        wasMobileDevice = isNowMobile;
+      }, 250);
+    });
   }
 
   /**
