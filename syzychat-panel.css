@@ -294,3 +294,191 @@
   outline: 2px solid #4a9eff;
   outline-offset: 2px;
 }
+
+/* Chat Header with Panel Toggles */
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: #2a2a2a;
+  border-bottom: 1px solid #333;
+}
+
+.chat-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.chat-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.panel-toggle {
+  background: #404040;
+  border: 1px solid #555;
+  color: #ccc;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.panel-toggle:hover {
+  background: #555;
+  color: #fff;
+}
+
+.panel-toggle.active {
+  background: #4a9eff;
+  color: #fff;
+  border-color: #4a9eff;
+}
+
+.settings-gear {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  fill: #4a9eff;
+  transition: fill 0.2s;
+}
+
+.settings-gear:hover {
+  fill: #6bb6ff;
+}
+
+/* Documents Panel Styles */
+.documents-panel {
+  background: #1a1a1a;
+  color: #e0e0e0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.documents-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #333;
+  background: #2a2a2a;
+}
+
+.documents-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.btn-add-document {
+  background: #4a9eff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.btn-add-document:hover {
+  background: #357abd;
+}
+
+.documents-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.documents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  background: #2a2a2a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.document-item:hover {
+  background: #3a3a3a;
+  border-color: #555;
+}
+
+.document-name {
+  flex: 1;
+  font-size: 14px;
+  color: #e0e0e0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.document-item:hover .document-actions {
+  opacity: 1;
+}
+
+.no-documents {
+  text-align: center;
+  color: #888;
+  font-style: italic;
+  padding: 20px;
+  font-size: 14px;
+}
+
+/* Panel Collapse Animation */
+.lm_item.lm_hidden {
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  transition: all 0.3s ease !important;
+}
+
+.lm_item.lm_hidden .lm_content {
+  display: none !important;
+}
+
+/* Responsive panel toggles */
+@media (max-width: 768px) {
+  .chat-controls {
+    gap: 4px;
+  }
+  
+  .panel-toggle {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  
+  .settings-gear {
+    width: 18px;
+    height: 18px;
+  }
+}

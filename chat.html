@@ -1102,6 +1102,11 @@
             onProjectSwitch: (projectId) => {
                 console.log('Switched to project:', projectId);
                 // Handle project switch
+            },
+            onDocumentOpen: (documentId, document) => {
+                console.log('Opening document:', document.name);
+                // Handle document open - could show in chat or open editor
+                addMessage('system', `Opening document: ${document.name}`);
             }
         });
 
