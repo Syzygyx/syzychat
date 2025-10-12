@@ -45,10 +45,9 @@
 
 .btn-add-project,
 .btn-add-conversation {
-  background: #4a9eff;
-  color: white;
+  background: transparent;
+  color: #ccc;
   border: none;
-  border-radius: 4px;
   width: 24px;
   height: 24px;
   font-size: 14px;
@@ -56,12 +55,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: color 0.2s;
 }
 
 .btn-add-project:hover,
 .btn-add-conversation:hover {
-  background: #357abd;
+  color: #4a9eff;
 }
 
 /* Project Items */
@@ -588,9 +587,8 @@
 
 .btn-clear-search {
   padding: 6px 8px;
-  background: #333;
-  border: 1px solid #555;
-  border-radius: 4px;
+  background: transparent;
+  border: none;
   color: #ccc;
   cursor: pointer;
   transition: all 0.2s;
@@ -604,8 +602,6 @@
 }
 
 .btn-clear-search:hover {
-  background: #444;
-  border-color: #4a9eff;
   color: #4a9eff;
 }
 
@@ -732,9 +728,8 @@
 
 .btn-add-project, .btn-add-conversation, .btn-download-all {
   padding: 6px 10px;
-  background: #333;
-  border: 1px solid #555;
-  border-radius: 4px;
+  background: transparent;
+  border: none;
   color: #ccc;
   cursor: pointer;
   transition: all 0.2s;
@@ -748,20 +743,14 @@
 }
 
 .btn-add-project:hover, .btn-add-conversation:hover, .btn-download-all:hover {
-  background: #444;
-  border-color: #4a9eff;
   color: #4a9eff;
-  transform: scale(1.05);
 }
 
 .btn-download-all {
-  background: #2d4a2d;
-  border-color: #4a7c59;
+  background: transparent;
 }
 
 .btn-download-all:hover {
-  background: #3a5a3a;
-  border-color: #5a9c6a;
   color: #5a9c6a;
 }
 
@@ -786,9 +775,8 @@
 
 .btn-add-conversation-header {
   padding: 6px 10px;
-  background: #333;
-  border: 1px solid #555;
-  border-radius: 4px;
+  background: transparent;
+  border: none;
   color: #ccc;
   cursor: pointer;
   transition: all 0.2s;
@@ -802,10 +790,7 @@
 }
 
 .btn-add-conversation-header:hover {
-  background: #444;
-  border-color: #4a9eff;
   color: #4a9eff;
-  transform: scale(1.05);
 }
 
 /* Conversations Section */
