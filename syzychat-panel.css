@@ -338,7 +338,7 @@
   fill: #6bb6ff;
 }
 
-/* Layout Controls - Panel Toggle Buttons */
+/* Layout Controls - Panel Toggle Buttons (Hamburger Menu) */
 .layout-controls {
   position: absolute;
   top: 10px;
@@ -351,17 +351,28 @@
 .layout-control {
   background: var(--formul8-bg-card, #1e1e1e);
   border: 1px solid var(--formul8-border, #333333);
-  border-radius: 4px;
-  padding: 4px 8px;
+  border-radius: 6px;
+  padding: 8px 12px;
   color: var(--formul8-text-secondary, #b0b0b0);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 18px;
+  line-height: 1;
   transition: all 0.3s ease;
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .layout-control:hover {
   border-color: var(--formul8-primary, #00ff88);
   color: var(--formul8-text-primary, #ffffff);
+  transform: scale(1.05);
+}
+
+.layout-control:active {
+  transform: scale(0.95);
 }
 
 .layout-control.active {
@@ -502,14 +513,17 @@
   }
   
   .layout-controls {
-    top: 5px;
-    right: 5px;
-    gap: 4px;
+    top: 8px;
+    right: 8px;
+    gap: 6px;
   }
   
   .layout-control {
-    padding: 3px 6px;
-    font-size: 11px;
+    padding: 10px 14px;
+    font-size: 20px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
   }
 }
 
