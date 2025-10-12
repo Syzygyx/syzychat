@@ -196,6 +196,76 @@ const response = await chat.sendToOpenRouter('What is AI?', {
 });
 ```
 
+### EasyEDA Integration Methods
+
+#### `createEasyEDASchematic(name, description)`
+Create a new empty schematic.
+
+```javascript
+const schematic = chat.createEasyEDASchematic('LED Circuit', 'Simple LED circuit');
+```
+
+#### `createEasyEDASchematicFromText(name, description)`
+Create a schematic from text description.
+
+```javascript
+const circuit = `
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`;
+const schematic = chat.createEasyEDASchematicFromText('LED Circuit', circuit);
+```
+
+#### `addEasyEDAComponent(schematicId, component)`
+Add a component to a schematic.
+
+```javascript
+chat.addEasyEDAComponent(schematic.id, {
+    type: 'RESISTOR',
+    value: '1kΩ',
+    position: { x: 100, y: 100 }
+});
+```
+
+#### `getEasyEDAAIAssistance(prompt, options)`
+Get AI assistance for circuit design.
+
+```javascript
+const help = await chat.getEasyEDAAIAssistance(
+    'How do I calculate resistor value for an LED?'
+);
+console.log(help.response);
+```
+
+#### `exportEasyEDASchematic(schematicId)`
+Export schematic to EasyEDA JSON format.
+
+```javascript
+const json = chat.exportEasyEDASchematic(schematic.id);
+```
+
+#### `listEasyEDASchematics()`
+List all schematics.
+
+```javascript
+const schematics = chat.listEasyEDASchematics();
+schematics.forEach(s => console.log(s.name));
+```
+
+#### `validateEasyEDASchematic(schematicId)`
+Validate a schematic.
+
+```javascript
+const validation = chat.validateEasyEDASchematic(schematic.id);
+if (validation.valid) {
+    console.log('✅ Circuit is valid');
+}
+```
+
+For complete documentation, see [EASYEDA_INTEGRATION.md](EASYEDA_INTEGRATION.md).
+
 ### LangChain.js Methods
 
 #### `configureLangChain(config)`
