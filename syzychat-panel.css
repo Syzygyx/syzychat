@@ -67,15 +67,11 @@
 /* Project Items */
 .project-item {
   margin-bottom: 8px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #2a2a2a;
-  border: 1px solid #333;
 }
 
 .project-item.active {
-  border-color: #4a9eff;
-  background: #2a3a4a;
+  background: rgba(74, 158, 255, 0.1);
+  border-left: 2px solid #4a9eff;
 }
 
 .project-header {
@@ -165,21 +161,17 @@
   padding: 8px 12px 8px 32px;
   cursor: pointer;
   transition: background 0.2s;
-  border-bottom: 1px solid #2a2a2a;
   position: relative;
 }
 
-.conversation-item:last-child {
-  border-bottom: none;
-}
 
 .conversation-item:hover {
-  background: #333;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .conversation-item.active {
-  background: #2a3a4a;
-  color: #4a9eff;
+  background: rgba(74, 158, 255, 0.1);
+  border-left: 2px solid #4a9eff;
 }
 
 .conversation-item.active .conversation-name {
@@ -241,8 +233,7 @@
 }
 
 .syzychat-panel.dark .project-item {
-  background: #1a1a1a;
-  border-color: #222;
+  background: transparent;
 }
 
 .syzychat-panel.dark .project-conversations {
@@ -837,9 +828,6 @@
   align-items: center;
   padding: 12px 15px;
   margin-bottom: 4px;
-  border-radius: 6px;
-  background: #2a2a2a;
-  border: 1px solid #333;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -873,15 +861,12 @@
 }
 
 .conversation-item:hover {
-  border-color: #555;
-  background: #333;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .conversation-item.active {
-  border-color: #4a9eff;
-  background: #2a3a4a;
-  box-shadow: 0 0 0 1px #4a9eff;
+  background: rgba(74, 158, 255, 0.1);
+  border-left: 2px solid #4a9eff;
 }
 
 .conversation-name {
