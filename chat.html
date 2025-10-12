@@ -1112,6 +1112,30 @@
         
         // Make chat available globally for onclick handlers
         window.syzyChat = chat;
+        
+        // Override the addMessage function to create conversations automatically
+        const originalAddMessage = window.addMessage;
+        window.addMessage = async function(role, content, options) {
+            // Create conversation if this is the first message
+            if (role === 'user' && content.trim()) {
+                const conversationId = chat.createConversationFromChat();
+                
+                // Add message to conversation history
+                chat.addMessageToConversation(conversationId, role, content, options);
+                
+                // Try to generate AI title, fallback to simple title
+                await chat.updateConversationNameWithAI(conversationId, content);
+            } else if (role === 'assistant' && content.trim()) {
+                // Add assistant response to current conversation
+                const conversationId = chat.panelSystem.currentConversation;
+                if (conversationId) {
+                    chat.addMessageToConversation(conversationId, role, content, options);
+                }
+            }
+            
+            // Call the original addMessage function
+            return originalAddMessage(role, content, options);
+        };
 
         // Debug API key loading (without exposing the key)
         console.log('API Key loaded:', chat.options.openRouterApiKey ? 'Yes' : 'No');

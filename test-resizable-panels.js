@@ -110,56 +110,52 @@ async function testResizablePanels() {
     
     console.log('Resizer states:', resizers);
     
-    // Test 4: Project and conversation functionality
-    console.log('\n🔍 Test 4: Project and Conversation Lists');
+    // Test 4: Conversation list functionality
+    console.log('\n🔍 Test 4: Conversation Lists');
     
-    const projectElements = await page.evaluate(() => {
+    const conversationElements = await page.evaluate(() => {
       const projectsList = document.getElementById('projects-list');
-      const conversationsList = document.getElementById('conversations-list');
       const documentsList = document.getElementById('documents-list');
-      const triangles = document.querySelectorAll('.triangle');
-      const addProjectBtn = document.querySelector('.btn-add-project');
-      const addConversationBtn = document.querySelector('.btn-add-conversation');
+      const conversationItems = document.querySelectorAll('.conversation-item');
+      const newConversationBtn = document.querySelector('.btn-add-conversation');
       const addDocumentBtn = document.querySelector('.btn-add-document');
       
       return {
         projectsListExists: !!projectsList,
-        conversationsListExists: !!conversationsList,
         documentsListExists: !!documentsList,
-        triangleCount: triangles.length,
-        addProjectBtnExists: !!addProjectBtn,
-        addConversationBtnExists: !!addConversationBtn,
+        conversationItemCount: conversationItems.length,
+        newConversationBtnExists: !!newConversationBtn,
         addDocumentBtnExists: !!addDocumentBtn
       };
     });
     
-    console.log('Project/Conversation Elements:', projectElements);
+    console.log('Conversation Elements:', conversationElements);
     
-    // Test 5: Add project functionality
-    console.log('\n🔍 Test 5: Add Project Functionality');
+    // Test 5: Add conversation functionality
+    console.log('\n🔍 Test 5: Add Conversation Functionality');
     
-    const addProjectBtn = page.locator('.btn-add-project');
-    if (await addProjectBtn.count() > 0) {
-      console.log('Testing add project...');
-      await addProjectBtn.click();
+    const newConversationBtn = page.locator('.btn-add-conversation');
+    if (await newConversationBtn.count() > 0) {
+      console.log('Testing add conversation...');
+      await newConversationBtn.click();
       await page.waitForTimeout(1000);
       
       // Check if prompt appeared (we can't interact with it in headless mode)
-      console.log('Add project button clicked successfully');
+      console.log('Add conversation button clicked successfully');
     }
     
-    // Test 6: Triangle controls
-    console.log('\n🔍 Test 6: Triangle Controls');
+    // Test 6: Conversation items
+    console.log('\n🔍 Test 6: Conversation Items');
     
-    const triangles = page.locator('.triangle');
-    const triangleCount = await triangles.count();
-    console.log('Triangle controls found:', triangleCount);
+    const conversationItems = page.locator('.conversation-item');
+    const conversationCount = await conversationItems.count();
+    console.log('Conversation items found:', conversationCount);
     
-    if (triangleCount > 0) {
-      console.log('Testing triangle click...');
-      await triangles.first().click();
+    if (conversationCount > 0) {
+      console.log('Testing conversation click...');
+      await conversationItems.first().click();
       await page.waitForTimeout(1000);
-      console.log('Triangle clicked successfully');
+      console.log('Conversation clicked successfully');
     }
     
     // Test 7: Panel width persistence
@@ -213,7 +209,7 @@ async function testResizablePanels() {
         'left-panel', 'right-panel', 'center-panel',
         'left-panel-toggle', 'right-panel-toggle',
         'left-resizer', 'right-resizer',
-        'projects-list', 'conversations-list', 'documents-list'
+        'project-select', 'conversations-list', 'documents-list'
       ];
       
       requiredElements.forEach(id => {
@@ -244,9 +240,9 @@ async function testResizablePanels() {
     console.log('✅ Resizers present:', panelStates.leftResizerExists && panelStates.rightResizerExists);
     console.log('✅ Documents start collapsed:', panelStates.rightPanelCollapsed);
     console.log('✅ Toggle functionality:', 'Working');
-    console.log('✅ Project lists:', projectElements.projectsListExists && projectElements.conversationsListExists);
-    console.log('✅ Triangle controls:', projectElements.triangleCount > 0);
-    console.log('✅ Add buttons:', projectElements.addProjectBtnExists && projectElements.addConversationBtnExists);
+    console.log('✅ Conversation lists:', conversationElements.conversationItemCount > 0);
+    console.log('✅ New conversation button:', conversationElements.newConversationBtnExists);
+    console.log('✅ Add buttons:', conversationElements.addDocumentBtnExists);
     console.log('❌ Errors:', errors.length);
     
     if (errors.length === 0) {

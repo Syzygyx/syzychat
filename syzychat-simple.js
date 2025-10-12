@@ -147,6 +147,9 @@ class SyzyChat {
   async initialize() {
     console.log('Initializing SyzyChat...');
     
+    // Load conversation history
+    this.loadConversationHistory();
+    
     // Initialize panel system
     this.initializePanelSystem();
     
@@ -202,31 +205,28 @@ class SyzyChat {
   }
 
   /**
-   * Create left panel HTML (Projects & Conversations)
+   * Create left panel HTML (Projects with Conversations)
    */
   createLeftPanelHTML() {
     return `
       <div class="syzychat-panel">
-        <div class="panel-header">
-          <h3>Projects & Conversations</h3>
-        </div>
         <div class="panel-content">
-          <div class="projects-section">
-            <div class="section-header">
-              <h4>Projects</h4>
-              <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
-            </div>
-            <div class="projects-list" id="projects-list">
-              <!-- Projects will be rendered here -->
-            </div>
+          <div class="project-selector">
+            <label for="project-select">Project:</label>
+            <select id="project-select" onchange="window.syzyChat.switchProject(this.value)">
+              <!-- Projects will be populated here -->
+            </select>
+            <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
           </div>
           <div class="conversations-section">
-            <div class="section-header">
-              <h4>Conversations</h4>
-              <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="Add Conversation">+</button>
-            </div>
             <div class="conversations-list" id="conversations-list">
               <!-- Conversations will be rendered here -->
+            </div>
+            <div class="new-conversation-item">
+              <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">
+                <span class="btn-icon">+</span>
+                <span class="btn-text">New Conversation</span>
+              </button>
             </div>
           </div>
         </div>
@@ -283,45 +283,75 @@ class SyzyChat {
    */
   renderAllPanels() {
     this.renderProjects();
-    this.renderConversations();
     this.renderDocuments();
     this.updatePanelToggleButtons();
   }
 
   /**
-   * Render projects HTML with triangle expand/collapse
+   * Render projects dropdown and conversations list
    */
   renderProjects() {
-    const projectsList = document.getElementById('projects-list');
-    if (!projectsList) {
-      console.log('Projects list element not found');
+    this.renderProjectSelector();
+    this.renderConversations();
+  }
+
+  /**
+   * Render project selector dropdown
+   */
+  renderProjectSelector() {
+    const projectSelect = document.getElementById('project-select');
+    if (!projectSelect) {
+      console.log('Project selector not found');
       return;
     }
 
     let html = '';
     for (const [id, project] of this.panelSystem.projects) {
-      const isActive = id === this.panelSystem.currentProject;
-      const isExpanded = project.expanded;
+      const isSelected = id === this.panelSystem.currentProject;
+      html += `<option value="${id}" ${isSelected ? 'selected' : ''}>${project.name}</option>`;
+    }
+    
+    projectSelect.innerHTML = html;
+    console.log('Project selector rendered:', this.panelSystem.projects.size, 'projects');
+  }
+
+  /**
+   * Render conversations for current project
+   */
+  renderConversations() {
+    const conversationsList = document.getElementById('conversations-list');
+    if (!conversationsList) {
+      console.log('Conversations list not found');
+      return;
+    }
+
+    // Get conversations for current project
+    const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+    if (!currentProject) return;
+
+    let html = '';
+    for (const conversationId of currentProject.conversations) {
+      const conversation = this.panelSystem.conversations.get(conversationId);
+      if (!conversation) continue;
+
+      const isActive = conversationId === this.panelSystem.currentConversation;
       
       html += `
-        <div class="project-item ${isActive ? 'active' : ''}" data-project-id="${id}">
-          <div class="project-header" onclick="window.syzyChat.toggleProject('${id}')">
-            <span class="triangle ${isExpanded ? 'expanded' : ''}">▶</span>
-            <span class="project-name">${project.name}</span>
-            <div class="project-actions">
-              <button class="btn-edit" onclick="event.stopPropagation(); window.syzyChat.editProject('${id}')" title="Edit">✏️</button>
-              <button class="btn-delete" onclick="event.stopPropagation(); window.syzyChat.deleteProject('${id}')" title="Delete">🗑️</button>
-            </div>
+        <div class="conversation-item ${isActive ? 'active' : ''}" data-conversation-id="${conversationId}">
+          <div class="conversation-name" onclick="window.syzyChat.switchConversation('${conversationId}')">
+            <span class="conversation-title">${conversation.name}</span>
+            <span class="conversation-meta">${conversation.messages.length} messages</span>
           </div>
-          <div class="project-conversations ${isExpanded ? 'expanded' : ''}">
-            ${this.renderProjectConversations(id)}
+          <div class="conversation-actions">
+            <button class="btn-edit" onclick="event.stopPropagation(); window.syzyChat.editConversation('${conversationId}')" title="Rename">✏️</button>
+            <button class="btn-delete" onclick="event.stopPropagation(); window.syzyChat.deleteConversation('${conversationId}')" title="Delete">🗑️</button>
           </div>
         </div>
       `;
     }
     
-    projectsList.innerHTML = html;
-    console.log('Projects rendered:', this.panelSystem.projects.size, 'projects');
+    conversationsList.innerHTML = html;
+    console.log('Conversations rendered:', currentProject.conversations.length, 'conversations for project', this.panelSystem.currentProject);
   }
 
   /**
@@ -353,18 +383,7 @@ class SyzyChat {
     return html;
   }
 
-  /**
-   * Render conversations HTML
-   */
-  renderConversations() {
-    const conversationsList = document.getElementById('conversations-list');
-    if (!conversationsList) return;
-
-    const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
-    if (!currentProject) return;
-    
-    conversationsList.innerHTML = this.renderProjectConversations(this.panelSystem.currentProject);
-  }
+  // renderConversations() removed - conversations are now shown in renderProjects()
 
   /**
    * Render documents HTML
@@ -754,6 +773,195 @@ class SyzyChat {
         this.options.onDocumentOpen(documentId, document);
       }
       console.log('Opening document:', document.name);
+    }
+  }
+
+  /**
+   * Create a new conversation when chat starts
+   */
+  createConversationFromChat() {
+    // Check if we already have a conversation for this chat
+    if (this.panelSystem.conversations.has(this.panelSystem.currentConversation)) {
+      return this.panelSystem.currentConversation;
+    }
+    
+    // Create a new conversation
+    const conversationId = 'conv-' + Date.now();
+    const conversationName = 'New Conversation';
+    
+    this.panelSystem.conversations.set(conversationId, {
+      id: conversationId,
+      name: conversationName,
+      projectId: this.panelSystem.currentProject,
+      messages: [],
+      createdAt: new Date().toISOString(),
+      lastActivity: new Date().toISOString()
+    });
+    
+    // Add to current project
+    const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+    if (currentProject) {
+      currentProject.conversations.push(conversationId);
+    }
+    
+    // Set as current conversation
+    this.panelSystem.currentConversation = conversationId;
+    
+    // Re-render the list
+    this.renderProjects();
+    
+    console.log('Created new conversation:', conversationId);
+    return conversationId;
+  }
+
+  /**
+   * Update conversation name using AI
+   */
+  async updateConversationNameWithAI(conversationId, firstMessage) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation || conversation.name !== 'New Conversation') {
+      return;
+    }
+
+    try {
+      // Use AI to generate a better title
+      const title = await this.generateConversationTitle(firstMessage);
+      if (title) {
+        conversation.name = title;
+        conversation.lastActivity = new Date().toISOString();
+        this.renderProjects();
+        console.log('Updated conversation title with AI:', title);
+      }
+    } catch (error) {
+      console.error('Failed to generate AI title:', error);
+      // Fallback to simple title
+      this.updateConversationName(conversationId, firstMessage);
+    }
+  }
+
+  /**
+   * Generate conversation title using AI
+   */
+  async generateConversationTitle(message) {
+    try {
+      const response = await fetch(this.options.backendUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: 'system',
+              content: 'Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message. Return only the title, no quotes or extra text.'
+            },
+            {
+              role: 'user',
+              content: message
+            }
+          ]
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.reply ? data.reply.trim() : null;
+    } catch (error) {
+      console.error('AI title generation failed:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Update conversation name based on first message (fallback)
+   */
+  updateConversationName(conversationId, firstMessage) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (conversation && conversation.name === 'New Conversation') {
+      // Extract a meaningful name from the first message
+      let newName = firstMessage.substring(0, 50);
+      if (firstMessage.length > 50) {
+        newName += '...';
+      }
+      conversation.name = newName;
+      conversation.lastActivity = new Date().toISOString();
+      this.renderProjects();
+    }
+  }
+
+  /**
+   * Add message to conversation history
+   */
+  addMessageToConversation(conversationId, role, content, options = {}) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation) return;
+
+    const message = {
+      role: role,
+      content: content,
+      options: options,
+      timestamp: new Date().toISOString()
+    };
+
+    conversation.messages.push(message);
+    conversation.lastActivity = new Date().toISOString();
+
+    // Save to localStorage
+    this.saveConversationHistory();
+
+    console.log('Added message to conversation:', conversationId, 'Total messages:', conversation.messages.length);
+  }
+
+  /**
+   * Load conversation history from localStorage
+   */
+  loadConversationHistory() {
+    try {
+      const saved = localStorage.getItem('syzychat-conversations');
+      if (saved) {
+        const data = JSON.parse(saved);
+        
+        // Restore conversations
+        if (data.conversations) {
+          for (const [id, conv] of Object.entries(data.conversations)) {
+            this.panelSystem.conversations.set(id, conv);
+          }
+        }
+        
+        // Restore projects with conversations
+        if (data.projects) {
+          for (const [id, project] of Object.entries(data.projects)) {
+            this.panelSystem.projects.set(id, project);
+          }
+        }
+        
+        console.log('Loaded conversation history:', this.panelSystem.conversations.size, 'conversations');
+      }
+    } catch (error) {
+      console.error('Failed to load conversation history:', error);
+    }
+  }
+
+  /**
+   * Save conversation history to localStorage
+   */
+  saveConversationHistory() {
+    try {
+      const data = {
+        conversations: Object.fromEntries(this.panelSystem.conversations),
+        projects: Object.fromEntries(this.panelSystem.projects),
+        currentProject: this.panelSystem.currentProject,
+        currentConversation: this.panelSystem.currentConversation,
+        timestamp: new Date().toISOString()
+      };
+      
+      localStorage.setItem('syzychat-conversations', JSON.stringify(data));
+      console.log('Saved conversation history');
+    } catch (error) {
+      console.error('Failed to save conversation history:', error);
     }
   }
 
