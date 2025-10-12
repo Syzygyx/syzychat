@@ -325,6 +325,9 @@ async function errorReview() {
     // Test 6: Theme Functionality Deep Dive
     console.log('\n🌙 Testing Theme Functionality...');
     
+    // Wait a bit for SyzyChat to fully initialize
+    await page.waitForTimeout(2000);
+    
     const themeIssues = await page.evaluate(() => {
       const issues = [];
       
@@ -352,6 +355,11 @@ async function errorReview() {
         const savedTheme = localStorage.getItem('syzychat-theme');
         if (!savedTheme) {
           issues.push('No theme preference saved in localStorage');
+        } else {
+          // Theme is saved, check if it matches current theme
+          if (savedTheme !== syzyChat.currentTheme) {
+            issues.push('Theme in localStorage does not match current theme');
+          }
         }
         
         // Test theme button
