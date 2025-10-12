@@ -561,13 +561,18 @@
   align-items: center;
   gap: 8px;
   padding: 12px 15px;
+  border-bottom: 1px solid #333;
+  background: #1e1e1e;
+  border-radius: 8px;
+  margin: 8px;
 }
 
 .search-bar input {
   flex: 1;
   padding: 8px 12px;
-  background: transparent;
-  border: none;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 6px;
   color: #e0e0e0;
   font-size: 14px;
   outline: none;
@@ -575,7 +580,8 @@
 }
 
 .search-bar input:focus {
-  outline: none;
+  border-color: #4a9eff;
+  box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
 }
 
 .search-bar input::placeholder {
