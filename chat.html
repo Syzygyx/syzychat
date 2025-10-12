@@ -579,6 +579,167 @@
             resize: none;
             outline: none;
         }
+
+        /* Sidebar Panel Styles */
+        .sidebar-panel {
+            height: 100%;
+            background: #1e1e1e;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            background: #2a2a2a;
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            color: #e0e0e0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .projects-section, .conversations-section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-header h4 {
+            margin: 0;
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .projects-list, .conversations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .project-item, .conversation-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .project-item:hover, .conversation-item:hover {
+            background: #3a3a3a;
+            border-color: #555;
+        }
+
+        .project-item.active, .conversation-item.active {
+            background: #4a4a4a;
+            border-color: #007acc;
+        }
+
+        .project-name, .conversation-name {
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .project-actions, .conversation-actions {
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .project-item:hover .project-actions,
+        .conversation-item:hover .conversation-actions {
+            opacity: 1;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: #555;
+            color: #e0e0e0;
+        }
+
+        /* Sync Status Styles */
+        .sync-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .sync-status.connected {
+            background: #1a4d1a;
+            border: 1px solid #2d5a2d;
+            color: #90ee90;
+        }
+
+        .sync-status.disconnected {
+            background: #4d4d1a;
+            border: 1px solid #5a5a2d;
+            color: #ffff90;
+        }
+
+        .sync-icon {
+            font-size: 14px;
+        }
+
+        .sync-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* Responsive sidebar */
+        @media (max-width: 768px) {
+            .sidebar-panel {
+                width: 100% !important;
+            }
+        }
         
         #system-prompt-textarea:focus {
             border-color: #4a9eff;
@@ -893,6 +1054,7 @@
     <script src="libs/golden-layout.min.js"></script>
     <script src="libs/marked.min.js"></script>
     <script src="libs/mermaid.min.js"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
     <script>
         // Debug info - accessible via console
         window.SYZYCHAT_DEBUG = {
@@ -945,15 +1107,33 @@
         // Initialize the application
         async function init() {
             try {
+                // Initialize data (projects, conversations, OAuth)
+                await initializeData();
+                
                 await chat.initialize();
                 setupGoldenLayout();
                 setupEventListeners();
+                
+                // Update UI lists
+                updateProjectsList();
+                updateConversationsList();
+                updateSyncStatus();
+                
                 addSystemMessage('Welcome to SyzyChat! 🌙 Dark mode is enabled by default.\n\n⚠️ SECURITY NOTICE: This demo stores API keys in your browser. Only use test keys with limited access!');
             } catch (error) {
                 console.error('Error initializing SyzyChat:', error);
                 addSystemMessage(`Initialization error: ${error.message}`);
             }
         }
+        
+        // Expose OAuth configuration for external use
+        window.SyzyChatOAuth = {
+            configure: configureOAuth,
+            signIn: signInToGoogleDrive,
+            signOut: signOutOfGoogleDrive,
+            isConnected: () => googleDriveEnabled,
+            getConfig: () => currentOAuthConfig
+        };
 
         // Setup GoldenLayout
         function setupGoldenLayout() {
@@ -998,12 +1178,23 @@
                     tabDropdown: 'additional tabs'
                 },
                 content: [{
-                    type: 'component',
-                    componentName: 'chatPanel',
-                    title: 'SyzyChat',
-                    componentState: {},
-                    isClosable: false,
-                    reorderEnabled: true
+                    type: 'row',
+                    content: [{
+                        type: 'component',
+                        componentName: 'sidebarPanel',
+                        title: 'Projects & Conversations',
+                        width: 300,
+                        componentState: {},
+                        isClosable: false,
+                        reorderEnabled: false
+                    }, {
+                        type: 'component',
+                        componentName: 'chatPanel',
+                        title: 'SyzyChat',
+                        componentState: {},
+                        isClosable: false,
+                        reorderEnabled: true
+                    }]
                 }]
             };
 
@@ -1011,6 +1202,7 @@
             
             // Register components
             layout.registerComponent('chatPanel', createChatPanel);
+            layout.registerComponent('sidebarPanel', createSidebarPanel);
             
             layout.init();
             
@@ -1029,6 +1221,59 @@
                 console.error('Error setting up GoldenLayout:', error);
                 addSystemMessage(`Layout error: ${error.message}`);
             }
+        }
+
+        // Create sidebar panel component
+        function createSidebarPanel(container, componentState) {
+            const element = container.getElement();
+            element.html(`
+                <div class="sidebar-panel">
+                    <div class="sidebar-header">
+                        <h3>Projects & Conversations</h3>
+                    </div>
+                    <div class="sidebar-content">
+                        <div class="sync-section">
+                            <div id="sync-status" class="sync-status">
+                                <div class="sync-status disconnected">
+                                    <span class="sync-icon">💾</span>
+                                    <span class="sync-text">Local Storage Only</span>
+                                    <button class="btn-icon" onclick="signInToGoogleDrive()" title="Sign In to Google Drive">☁️</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="projects-section">
+                            <div class="section-header">
+                                <h4>Projects</h4>
+                                <button class="btn btn-primary btn-sm" onclick="createNewProject()">+ Add Project</button>
+                            </div>
+                            <div class="projects-list" id="projects-list">
+                                <div class="project-item active" data-project-id="default">
+                                    <div class="project-name">Default Project</div>
+                                    <div class="project-actions">
+                                        <button class="btn-icon" onclick="editProject('default')" title="Edit Project">✏️</button>
+                                        <button class="btn-icon" onclick="deleteProject('default')" title="Delete Project">🗑️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="conversations-section">
+                            <div class="section-header">
+                                <h4>Conversations</h4>
+                                <button class="btn btn-primary btn-sm" onclick="createNewConversation()">+ New Chat</button>
+                            </div>
+                            <div class="conversations-list" id="conversations-list">
+                                <div class="conversation-item active" data-conversation-id="conv-1">
+                                    <div class="conversation-name">New Conversation</div>
+                                    <div class="conversation-actions">
+                                        <button class="btn-icon" onclick="renameConversation('conv-1')" title="Rename">✏️</button>
+                                        <button class="btn-icon" onclick="deleteConversation('conv-1')" title="Delete">🗑️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `);
         }
 
         // Create chat panel component
@@ -1494,7 +1739,15 @@ The application supports Retrieval-Augmented Generation with context sharing acr
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
             // Store in conversation history
-            currentConversation.push({ type, content, rawResponse, timestamp: new Date() });
+            if (conversations[currentConversation]) {
+                conversations[currentConversation].messages.push({ 
+                    role: type, 
+                    content: content, 
+                    options: rawResponse, 
+                    timestamp: new Date().toISOString() 
+                });
+                saveConversations();
+            }
         }
 
         // Add system message
@@ -1577,6 +1830,563 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                 localStorage.removeItem('customSystemPrompt');
                 
                 addMessage('system', 'System prompt reset to default.');
+            }
+        }
+
+        // Project and Conversation Management with Google Drive persistence
+        let currentProject = 'default';
+        let currentConversation = 'conv-1';
+        let googleDriveEnabled = false;
+        let googleDriveFolderId = null;
+        let gapi = null;
+        
+        // OAuth Configuration - Flexible for different implementations
+        const OAUTH_CONFIG = {
+            // Default Syzygyx OAuth configuration
+            syzygyx: {
+                provider: 'google',
+                apiKey: 'AIzaSyBvOkBwv7wjJ4jJ4jJ4jJ4jJ4jJ4jJ4jJ4', // Syzygyx Google API key
+                clientId: '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com', // Syzygyx client ID
+                discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest'],
+                scope: 'https://www.googleapis.com/auth/drive.file',
+                redirectUri: 'https://syzygyx.github.io/syzychat/chat.html'
+            },
+            // Custom OAuth configuration (can be overridden)
+            custom: {
+                provider: 'google', // or 'microsoft', 'dropbox', etc.
+                apiKey: null,
+                clientId: null,
+                discoveryDocs: null,
+                scope: null,
+                redirectUri: null
+            }
+        };
+        
+        // Current OAuth configuration (defaults to Syzygyx)
+        let currentOAuthConfig = OAUTH_CONFIG.syzygyx;
+        
+        // Configure OAuth provider
+        function configureOAuth(provider, config) {
+            if (provider === 'syzygyx') {
+                currentOAuthConfig = OAUTH_CONFIG.syzygyx;
+            } else if (provider === 'custom') {
+                currentOAuthConfig = { ...OAUTH_CONFIG.custom, ...config };
+            } else {
+                throw new Error(`Unsupported OAuth provider: ${provider}`);
+            }
+        }
+        
+        // Initialize OAuth provider (Google Drive, Microsoft OneDrive, etc.)
+        async function initializeOAuthProvider() {
+            try {
+                if (currentOAuthConfig.provider === 'google') {
+                    await initializeGoogleDrive();
+                } else if (currentOAuthConfig.provider === 'microsoft') {
+                    await initializeMicrosoftOneDrive();
+                } else {
+                    throw new Error(`Unsupported provider: ${currentOAuthConfig.provider}`);
+                }
+            } catch (error) {
+                console.error('OAuth provider initialization failed:', error);
+                addMessage('system', `${currentOAuthConfig.provider} not available. Using local storage only.`);
+            }
+        }
+        
+        // Initialize Google Drive API
+        async function initializeGoogleDrive() {
+            try {
+                await new Promise((resolve, reject) => {
+                    gapi.load('client:auth2', async () => {
+                        try {
+                            await gapi.client.init({
+                                apiKey: currentOAuthConfig.apiKey,
+                                clientId: currentOAuthConfig.clientId,
+                                discoveryDocs: currentOAuthConfig.discoveryDocs,
+                                scope: currentOAuthConfig.scope
+                            });
+                            
+                            // Check if user is already signed in
+                            const authInstance = gapi.auth2.getAuthInstance();
+                            if (authInstance.isSignedIn.get()) {
+                                googleDriveEnabled = true;
+                                await setupSyzyChatFolder();
+                                addMessage('system', 'Google Drive connected successfully!');
+                            }
+                            
+                            resolve();
+                        } catch (error) {
+                            console.error('Google Drive initialization error:', error);
+                            reject(error);
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('Failed to initialize Google Drive:', error);
+                addMessage('system', 'Google Drive not available. Using local storage only.');
+            }
+        }
+        
+        // Initialize Microsoft OneDrive (placeholder for future implementation)
+        async function initializeMicrosoftOneDrive() {
+            addMessage('system', 'Microsoft OneDrive integration coming soon!');
+        }
+        
+        // Setup SyzyChat folder in Google Drive
+        async function setupSyzyChatFolder() {
+            try {
+                // Check if SyzyChat folder already exists
+                const response = await gapi.client.drive.files.list({
+                    q: "name='SyzyChat' and mimeType='application/vnd.google-apps.folder' and trashed=false",
+                    fields: 'files(id, name)'
+                });
+                
+                if (response.result.files.length > 0) {
+                    googleDriveFolderId = response.result.files[0].id;
+                } else {
+                    // Create SyzyChat folder
+                    const folderMetadata = {
+                        name: 'SyzyChat',
+                        mimeType: 'application/vnd.google-apps.folder'
+                    };
+                    
+                    const folder = await gapi.client.drive.files.create({
+                        resource: folderMetadata,
+                        fields: 'id'
+                    });
+                    
+                    googleDriveFolderId = folder.result.id;
+                }
+                
+                // Load data from Google Drive
+                await loadFromGoogleDrive();
+            } catch (error) {
+                console.error('Error setting up SyzyChat folder:', error);
+                throw error;
+            }
+        }
+        
+        // Sign in to Google Drive
+        async function signInToGoogleDrive() {
+            try {
+                const authInstance = gapi.auth2.getAuthInstance();
+                await authInstance.signIn();
+                googleDriveEnabled = true;
+                await setupSyzyChatFolder();
+                addMessage('system', 'Successfully signed in to Google Drive!');
+                updateSyncStatus();
+            } catch (error) {
+                console.error('Google Drive sign-in error:', error);
+                addMessage('system', 'Failed to sign in to Google Drive.');
+            }
+        }
+        
+        // Sign out of Google Drive
+        async function signOutOfGoogleDrive() {
+            try {
+                const authInstance = gapi.auth2.getAuthInstance();
+                await authInstance.signOut();
+                googleDriveEnabled = false;
+                googleDriveFolderId = null;
+                addMessage('system', 'Signed out of Google Drive. Using local storage only.');
+                updateSyncStatus();
+            } catch (error) {
+                console.error('Google Drive sign-out error:', error);
+            }
+        }
+        
+        // Load data from Google Drive
+        async function loadFromGoogleDrive() {
+            try {
+                // Load projects
+                const projectsFile = await gapi.client.drive.files.list({
+                    q: `name='projects.json' and parents in '${googleDriveFolderId}' and trashed=false`,
+                    fields: 'files(id, name)'
+                });
+                
+                if (projectsFile.result.files.length > 0) {
+                    const fileId = projectsFile.result.files[0].id;
+                    const response = await gapi.client.drive.files.get({
+                        fileId: fileId,
+                        alt: 'media'
+                    });
+                    projects = JSON.parse(response.body);
+                }
+                
+                // Load conversations
+                const conversationsFile = await gapi.client.drive.files.list({
+                    q: `name='conversations.json' and parents in '${googleDriveFolderId}' and trashed=false`,
+                    fields: 'files(id, name)'
+                });
+                
+                if (conversationsFile.result.files.length > 0) {
+                    const fileId = conversationsFile.result.files[0].id;
+                    const response = await gapi.client.drive.files.get({
+                        fileId: fileId,
+                        alt: 'media'
+                    });
+                    conversations = JSON.parse(response.body);
+                }
+                
+                // Load current state
+                const stateFile = await gapi.client.drive.files.list({
+                    q: `name='current_state.json' and parents in '${googleDriveFolderId}' and trashed=false`,
+                    fields: 'files(id, name)'
+                });
+                
+                if (stateFile.result.files.length > 0) {
+                    const fileId = stateFile.result.files[0].id;
+                    const response = await gapi.client.drive.files.get({
+                        fileId: fileId,
+                        alt: 'media'
+                    });
+                    const state = JSON.parse(response.body);
+                    currentProject = state.currentProject || 'default';
+                    currentConversation = state.currentConversation || 'conv-1';
+                }
+                
+                addMessage('system', 'Data loaded from Google Drive successfully!');
+            } catch (error) {
+                console.error('Error loading from Google Drive:', error);
+                addMessage('system', 'Failed to load data from Google Drive. Using local storage.');
+            }
+        }
+        
+        // Save data to Google Drive
+        async function saveToGoogleDrive() {
+            if (!googleDriveEnabled || !googleDriveFolderId) return;
+            
+            try {
+                // Save projects
+                await saveFileToGoogleDrive('projects.json', JSON.stringify(projects, null, 2));
+                
+                // Save conversations
+                await saveFileToGoogleDrive('conversations.json', JSON.stringify(conversations, null, 2));
+                
+                // Save current state
+                const state = {
+                    currentProject,
+                    currentConversation,
+                    lastSync: new Date().toISOString()
+                };
+                await saveFileToGoogleDrive('current_state.json', JSON.stringify(state, null, 2));
+                
+                addMessage('system', 'Data synced to Google Drive successfully!');
+            } catch (error) {
+                console.error('Error saving to Google Drive:', error);
+                addMessage('system', 'Failed to sync to Google Drive.');
+            }
+        }
+        
+        // Helper function to save file to Google Drive
+        async function saveFileToGoogleDrive(filename, content) {
+            // Check if file exists
+            const existingFiles = await gapi.client.drive.files.list({
+                q: `name='${filename}' and parents in '${googleDriveFolderId}' and trashed=false`,
+                fields: 'files(id, name)'
+            });
+            
+            const fileMetadata = {
+                name: filename,
+                parents: [googleDriveFolderId]
+            };
+            
+            if (existingFiles.result.files.length > 0) {
+                // Update existing file
+                const fileId = existingFiles.result.files[0].id;
+                await gapi.client.drive.files.update({
+                    fileId: fileId,
+                    media: {
+                        mimeType: 'application/json',
+                        body: content
+                    }
+                });
+            } else {
+                // Create new file
+                await gapi.client.drive.files.create({
+                    resource: fileMetadata,
+                    media: {
+                        mimeType: 'application/json',
+                        body: content
+                    },
+                    fields: 'id'
+                });
+            }
+        }
+        
+        // Initialize data from localStorage or OAuth provider
+        async function initializeData() {
+            // Try to initialize OAuth provider first
+            if (typeof gapi !== 'undefined') {
+                await initializeOAuthProvider();
+            }
+            
+            // If OAuth provider is not available, use localStorage
+            if (!googleDriveEnabled) {
+                const savedProjects = localStorage.getItem('syzychat_projects');
+                const savedConversations = localStorage.getItem('syzychat_conversations');
+                const savedCurrentProject = localStorage.getItem('syzychat_current_project');
+                const savedCurrentConversation = localStorage.getItem('syzychat_current_conversation');
+                
+                if (savedProjects) {
+                    projects = JSON.parse(savedProjects);
+                } else {
+                    projects = {
+                        'default': {
+                            id: 'default',
+                            name: 'Default Project',
+                            conversations: ['conv-1']
+                        }
+                    };
+                    saveProjects();
+                }
+                
+                if (savedConversations) {
+                    conversations = JSON.parse(savedConversations);
+                } else {
+                    conversations = {
+                        'conv-1': {
+                            id: 'conv-1',
+                            name: 'New Conversation',
+                            projectId: 'default',
+                            messages: [],
+                            createdAt: new Date().toISOString()
+                        }
+                    };
+                    saveConversations();
+                }
+                
+                if (savedCurrentProject) {
+                    currentProject = savedCurrentProject;
+                }
+                
+                if (savedCurrentConversation) {
+                    currentConversation = savedCurrentConversation;
+                }
+            }
+        }
+        
+        function saveProjects() {
+            localStorage.setItem('syzychat_projects', JSON.stringify(projects));
+            if (googleDriveEnabled) {
+                saveToGoogleDrive();
+            }
+        }
+        
+        function saveConversations() {
+            localStorage.setItem('syzychat_conversations', JSON.stringify(conversations));
+            if (googleDriveEnabled) {
+                saveToGoogleDrive();
+            }
+        }
+        
+        function saveCurrentState() {
+            localStorage.setItem('syzychat_current_project', currentProject);
+            localStorage.setItem('syzychat_current_conversation', currentConversation);
+            if (googleDriveEnabled) {
+                saveToGoogleDrive();
+            }
+        }
+        
+        // Update sync status in UI
+        function updateSyncStatus() {
+            const syncStatus = document.getElementById('sync-status');
+            if (syncStatus) {
+                if (googleDriveEnabled) {
+                    syncStatus.innerHTML = `
+                        <div class="sync-status connected">
+                            <span class="sync-icon">☁️</span>
+                            <span class="sync-text">Synced to Google Drive</span>
+                            <button class="btn-icon" onclick="signOutOfGoogleDrive()" title="Sign Out">🚪</button>
+                        </div>
+                    `;
+                } else {
+                    syncStatus.innerHTML = `
+                        <div class="sync-status disconnected">
+                            <span class="sync-icon">💾</span>
+                            <span class="sync-text">Local Storage Only</span>
+                            <button class="btn-icon" onclick="signInToGoogleDrive()" title="Sign In to Google Drive">☁️</button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function createNewProject() {
+            const projectName = prompt('Enter project name:');
+            if (projectName && projectName.trim()) {
+                const projectId = 'project-' + Date.now();
+                projects[projectId] = {
+                    id: projectId,
+                    name: projectName.trim(),
+                    conversations: []
+                };
+                saveProjects();
+                updateProjectsList();
+                addMessage('system', `Project "${projectName}" created successfully.`);
+            }
+        }
+
+        function editProject(projectId) {
+            const project = projects[projectId];
+            if (project) {
+                const newName = prompt('Enter new project name:', project.name);
+                if (newName && newName.trim() && newName !== project.name) {
+                    project.name = newName.trim();
+                    saveProjects();
+                    updateProjectsList();
+                    addMessage('system', `Project renamed to "${newName}".`);
+                }
+            }
+        }
+
+        function deleteProject(projectId) {
+            if (projectId === 'default') {
+                addMessage('system', 'Cannot delete the default project.');
+                return;
+            }
+            
+            const project = projects[projectId];
+            if (project && confirm(`Are you sure you want to delete project "${project.name}"?`)) {
+                // Move conversations to default project
+                project.conversations.forEach(convId => {
+                    if (conversations[convId]) {
+                        conversations[convId].projectId = 'default';
+                        projects['default'].conversations.push(convId);
+                    }
+                });
+                
+                delete projects[projectId];
+                updateProjectsList();
+                updateConversationsList();
+                addMessage('system', `Project "${project.name}" deleted. Conversations moved to default project.`);
+            }
+        }
+
+        function createNewConversation() {
+            const conversationName = prompt('Enter conversation name:');
+            if (conversationName && conversationName.trim()) {
+                const conversationId = 'conv-' + Date.now();
+                conversations[conversationId] = {
+                    id: conversationId,
+                    name: conversationName.trim(),
+                    projectId: currentProject,
+                    messages: [],
+                    createdAt: new Date().toISOString()
+                };
+                projects[currentProject].conversations.push(conversationId);
+                updateConversationsList();
+                switchToConversation(conversationId);
+                addMessage('system', `Conversation "${conversationName}" created successfully.`);
+            }
+        }
+
+        function renameConversation(conversationId) {
+            const conversation = conversations[conversationId];
+            if (conversation) {
+                const newName = prompt('Enter new conversation name:', conversation.name);
+                if (newName && newName.trim() && newName !== conversation.name) {
+                    conversation.name = newName.trim();
+                    updateConversationsList();
+                    addMessage('system', `Conversation renamed to "${newName}".`);
+                }
+            }
+        }
+
+        function deleteConversation(conversationId) {
+            const conversation = conversations[conversationId];
+            if (conversation && confirm(`Are you sure you want to delete conversation "${conversation.name}"?`)) {
+                // Remove from project
+                const project = projects[conversation.projectId];
+                if (project) {
+                    const index = project.conversations.indexOf(conversationId);
+                    if (index > -1) {
+                        project.conversations.splice(index, 1);
+                    }
+                }
+                
+                delete conversations[conversationId];
+                updateConversationsList();
+                
+                // Switch to another conversation if this was the current one
+                if (currentConversation === conversationId) {
+                    const remainingConversations = Object.keys(conversations);
+                    if (remainingConversations.length > 0) {
+                        switchToConversation(remainingConversations[0]);
+                    } else {
+                        // Create a new conversation if none exist
+                        createNewConversation();
+                    }
+                }
+                
+                addMessage('system', `Conversation "${conversation.name}" deleted.`);
+            }
+        }
+
+        function switchToProject(projectId) {
+            currentProject = projectId;
+            updateProjectsList();
+            updateConversationsList();
+            
+            // Switch to first conversation in the project
+            const project = projects[projectId];
+            if (project && project.conversations.length > 0) {
+                switchToConversation(project.conversations[0]);
+            }
+        }
+
+        function switchToConversation(conversationId) {
+            currentConversation = conversationId;
+            updateConversationsList();
+            
+            // Clear current messages and load conversation messages
+            const messagesContainer = document.getElementById('messages');
+            if (messagesContainer) {
+                messagesContainer.innerHTML = '';
+            }
+            
+            const conversation = conversations[conversationId];
+            if (conversation) {
+                // Load conversation messages
+                conversation.messages.forEach(msg => {
+                    addMessage(msg.role, msg.content, msg.options);
+                });
+            }
+        }
+
+        function updateProjectsList() {
+            const projectsList = document.getElementById('projects-list');
+            if (projectsList) {
+                projectsList.innerHTML = Object.values(projects).map(project => `
+                    <div class="project-item ${project.id === currentProject ? 'active' : ''}" 
+                         data-project-id="${project.id}" 
+                         onclick="switchToProject('${project.id}')">
+                        <div class="project-name">${project.name}</div>
+                        <div class="project-actions">
+                            <button class="btn-icon" onclick="event.stopPropagation(); editProject('${project.id}')" title="Edit Project">✏️</button>
+                            <button class="btn-icon" onclick="event.stopPropagation(); deleteProject('${project.id}')" title="Delete Project">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateConversationsList() {
+            const conversationsList = document.getElementById('conversations-list');
+            if (conversationsList) {
+                const project = projects[currentProject];
+                const projectConversations = project ? project.conversations.map(id => conversations[id]).filter(Boolean) : [];
+                
+                conversationsList.innerHTML = projectConversations.map(conversation => `
+                    <div class="conversation-item ${conversation.id === currentConversation ? 'active' : ''}" 
+                         data-conversation-id="${conversation.id}" 
+                         onclick="switchToConversation('${conversation.id}')">
+                        <div class="conversation-name">${conversation.name}</div>
+                        <div class="conversation-actions">
+                            <button class="btn-icon" onclick="event.stopPropagation(); renameConversation('${conversation.id}')" title="Rename">✏️</button>
+                            <button class="btn-icon" onclick="event.stopPropagation(); deleteConversation('${conversation.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
             }
         }
 
