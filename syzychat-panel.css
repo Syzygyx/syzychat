@@ -83,7 +83,7 @@
 }
 
 .project-header:hover {
-  background: #333;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .triangle {
@@ -132,12 +132,10 @@
 }
 
 .btn-edit:hover {
-  background: #444;
   color: #4a9eff;
 }
 
 .btn-delete:hover {
-  background: #444;
   color: #ff6b6b;
 }
 
@@ -146,7 +144,6 @@
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.3s ease-out;
-  background: #1e1e1e;
 }
 
 .project-conversations.expanded {
@@ -236,7 +233,7 @@
 }
 
 .syzychat-panel.dark .project-conversations {
-  background: #0f0f0f;
+  background: transparent;
 }
 
 /* Animation for smooth transitions */
