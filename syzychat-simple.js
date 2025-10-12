@@ -1484,6 +1484,69 @@ Conversation Details:
   }
 
   /**
+   * Add file to project via context menu
+   */
+  addFileToProject(projectId) {
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.multiple = true;
+    fileInput.accept = '.txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif';
+    
+    fileInput.onchange = (event) => {
+      const files = Array.from(event.target.files);
+      files.forEach(file => {
+        this.uploadFileToProject(file, projectId);
+      });
+    };
+    
+    fileInput.click();
+  }
+
+  /**
+   * Upload file directly to project
+   */
+  uploadFileToProject(file, projectId) {
+    const fileId = 'file-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    const fileData = {
+      id: fileId,
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      uploadedAt: Date.now(),
+      projectId: projectId
+    };
+    
+    // Store file data
+    this.panelSystem.files.set(fileId, fileData);
+    
+    // Add to project
+    const project = this.panelSystem.projects.get(projectId);
+    if (project) {
+      if (!project.files) {
+        project.files = [];
+      }
+      project.files.push(fileId);
+    }
+    
+    // Read file content
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      fileData.content = e.target.result;
+      this.panelSystem.files.set(fileId, fileData);
+      this.saveConversationHistory();
+      this.renderProjectsList();
+      this.renderConversationsList();
+      this.showToast(`File "${file.name}" added to project`);
+    };
+    
+    if (file.type.startsWith('text/') || file.type === 'application/json') {
+      reader.readAsText(file);
+    } else {
+      reader.readAsDataURL(file);
+    }
+  }
+
+  /**
    * Delete file
    */
   deleteFile(fileId) {
@@ -1529,6 +1592,10 @@ Conversation Details:
     contextMenu.id = 'project-context-menu';
     
     contextMenu.innerHTML = `
+      <div class="context-menu-item" onclick="window.syzyChat.addFileToProject('${projectId}')">
+        <span class="context-menu-icon">📎</span>
+        <span class="context-menu-text">Add File</span>
+      </div>
       <div class="context-menu-item" onclick="window.syzyChat.editProject('${projectId}')">
         <span class="context-menu-icon">✏️</span>
         <span class="context-menu-text">Rename</span>

@@ -747,6 +747,17 @@
   border-left: 2px solid #4a9eff;
 }
 
+.project-li.drag-over {
+  background: rgba(74, 158, 255, 0.2);
+  border: 2px dashed #4a9eff;
+  transform: scale(1.02);
+}
+
+.project-li.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
 .project-icon {
   margin-right: 8px;
   font-size: 14px;
