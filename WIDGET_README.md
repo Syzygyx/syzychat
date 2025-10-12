@@ -131,17 +131,49 @@ The widget expects a backend API that accepts POST requests at `/api/chat` with 
 
 ## Mermaid Diagram Support
 
-The widget automatically detects and renders Mermaid diagrams. When the AI responds with Mermaid syntax, it will be automatically rendered as a visual diagram.
+**Important:** When using the SyzyChat library directly with file content, Mermaid rendering is now restricted to `.mmd` files only. To render Mermaid diagrams from file content, you must pass the `sourceFile` parameter with a `.mmd` extension.
 
-### Example AI Response
+**Note:** The widget implementation continues to render Mermaid diagrams from chat messages without file restrictions, as widgets work with message content rather than file inputs.
+
+### File Extension Requirement (Library Usage)
+For security and performance reasons when processing file content, Mermaid diagrams will only render when the source is explicitly a `.mmd` file:
+
+```javascript
+// Will render Mermaid diagrams (file-based usage)
+chat.renderMarkdown(content, 'diagram.mmd');
+
+// Will show warning message (file-based usage)
+chat.renderMarkdown(content, 'document.md');
+chat.renderMarkdown(content); // No source file
 ```
+
+### Widget Usage (No File Restriction)
+The widget automatically processes Mermaid diagrams in chat messages without file extension requirements:
+
+```javascript
+// Widget messages render Mermaid automatically
+addMessage('assistant', `
+\`\`\`mermaid
+graph TD
+    A --> B
+\`\`\`
+`);
+```
+
+### Example with .mmd File
+```javascript
+const content = `
 Here's a flowchart showing the process:
 
-```mermaid
+\`\`\`mermaid
 flowchart LR
     A[Start] --> B[Process]
     B --> C[End]
-```
+\`\`\`
+`;
+
+// Specify .mmd file to enable rendering
+chat.renderMarkdown(content, 'flowchart.mmd');
 ```
 
 This will be automatically rendered as a visual flowchart in the chat.
@@ -240,6 +272,7 @@ A test page is available at `test-mobile-widget.html` to verify mobile functiona
 ### Mermaid Diagrams Not Rendering
 1. Include Mermaid.js in your page: `<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>`
 2. Initialize Mermaid: `mermaid.initialize({ startOnLoad: true });`
+3. **Ensure content source is a .mmd file**: Pass the `sourceFile` parameter with a `.mmd` extension when rendering
 
 ### Mobile Input Field Issues (iOS Safari)
 If the input field is hidden by the browser navigation bar:

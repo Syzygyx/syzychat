@@ -243,7 +243,8 @@ Multiple diagrams in one message!`
             for (const test of tests) {
                 try {
                     console.log(`Testing: ${test.name}`);
-                    const rendered = chat.renderMarkdown(test.content);
+                    // Pass .mmd file to enable Mermaid rendering
+                    const rendered = chat.renderMarkdown(test.content, 'test-diagram.mmd');
                     const container = document.getElementById(`${test.id}-content`);
                     const statusEl = document.getElementById(`${test.id}-result`);
                     

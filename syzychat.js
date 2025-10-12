@@ -662,8 +662,10 @@ The application supports Retrieval-Augmented Generation with context sharing acr
 
   /**
    * Render Markdown content
+   * @param {string} content - The markdown content to render
+   * @param {string} sourceFile - Optional source filename to determine rendering capabilities
    */
-  renderMarkdown(content) {
+  renderMarkdown(content, sourceFile = null) {
     if (!this.options.enableMarkdown) {
       return content;
     }
@@ -672,8 +674,9 @@ The application supports Retrieval-Augmented Generation with context sharing acr
     wrapper.className = 'syzychat-markdown-content';
     
     // Extract and process Mermaid diagrams if enabled
+    // Only process Mermaid if source is a .mmd file
     if (this.options.enableMermaid && content.includes('```mermaid')) {
-      content = this._processMermaidInMarkdown(content, wrapper);
+      content = this._processMermaidInMarkdown(content, wrapper, sourceFile);
     }
     
     // Extract and process Molecular structures if enabled
@@ -710,10 +713,21 @@ The application supports Retrieval-Augmented Generation with context sharing acr
 
   /**
    * Process Mermaid diagrams within Markdown content
+   * @param {string} content - The content to process
+   * @param {HTMLElement} wrapper - The wrapper element
+   * @param {string} sourceFile - Optional source filename to validate Mermaid rendering
    */
-  _processMermaidInMarkdown(content, wrapper) {
-    // Replace ```mermaid blocks with properly formatted divs
+  _processMermaidInMarkdown(content, wrapper, sourceFile = null) {
+    // Check if source file has .mmd extension
+    const isMmdFile = sourceFile && sourceFile.toLowerCase().endsWith('.mmd');
+    
+    // Replace ```mermaid blocks with properly formatted divs or error messages
     return content.replace(/```mermaid\n([\s\S]*?)\n```/g, (match, diagram) => {
+      if (!isMmdFile) {
+        // Return error message for non-.mmd files
+        return `\n<div class="syzychat-mermaid-error" style="color: orange; border: 1px solid orange; padding: 10px; border-radius: 4px; margin: 8px 0;">\n⚠️ Mermaid rendering is only supported for .mmd files. Please save your content with a .mmd extension to render this diagram.\n</div>\n`;
+      }
+      
       // Return a placeholder that will be replaced by marked
       const cleanDiagram = diagram.trim();
       const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -755,14 +769,25 @@ The application supports Retrieval-Augmented Generation with context sharing acr
 
   /**
    * Render Mermaid diagrams
+   * @param {string} content - The Mermaid diagram content to render
+   * @param {string} sourceFile - Optional source filename to validate Mermaid rendering
    */
-  renderMermaid(content) {
+  renderMermaid(content, sourceFile = null) {
     if (!this.options.enableMermaid) {
       return content;
     }
 
     const wrapper = document.createElement('div');
     wrapper.className = 'syzychat-mermaid-content';
+    
+    // Check if source file has .mmd extension
+    const isMmdFile = sourceFile && sourceFile.toLowerCase().endsWith('.mmd');
+    
+    if (!isMmdFile) {
+      // Return error message for non-.mmd files
+      wrapper.innerHTML = `<div style="color: orange; border: 1px solid orange; padding: 10px; border-radius: 4px;">⚠️ Mermaid rendering is only supported for .mmd files. Please save your content with a .mmd extension to render this diagram.</div>`;
+      return wrapper;
+    }
     
     // Use Mermaid library if available
     if (typeof mermaid !== 'undefined') {
@@ -1500,7 +1525,13 @@ The application supports Retrieval-Augmented Generation with context sharing acr
   /**
    * Process and render a message with all enabled features
    */
-  processMessage(message, type = 'text') {
+  /**
+   * Process and render a message with all enabled features
+   * @param {string} message - The message content to process
+   * @param {string} type - The type of content ('text', 'markdown', 'mermaid', etc.)
+   * @param {string} sourceFile - Optional source filename for file-specific rendering
+   */
+  processMessage(message, type = 'text', sourceFile = null) {
     let processed = message;
 
     // Apply emoji rendering first
@@ -1513,9 +1544,9 @@ The application supports Retrieval-Augmented Generation with context sharing acr
       case 'html':
         return this.renderHTML(processed);
       case 'markdown':
-        return this.renderMarkdown(processed);
+        return this.renderMarkdown(processed, sourceFile);
       case 'mermaid':
-        return this.renderMermaid(processed);
+        return this.renderMermaid(processed, sourceFile);
       case 'schematic':
         return this.renderSchematic(processed);
       case 'molecular':
@@ -1530,7 +1561,7 @@ The application supports Retrieval-Augmented Generation with context sharing acr
    * Send a message through the chat system
    */
   async sendMessage(message, options = {}) {
-    const processedMessage = this.processMessage(message, options.type);
+    const processedMessage = this.processMessage(message, options.type, options.sourceFile);
     
     // Notify all message handlers
     this.messageHandlers.forEach(handler => {
