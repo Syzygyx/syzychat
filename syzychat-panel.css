@@ -1203,34 +1203,16 @@
   border-top: 1px solid #333;
   background: #1a1a1a;
   padding: 15px;
-}
-
-.file-upload-area {
-  border: 2px dashed #444;
-  border-radius: 8px;
-  padding: 20px;
-  text-align: center;
-  margin-bottom: 15px;
-  background: #2a2a2a;
   transition: all 0.3s ease;
-  cursor: pointer;
+  border-radius: 8px;
+  margin: 0 15px 15px 15px;
 }
 
-.file-upload-area:hover {
-  border-color: #4a9eff;
-  background: #333;
-}
-
-.file-upload-area.drag-over {
-  border-color: #4a9eff;
+.chat-input-container.drag-over {
   background: #1a4a1a;
-  transform: scale(1.02);
-}
-
-.file-upload-text {
-  color: #888;
-  font-size: 14px;
-  pointer-events: none;
+  border-color: #4a9eff;
+  transform: scale(1.01);
+  box-shadow: 0 0 20px rgba(74, 158, 255, 0.3);
 }
 
 .chat-input-wrapper {

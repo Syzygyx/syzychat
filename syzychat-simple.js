@@ -256,18 +256,18 @@ class SyzyChat {
           </div>
         </div>
         <div class="chat-messages" id="chat-messages"></div>
-        <div class="chat-input-container">
-          <div class="file-upload-area" id="file-upload-area" ondrop="window.syzyChat.handleFileDrop(event)" ondragover="window.syzyChat.handleDragOver(event)" ondragleave="window.syzyChat.handleDragLeave(event)">
-            <div class="file-upload-text">Drop files here or click to upload</div>
-            <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" style="display: none;" onchange="window.syzyChat.handleFileSelect(event)">
-          </div>
+        <div class="chat-input-container" 
+             ondrop="window.syzyChat.handleFileDrop(event)" 
+             ondragover="window.syzyChat.handleDragOver(event)" 
+             ondragleave="window.syzyChat.handleDragLeave(event)">
           <div class="chat-input-wrapper">
-            <textarea id="chat-input" placeholder="Type your message... (Enter to send, Shift+Enter for new line)" rows="3"></textarea>
+            <textarea id="chat-input" placeholder="Type your message or drag files here... (Enter to send, Shift+Enter for new line)" rows="3"></textarea>
             <div class="chat-input-actions">
               <button class="btn-upload" onclick="document.getElementById('file-input').click()" title="Upload File">📎</button>
               <button class="btn-send" onclick="window.syzyChat.sendMessage()" title="Send Message">➤</button>
             </div>
           </div>
+          <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" style="display: none;" onchange="window.syzyChat.handleFileSelect(event)">
         </div>
       </div>
     `;
@@ -1189,8 +1189,8 @@ Conversation Details:
     event.preventDefault();
     event.stopPropagation();
     
-    const uploadArea = document.getElementById('file-upload-area');
-    uploadArea.classList.remove('drag-over');
+    const inputContainer = event.currentTarget;
+    inputContainer.classList.remove('drag-over');
     
     const files = event.dataTransfer.files;
     this.processFiles(files);
@@ -1203,8 +1203,8 @@ Conversation Details:
     event.preventDefault();
     event.stopPropagation();
     
-    const uploadArea = document.getElementById('file-upload-area');
-    uploadArea.classList.add('drag-over');
+    const inputContainer = event.currentTarget;
+    inputContainer.classList.add('drag-over');
   }
 
   /**
@@ -1214,8 +1214,8 @@ Conversation Details:
     event.preventDefault();
     event.stopPropagation();
     
-    const uploadArea = document.getElementById('file-upload-area');
-    uploadArea.classList.remove('drag-over');
+    const inputContainer = event.currentTarget;
+    inputContainer.classList.remove('drag-over');
   }
 
   /**
