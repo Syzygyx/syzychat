@@ -71,7 +71,7 @@ app.post('/api/chat', async (req, res) => {
         // Validate request
         const { 
             message, 
-            model = 'openai/gpt-3.5-turbo',
+            model = 'openai/gpt-oss-120b',
             conversationId = null,
             history = []
         } = req.body;
@@ -374,7 +374,7 @@ module.exports.handler = async (event, context) => {
 
             // Parse request body
             const requestBody = JSON.parse(body || '{}');
-            const { message, model = 'openai/gpt-3.5-turbo' } = requestBody;
+            const { message, model = 'openai/gpt-oss-120b' } = requestBody;
             
             if (!message) {
                 return {

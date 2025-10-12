@@ -107,13 +107,23 @@ class SyzyChat {
       initialized: true,
       projects: new Map(),
       conversations: new Map(),
+      files: new Map(),
       documents: new Map(),
       currentProject: 'default',
       currentConversation: 'conv-1',
       leftPanelCollapsed: false,
       rightPanelCollapsed: true, // Documents panel starts collapsed
       leftPanelWidth: 300,
-      rightPanelWidth: 300
+      rightPanelWidth: 300,
+      directories: {
+        files: { expanded: true },
+        chats: { expanded: true }
+      },
+      rag: {
+        enabled: true,
+        knowledgeBase: new Map(), // Store knowledge chunks
+        embeddings: new Map() // Store embeddings for similarity search
+      }
     };
 
     // Initialize default data
@@ -205,7 +215,7 @@ class SyzyChat {
   }
 
   /**
-   * Create left panel HTML (Projects with Conversations)
+   * Create left panel HTML (Projects with Files and Chats)
    */
   createLeftPanelHTML() {
     return `
@@ -216,17 +226,30 @@ class SyzyChat {
             <select id="project-select" onchange="window.syzyChat.switchProject(this.value)">
               <!-- Projects will be populated here -->
             </select>
-            <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
-          </div>
-          <div class="conversations-section">
-            <div class="conversations-list" id="conversations-list">
-              <!-- Conversations will be rendered here -->
+            <div class="project-actions">
+              <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">+</button>
+              <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
             </div>
-            <div class="new-conversation-item">
-              <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">
-                <span class="btn-icon">+</span>
-                <span class="btn-text">New Conversation</span>
-              </button>
+          </div>
+          <div class="project-directories">
+            <div class="directory-section">
+              <div class="directory-header" onclick="window.syzyChat.toggleDirectory('files')">
+                <span class="directory-triangle">▶</span>
+                <h4>Files</h4>
+                <button class="btn-add-file" onclick="event.stopPropagation(); window.syzyChat.addFile()" title="Add File">+</button>
+              </div>
+              <div class="directory-content" id="files-directory">
+                <!-- Files will be rendered here -->
+              </div>
+            </div>
+            <div class="directory-section">
+              <div class="directory-header" onclick="window.syzyChat.toggleDirectory('chats')">
+                <span class="directory-triangle">▶</span>
+                <h4>Chats</h4>
+              </div>
+              <div class="directory-content" id="chats-directory">
+                <!-- Conversations will be rendered here -->
+              </div>
             </div>
           </div>
         </div>
@@ -288,11 +311,19 @@ class SyzyChat {
   }
 
   /**
-   * Render projects dropdown and conversations list
+   * Render projects dropdown and directory structure
    */
   renderProjects() {
     this.renderProjectSelector();
-    this.renderConversations();
+    this.renderDirectories();
+  }
+
+  /**
+   * Render directory structure (Files and Chats)
+   */
+  renderDirectories() {
+    this.renderFilesDirectory();
+    this.renderChatsDirectory();
   }
 
   /**
@@ -316,28 +347,75 @@ class SyzyChat {
   }
 
   /**
-   * Render conversations for current project
+   * Render files directory
    */
-  renderConversations() {
-    const conversationsList = document.getElementById('conversations-list');
-    if (!conversationsList) {
-      console.log('Conversations list not found');
+  renderFilesDirectory() {
+    const filesDirectory = document.getElementById('files-directory');
+    if (!filesDirectory) {
+      console.log('Files directory not found');
       return;
     }
 
-    // Get conversations for current project
     const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
     if (!currentProject) return;
 
+    const isExpanded = this.panelSystem.directories.files.expanded;
+    filesDirectory.className = `directory-content ${isExpanded ? 'expanded' : ''}`;
+
     let html = '';
-    for (const conversationId of currentProject.conversations) {
+    for (const fileId of currentProject.files || []) {
+      const file = this.panelSystem.files.get(fileId);
+      if (!file) continue;
+
+      html += `
+        <div class="file-item" data-file-id="${fileId}">
+          <div class="file-icon">📄</div>
+          <div class="file-name" onclick="window.syzyChat.openFile('${fileId}')">
+            <span class="file-title">${file.name}</span>
+            <span class="file-meta">${file.size || 'Unknown size'}</span>
+          </div>
+          <div class="file-actions">
+            <button class="btn-edit" onclick="event.stopPropagation(); window.syzyChat.editFile('${fileId}')" title="Rename">✏️</button>
+            <button class="btn-delete" onclick="event.stopPropagation(); window.syzyChat.deleteFile('${fileId}')" title="Delete">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+    
+    filesDirectory.innerHTML = html;
+    console.log('Files rendered:', (currentProject.files || []).length, 'files for project', this.panelSystem.currentProject);
+  }
+
+  /**
+   * Render chats directory
+   */
+  renderChatsDirectory() {
+    const chatsDirectory = document.getElementById('chats-directory');
+    if (!chatsDirectory) {
+      console.log('Chats directory not found');
+      return;
+    }
+
+    const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+    if (!currentProject) return;
+
+    const isExpanded = this.panelSystem.directories.chats.expanded;
+    chatsDirectory.className = `directory-content ${isExpanded ? 'expanded' : ''}`;
+
+    let html = '';
+    for (const conversationId of currentProject.conversations || []) {
       const conversation = this.panelSystem.conversations.get(conversationId);
       if (!conversation) continue;
 
       const isActive = conversationId === this.panelSystem.currentConversation;
       
       html += `
-        <div class="conversation-item ${isActive ? 'active' : ''}" data-conversation-id="${conversationId}">
+        <div class="conversation-item ${isActive ? 'active' : ''}" 
+             data-conversation-id="${conversationId}"
+             draggable="true"
+             ondragstart="window.syzyChat.handleDragStart(event, '${conversationId}')"
+             ondragend="window.syzyChat.handleDragEnd(event)">
+          <div class="conversation-drag-handle" title="Drag to move to another project">⋮⋮</div>
           <div class="conversation-name" onclick="window.syzyChat.switchConversation('${conversationId}')">
             <span class="conversation-title">${conversation.name}</span>
             <span class="conversation-meta">${conversation.messages.length} messages</span>
@@ -350,8 +428,12 @@ class SyzyChat {
       `;
     }
     
-    conversationsList.innerHTML = html;
-    console.log('Conversations rendered:', currentProject.conversations.length, 'conversations for project', this.panelSystem.currentProject);
+    chatsDirectory.innerHTML = html;
+    
+    // Setup drop zones for each project in the dropdown
+    this.setupProjectDropZones();
+    
+    console.log('Chats rendered:', (currentProject.conversations || []).length, 'chats for project', this.panelSystem.currentProject);
   }
 
   /**
@@ -501,16 +583,21 @@ class SyzyChat {
   toggleLeftPanel() {
     this.panelSystem.leftPanelCollapsed = !this.panelSystem.leftPanelCollapsed;
     const leftPanel = document.getElementById('left-panel');
+    const leftResizer = document.getElementById('left-resizer');
+    
     if (leftPanel) {
-      leftPanel.classList.toggle('collapsed', this.panelSystem.leftPanelCollapsed);
-      if (!this.panelSystem.leftPanelCollapsed) {
-        // Restore width when expanding
-        leftPanel.style.width = this.panelSystem.leftPanelWidth + 'px';
-        leftPanel.style.minWidth = this.panelSystem.leftPanelWidth + 'px';
-      } else {
-        // Clear width when collapsing
+      if (this.panelSystem.leftPanelCollapsed) {
+        leftPanel.classList.add('collapsed');
         leftPanel.style.width = '0px';
         leftPanel.style.minWidth = '0px';
+        leftPanel.style.display = 'none';
+        if (leftResizer) leftResizer.style.display = 'none';
+      } else {
+        leftPanel.classList.remove('collapsed');
+        leftPanel.style.width = this.panelSystem.leftPanelWidth + 'px';
+        leftPanel.style.minWidth = this.panelSystem.leftPanelWidth + 'px';
+        leftPanel.style.display = 'block';
+        if (leftResizer) leftResizer.style.display = 'block';
       }
     }
     this.updatePanelToggleButtons();
@@ -523,16 +610,21 @@ class SyzyChat {
   toggleRightPanel() {
     this.panelSystem.rightPanelCollapsed = !this.panelSystem.rightPanelCollapsed;
     const rightPanel = document.getElementById('right-panel');
+    const rightResizer = document.getElementById('right-resizer');
+    
     if (rightPanel) {
-      rightPanel.classList.toggle('collapsed', this.panelSystem.rightPanelCollapsed);
-      if (!this.panelSystem.rightPanelCollapsed) {
-        // Restore width when expanding
-        rightPanel.style.width = this.panelSystem.rightPanelWidth + 'px';
-        rightPanel.style.minWidth = this.panelSystem.rightPanelWidth + 'px';
-      } else {
-        // Clear width when collapsing
+      if (this.panelSystem.rightPanelCollapsed) {
+        rightPanel.classList.add('collapsed');
         rightPanel.style.width = '0px';
         rightPanel.style.minWidth = '0px';
+        rightPanel.style.display = 'none';
+        if (rightResizer) rightResizer.style.display = 'none';
+      } else {
+        rightPanel.classList.remove('collapsed');
+        rightPanel.style.width = this.panelSystem.rightPanelWidth + 'px';
+        rightPanel.style.minWidth = this.panelSystem.rightPanelWidth + 'px';
+        rightPanel.style.display = 'block';
+        if (rightResizer) rightResizer.style.display = 'block';
       }
     }
     this.updatePanelToggleButtons();
@@ -963,6 +1055,326 @@ class SyzyChat {
     } catch (error) {
       console.error('Failed to save conversation history:', error);
     }
+  }
+
+  /**
+   * Setup drop zones for project dropdown options
+   */
+  setupProjectDropZones() {
+    const projectSelect = document.getElementById('project-select');
+    if (!projectSelect) return;
+
+    // Add drop event listeners to each option
+    const options = projectSelect.querySelectorAll('option');
+    options.forEach(option => {
+      option.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        option.classList.add('drop-target');
+      });
+
+      option.addEventListener('dragleave', (e) => {
+        option.classList.remove('drop-target');
+      });
+
+      option.addEventListener('drop', (e) => {
+        e.preventDefault();
+        option.classList.remove('drop-target');
+        
+        const conversationId = e.dataTransfer.getData('text/plain');
+        const targetProjectId = option.value;
+        
+        if (conversationId && targetProjectId) {
+          this.moveConversationToProject(conversationId, targetProjectId);
+        }
+      });
+    });
+  }
+
+  /**
+   * Handle drag start
+   */
+  handleDragStart(event, conversationId) {
+    event.dataTransfer.setData('text/plain', conversationId);
+    event.dataTransfer.effectAllowed = 'move';
+    
+    // Add visual feedback
+    event.target.classList.add('dragging');
+    
+    // Show drop zones
+    this.showProjectDropZones();
+    
+    console.log('Started dragging conversation:', conversationId);
+  }
+
+  /**
+   * Handle drag end
+   */
+  handleDragEnd(event) {
+    event.target.classList.remove('dragging');
+    
+    // Hide drop zones
+    this.hideProjectDropZones();
+    
+    console.log('Finished dragging conversation');
+  }
+
+  /**
+   * Show visual feedback for drop zones
+   */
+  showProjectDropZones() {
+    const projectSelect = document.getElementById('project-select');
+    if (!projectSelect) return;
+
+    projectSelect.classList.add('drop-zone-active');
+    
+    // Add visual indicator
+    const dropIndicator = document.createElement('div');
+    dropIndicator.className = 'drop-indicator';
+    dropIndicator.textContent = 'Drop conversation on project to move it';
+    projectSelect.parentNode.appendChild(dropIndicator);
+  }
+
+  /**
+   * Hide visual feedback for drop zones
+   */
+  hideProjectDropZones() {
+    const projectSelect = document.getElementById('project-select');
+    if (!projectSelect) return;
+
+    projectSelect.classList.remove('drop-zone-active');
+    
+    // Remove visual indicator
+    const dropIndicator = document.querySelector('.drop-indicator');
+    if (dropIndicator) {
+      dropIndicator.remove();
+    }
+  }
+
+  /**
+   * Move conversation to different project
+   */
+  moveConversationToProject(conversationId, targetProjectId) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation) return;
+
+    const sourceProject = this.panelSystem.projects.get(conversation.projectId);
+    const targetProject = this.panelSystem.projects.get(targetProjectId);
+    
+    if (!sourceProject || !targetProject) return;
+
+    // Remove from source project
+    const sourceIndex = sourceProject.conversations.indexOf(conversationId);
+    if (sourceIndex > -1) {
+      sourceProject.conversations.splice(sourceIndex, 1);
+    }
+
+    // Add to target project
+    targetProject.conversations.push(conversationId);
+
+    // Update conversation's project
+    conversation.projectId = targetProjectId;
+
+    // Save changes
+    this.saveConversationHistory();
+
+    // Re-render if we're viewing the source project
+    if (this.panelSystem.currentProject === conversation.projectId) {
+      this.renderDirectories();
+    }
+
+    console.log(`Moved conversation ${conversationId} from ${sourceProject.name} to ${targetProject.name}`);
+  }
+
+  /**
+   * Toggle directory expansion
+   */
+  toggleDirectory(directoryName) {
+    if (this.panelSystem.directories[directoryName]) {
+      this.panelSystem.directories[directoryName].expanded = !this.panelSystem.directories[directoryName].expanded;
+      this.renderDirectories();
+    }
+  }
+
+  /**
+   * Add file to project
+   */
+  addFile() {
+    const name = prompt('Enter file name:');
+    if (name && name.trim()) {
+      const fileId = 'file-' + Date.now();
+      const file = {
+        id: fileId,
+        name: name.trim(),
+        content: '',
+        size: '0 bytes',
+        projectId: this.panelSystem.currentProject,
+        createdAt: new Date().toISOString(),
+        lastModified: new Date().toISOString()
+      };
+      
+      this.panelSystem.files.set(fileId, file);
+      
+      // Add to current project
+      const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+      if (currentProject) {
+        if (!currentProject.files) currentProject.files = [];
+        currentProject.files.push(fileId);
+      }
+      
+      this.renderDirectories();
+      this.saveConversationHistory();
+    }
+  }
+
+  /**
+   * Open file
+   */
+  openFile(fileId) {
+    const file = this.panelSystem.files.get(fileId);
+    if (file) {
+      console.log('Opening file:', file.name);
+      // TODO: Implement file viewer/editor
+    }
+  }
+
+  /**
+   * Edit file
+   */
+  editFile(fileId) {
+    const file = this.panelSystem.files.get(fileId);
+    if (file) {
+      const newName = prompt('Enter new file name:', file.name);
+      if (newName && newName.trim()) {
+        file.name = newName.trim();
+        file.lastModified = new Date().toISOString();
+        this.renderDirectories();
+        this.saveConversationHistory();
+      }
+    }
+  }
+
+  /**
+   * Delete file
+   */
+  deleteFile(fileId) {
+    if (confirm('Are you sure you want to delete this file?')) {
+      this.panelSystem.files.delete(fileId);
+      
+      // Remove from project
+      const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+      if (currentProject && currentProject.files) {
+        const index = currentProject.files.indexOf(fileId);
+        if (index > -1) {
+          currentProject.files.splice(index, 1);
+        }
+      }
+      
+      this.renderDirectories();
+      this.saveConversationHistory();
+    }
+  }
+
+  /**
+   * RAG: Add knowledge chunk
+   */
+  addKnowledgeChunk(content, source, metadata = {}) {
+    const chunkId = 'chunk-' + Date.now();
+    const chunk = {
+      id: chunkId,
+      content: content,
+      source: source,
+      metadata: metadata,
+      timestamp: new Date().toISOString(),
+      projectId: this.panelSystem.currentProject
+    };
+    
+    this.panelSystem.rag.knowledgeBase.set(chunkId, chunk);
+    
+    // Generate embedding for similarity search
+    this.generateEmbedding(content).then(embedding => {
+      this.panelSystem.rag.embeddings.set(chunkId, embedding);
+    });
+    
+    console.log('Added knowledge chunk:', chunkId);
+  }
+
+  /**
+   * RAG: Search knowledge base
+   */
+  async searchKnowledge(query, limit = 5) {
+    if (!this.panelSystem.rag.enabled) return [];
+    
+    try {
+      const queryEmbedding = await this.generateEmbedding(query);
+      const results = [];
+      
+      for (const [chunkId, embedding] of this.panelSystem.rag.embeddings) {
+        const similarity = this.calculateSimilarity(queryEmbedding, embedding);
+        if (similarity > 0.7) { // Threshold for relevance
+          const chunk = this.panelSystem.rag.knowledgeBase.get(chunkId);
+          if (chunk) {
+            results.push({ ...chunk, similarity });
+          }
+        }
+      }
+      
+      // Sort by similarity and return top results
+      return results.sort((a, b) => b.similarity - a.similarity).slice(0, limit);
+    } catch (error) {
+      console.error('Knowledge search failed:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Generate embedding for text (simplified)
+   */
+  async generateEmbedding(text) {
+    // Simplified embedding - in production, use a proper embedding service
+    const words = text.toLowerCase().split(/\s+/);
+    const embedding = new Array(384).fill(0); // 384-dimensional embedding
+    
+    words.forEach(word => {
+      const hash = this.simpleHash(word);
+      embedding[hash % 384] += 1;
+    });
+    
+    // Normalize
+    const magnitude = Math.sqrt(embedding.reduce((sum, val) => sum + val * val, 0));
+    return embedding.map(val => val / magnitude);
+  }
+
+  /**
+   * Simple hash function
+   */
+  simpleHash(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return Math.abs(hash);
+  }
+
+  /**
+   * Calculate cosine similarity
+   */
+  calculateSimilarity(a, b) {
+    if (a.length !== b.length) return 0;
+    
+    let dotProduct = 0;
+    let normA = 0;
+    let normB = 0;
+    
+    for (let i = 0; i < a.length; i++) {
+      dotProduct += a[i] * b[i];
+      normA += a[i] * a[i];
+      normB += b[i] * b[i];
+    }
+    
+    return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
   }
 
   /**

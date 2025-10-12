@@ -114,18 +114,20 @@ async function testResizablePanels() {
     console.log('\n🔍 Test 4: Conversation Lists');
     
     const conversationElements = await page.evaluate(() => {
-      const projectsList = document.getElementById('projects-list');
+      const projectSelect = document.getElementById('project-select');
       const documentsList = document.getElementById('documents-list');
       const conversationItems = document.querySelectorAll('.conversation-item');
-      const newConversationBtn = document.querySelector('.btn-add-conversation');
+      const newConversationBtn = document.querySelector('.btn-add-conversation-header');
       const addDocumentBtn = document.querySelector('.btn-add-document');
+      const dragHandles = document.querySelectorAll('.conversation-drag-handle');
       
       return {
-        projectsListExists: !!projectsList,
+        projectSelectExists: !!projectSelect,
         documentsListExists: !!documentsList,
         conversationItemCount: conversationItems.length,
         newConversationBtnExists: !!newConversationBtn,
-        addDocumentBtnExists: !!addDocumentBtn
+        addDocumentBtnExists: !!addDocumentBtn,
+        dragHandlesCount: dragHandles.length
       };
     });
     
@@ -134,7 +136,7 @@ async function testResizablePanels() {
     // Test 5: Add conversation functionality
     console.log('\n🔍 Test 5: Add Conversation Functionality');
     
-    const newConversationBtn = page.locator('.btn-add-conversation');
+    const newConversationBtn = page.locator('.btn-add-conversation-header');
     if (await newConversationBtn.count() > 0) {
       console.log('Testing add conversation...');
       await newConversationBtn.click();

@@ -506,10 +506,11 @@
 }
 
 .left-panel.collapsed, .right-panel.collapsed {
-  width: 0;
-  min-width: 0;
+  width: 0 !important;
+  min-width: 0 !important;
   opacity: 0;
   border: none;
+  display: none !important;
 }
 
 .center-panel {
@@ -577,6 +578,11 @@
   background: #1e1e1e;
 }
 
+.project-actions {
+  display: flex;
+  gap: 4px;
+}
+
 .project-selector label {
   font-size: 12px;
   color: #888;
@@ -607,8 +613,51 @@
   box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
 }
 
-.btn-add-project {
-  padding: 8px 12px;
+.btn-add-project, .btn-add-conversation {
+  padding: 6px 10px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-add-project:hover, .btn-add-conversation:hover {
+  background: #444;
+  border-color: #4a9eff;
+  color: #4a9eff;
+  transform: scale(1.05);
+}
+
+/* Conversation Header */
+.conversation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  border-bottom: 1px solid #333;
+  background: #1e1e1e;
+}
+
+.conversation-header h4 {
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-add-conversation-header {
+  padding: 6px 10px;
   background: #333;
   border: 1px solid #555;
   border-radius: 4px;
@@ -617,12 +666,18 @@
   transition: all 0.2s;
   font-size: 14px;
   font-weight: 500;
+  min-width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.btn-add-project:hover {
+.btn-add-conversation-header:hover {
   background: #444;
   border-color: #4a9eff;
   color: #4a9eff;
+  transform: scale(1.05);
 }
 
 /* Conversations Section */
@@ -651,6 +706,33 @@
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
+  user-select: none;
+}
+
+.conversation-item.dragging {
+  opacity: 0.5;
+  transform: rotate(2deg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.conversation-drag-handle {
+  margin-right: 10px;
+  color: #666;
+  cursor: grab;
+  font-size: 12px;
+  line-height: 1;
+  padding: 2px;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+.conversation-drag-handle:hover {
+  color: #4a9eff;
+  background: rgba(74, 158, 255, 0.1);
+}
+
+.conversation-drag-handle:active {
+  cursor: grabbing;
 }
 
 .conversation-item:hover {
@@ -701,40 +783,173 @@
   opacity: 1;
 }
 
-/* New Conversation Button */
-.new-conversation-item {
-  margin-top: 8px;
-  padding: 8px 0;
+/* Drag and Drop Styling */
+.project-selector.drop-zone-active {
+  border: 2px dashed #4a9eff;
+  background: rgba(74, 158, 255, 0.1);
 }
 
-.btn-add-conversation {
-  width: 100%;
+.project-selector option.drop-target {
+  background: #4a9eff !important;
+  color: white !important;
+}
+
+.drop-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #4a9eff;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(74, 158, 255, 0.3);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Directory Structure Styling */
+.project-directories {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.directory-section {
+  border-bottom: 1px solid #333;
+}
+
+.directory-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
   padding: 12px 15px;
-  background: #333;
-  border: 1px solid #555;
-  border-radius: 6px;
-  color: #ccc;
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 14px;
+  transition: background 0.2s;
+  user-select: none;
 }
 
-.btn-add-conversation:hover {
+.directory-header:hover {
+  background: #333;
+}
+
+.directory-triangle {
+  margin-right: 8px;
+  font-size: 10px;
+  color: #888;
+  transition: transform 0.2s;
+  width: 12px;
+  text-align: center;
+}
+
+.directory-section.expanded .directory-triangle {
+  transform: rotate(90deg);
+  color: #4a9eff;
+}
+
+.directory-header h4 {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-add-file, .btn-add-chat {
+  padding: 4px 8px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 3px;
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.btn-add-file:hover, .btn-add-chat:hover {
   background: #444;
   border-color: #4a9eff;
   color: #4a9eff;
-  box-shadow: 0 2px 8px rgba(74, 158, 255, 0.2);
 }
 
-.btn-icon {
-  font-size: 16px;
-  font-weight: bold;
+.directory-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+  background: #1e1e1e;
 }
 
-.btn-text {
+.directory-content.expanded {
+  max-height: 400px;
+  transition: max-height 0.3s ease-in;
+}
+
+/* File Item Styling */
+.file-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 15px 8px 35px;
+  margin-bottom: 2px;
+  border-radius: 4px;
+  background: #2a2a2a;
+  border: 1px solid #333;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.file-item:hover {
+  border-color: #555;
+  background: #333;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.file-icon {
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+.file-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.file-title {
+  font-size: 13px;
   font-weight: 500;
+  color: #e0e0e0;
+  transition: color 0.2s;
 }
+
+.file-meta {
+  font-size: 10px;
+  color: #888;
+  font-style: italic;
+}
+
+.file-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.file-item:hover .file-actions {
+  opacity: 1;
+}
+
+/* Removed old new conversation button styles - now in header */
