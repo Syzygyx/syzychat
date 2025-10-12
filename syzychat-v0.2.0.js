@@ -456,6 +456,7 @@ class SyzyChat {
       enableLongPress: options.enableLongPress !== false,
       enableMolecular: options.enableMolecular !== false,
       enableSchematic: options.enableSchematic !== false,
+      enableEasyEDA: options.enableEasyEDA !== false,
       darkMode: options.darkMode || false,
       ...options
     };
@@ -464,6 +465,7 @@ class SyzyChat {
     this.layoutManager = null;
     this.langChainConfig = null;
     this.googleDocsClient = null;
+    this.easyedaTool = null;
     this.messageHandlers = [];
     this.renderHandlers = {
       html: this.renderHTML.bind(this),
@@ -504,6 +506,11 @@ class SyzyChat {
       // Initialize LangChain if configured
       if (this.options.langChainConfig) {
         await this.initializeLangChain();
+      }
+
+      // Initialize EasyEDA Tool if enabled
+      if (this.options.enableEasyEDA) {
+        await this.initializeEasyEDA();
       }
 
       console.log('SyzyChat v0.2.0 initialized successfully');
@@ -561,6 +568,31 @@ class SyzyChat {
   async initializeLangChain() {
     // LangChain initialization logic
     console.log('LangChain integration initialized');
+  }
+
+  /**
+   * Initialize EasyEDA Tool
+   */
+  async initializeEasyEDA() {
+    try {
+      if (typeof EasyEDATool === 'undefined') {
+        console.warn('EasyEDA Tool not loaded. Make sure to include easyeda-tool.js');
+        return false;
+      }
+
+      this.easyedaTool = new EasyEDATool({
+        openRouterApiKey: this.options.openRouterApiKey,
+        backendUrl: this.options.backendUrl,
+        enableAIAssistance: true
+      });
+
+      await this.easyedaTool.initialize();
+      console.log('EasyEDA Tool initialized successfully');
+      return true;
+    } catch (error) {
+      console.error('Failed to initialize EasyEDA Tool:', error);
+      return false;
+    }
   }
 
   /**
@@ -739,6 +771,7 @@ class SyzyChat {
       langChain: this.langChainConfig ? 'configured' : 'not configured',
       openRouter: this.options.openRouterApiKey ? 'configured' : 'not configured',
       googleDocs: this.googleDocsClient ? 'connected' : 'not configured',
+      easyeda: this.easyedaTool ? 'initialized' : 'not configured',
       rag: this.options.enableRAG ? {
         enabled: true,
         status: 'ready'
@@ -752,6 +785,109 @@ class SyzyChat {
     };
 
     return status;
+  }
+
+  /**
+   * EasyEDA Tool Methods
+   */
+
+  /**
+   * Create a new schematic
+   * @param {string} name - Schematic name
+   * @param {string} description - Schematic description
+   * @returns {Object} New schematic object
+   */
+  createEasyEDASchematic(name, description = '') {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return this.easyedaTool.createSchematic(name, description);
+  }
+
+  /**
+   * Create schematic from text description
+   * @param {string} name - Schematic name
+   * @param {string} description - Circuit description
+   * @returns {Object} Created schematic
+   */
+  createEasyEDASchematicFromText(name, description) {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return this.easyedaTool.createSchematicFromDescription(name, description);
+  }
+
+  /**
+   * Add component to schematic
+   * @param {string} schematicId - Schematic ID
+   * @param {Object} component - Component definition
+   * @returns {Object} Updated schematic
+   */
+  addEasyEDAComponent(schematicId, component) {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return this.easyedaTool.addComponent(schematicId, component);
+  }
+
+  /**
+   * Get AI assistance for schematic design
+   * @param {string} prompt - Design question or prompt
+   * @param {Object} options - Request options
+   * @returns {Promise<Object>} AI response
+   */
+  async getEasyEDAAIAssistance(prompt, options = {}) {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return await this.easyedaTool.getAIAssistance(prompt, options);
+  }
+
+  /**
+   * Export schematic to EasyEDA format
+   * @param {string} schematicId - Schematic ID
+   * @returns {Object} EasyEDA JSON
+   */
+  exportEasyEDASchematic(schematicId) {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return this.easyedaTool.exportToEasyEDA(schematicId);
+  }
+
+  /**
+   * List all EasyEDA schematics
+   * @returns {Array} Array of schematic summaries
+   */
+  listEasyEDASchematics() {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return this.easyedaTool.listSchematics();
+  }
+
+  /**
+   * Get EasyEDA schematic
+   * @param {string} schematicId - Schematic ID
+   * @returns {Object} Schematic object
+   */
+  getEasyEDASchematic(schematicId) {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return this.easyedaTool.getSchematic(schematicId);
+  }
+
+  /**
+   * Validate EasyEDA schematic
+   * @param {string} schematicId - Schematic ID
+   * @returns {Object} Validation results
+   */
+  validateEasyEDASchematic(schematicId) {
+    if (!this.easyedaTool) {
+      throw new Error('EasyEDA Tool not initialized. Set enableEasyEDA: true in options.');
+    }
+    return this.easyedaTool.validateSchematic(schematicId);
   }
 
   /**
