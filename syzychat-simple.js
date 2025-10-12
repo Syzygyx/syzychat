@@ -116,6 +116,7 @@ class SyzyChat {
       leftPanelWidth: 300,
       rightPanelWidth: 300,
       searchQuery: '', // For conversation search
+      collapsibles: new Map(), // Store collapsible instances
       rag: {
         enabled: true,
         knowledgeBase: new Map(), // Store knowledge chunks
@@ -409,25 +410,61 @@ class SyzyChat {
       return;
     }
 
-    let html = '';
+    // Clear existing list
+    projectsList.innerHTML = '';
+
+    // Prepare data for List.js
+    const projectsData = [];
     for (const [projectId, project] of this.panelSystem.projects) {
       const isActive = projectId === this.panelSystem.currentProject;
       const conversationCount = project.conversations ? project.conversations.length : 0;
       const fileCount = project.files ? project.files.length : 0;
       
-      html += `
-        <div class="list-item project-item ${isActive ? 'active' : ''}" 
-             data-project-id="${projectId}"
-             onclick="window.syzyChat.switchProject('${projectId}')"
-             oncontextmenu="window.syzyChat.showProjectContextMenu(event, '${projectId}')">
-          <span class="item-icon">📁</span>
-          <span class="item-name">${project.name}</span>
-          <span class="item-meta">${conversationCount} chats, ${fileCount} files</span>
-        </div>
-      `;
+      projectsData.push({
+        id: projectId,
+        name: project.name,
+        conversationCount: conversationCount,
+        fileCount: fileCount,
+        isActive: isActive
+      });
     }
-    
-    projectsList.innerHTML = html;
+
+    // Create HTML structure for List.js
+    projectsList.innerHTML = `
+      <div class="list" id="projects-list-js">
+        <div class="list-container">
+          ${projectsData.map(project => `
+            <div class="list-item project-item ${project.isActive ? 'active' : ''}" 
+                 data-project-id="${project.id}"
+                 onclick="window.syzyChat.switchProject('${project.id}')"
+                 oncontextmenu="window.syzyChat.showProjectContextMenu(event, '${project.id}')">
+              <span class="item-icon">📁</span>
+              <span class="item-name" data-name="${project.name}">${project.name}</span>
+              <span class="item-meta">${project.conversationCount} chats, ${project.fileCount} files</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    // Initialize List.js if available
+    if (typeof List !== 'undefined') {
+      try {
+        // Destroy existing list if it exists
+        if (this.projectsList) {
+          this.projectsList.destroy();
+        }
+        
+        this.projectsList = new List('projects-list-js', {
+          valueNames: ['item-name'],
+          searchClass: 'conversation-search'
+        });
+        console.log('List.js initialized for projects');
+      } catch (error) {
+        console.log('List.js initialization failed:', error);
+      }
+    }
+
     console.log('Projects list rendered:', this.panelSystem.projects.size, 'projects');
   }
 
