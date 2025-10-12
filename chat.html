@@ -1130,7 +1130,7 @@
                 setupEventListeners();
                 
                 // Update UI lists
-                updateProjectsList();
+                // Projects list updated by SyzyChat
                 updateConversationsList();
                 updateSyncStatus();
                 
@@ -2104,7 +2104,7 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                     conversations: []
                 };
                 saveProjects();
-                updateProjectsList();
+                // Projects list updated by SyzyChat
                 addMessage('system', `Project "${projectName}" created successfully.`);
             }
         }
@@ -2116,7 +2116,7 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                 if (newName && newName.trim() && newName !== project.name) {
                     project.name = newName.trim();
                     saveProjects();
-                    updateProjectsList();
+                    // Projects list updated by SyzyChat
                     addMessage('system', `Project renamed to "${newName}".`);
                 }
             }
@@ -2139,7 +2139,7 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                 });
                 
                 delete projects[projectId];
-                updateProjectsList();
+                // Projects list updated by SyzyChat
                 updateConversationsList();
                 addMessage('system', `Project "${project.name}" deleted. Conversations moved to default project.`);
             }
@@ -2236,22 +2236,7 @@ The application supports Retrieval-Augmented Generation with context sharing acr
             }
         }
 
-        function updateProjectsList() {
-            const projectsList = document.getElementById('projects-list');
-            if (projectsList) {
-                projectsList.innerHTML = Object.values(projects).map(project => `
-                    <div class="project-item ${project.id === currentProject ? 'active' : ''}" 
-                         data-project-id="${project.id}" 
-                         onclick="switchToProject('${project.id}')">
-                        <div class="project-name">${project.name}</div>
-                        <div class="project-actions">
-                            <button class="btn-icon" onclick="event.stopPropagation(); editProject('${project.id}')" title="Edit Project">✏️</button>
-                            <button class="btn-icon" onclick="event.stopPropagation(); deleteProject('${project.id}')" title="Delete Project">🗑️</button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        }
+        // updateProjectsList() is now handled by SyzyChat
 
         function updateConversationsList() {
             const conversationsList = document.getElementById('conversations-list');
