@@ -79,6 +79,9 @@ class SyzyChat {
     // Initialize theme
     this.currentTheme = localStorage.getItem('syzychat-theme') || 'dark';
     
+    // Always save theme to localStorage to ensure persistence
+    localStorage.setItem('syzychat-theme', this.currentTheme);
+    
     this.options = {
       // Core features
       enableEmoji: true,
@@ -210,8 +213,9 @@ class SyzyChat {
     return `
       <div class="syzychat-panel">
         <div class="search-bar">
-          <input type="text" id="conversation-search" placeholder="Search conversations..." oninput="window.syzyChat.searchConversations(this.value)" />
-          <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search">✕</button>
+          <label for="conversation-search" class="sr-only">Search conversations</label>
+          <input type="text" id="conversation-search" placeholder="Search conversations..." aria-label="Search conversations" oninput="window.syzyChat.searchConversations(this.value)" />
+          <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search" aria-label="Clear search">✕</button>
         </div>
         <div class="file-browser" id="file-browser">
           <!-- File browser will be rendered here -->
@@ -227,7 +231,7 @@ class SyzyChat {
     return `
       <div class="syzychat-container">
         <div class="chat-header">
-          <div class="chat-title" id="chat-title">SyzyChat</div>
+          <h1 class="chat-title" id="chat-title">SyzyChat</h1>
           <div class="chat-controls">
             <button class="panel-toggle" id="left-panel-toggle" onclick="window.syzyChat.toggleLeftPanel()" title="Toggle Projects Panel">📁</button>
             <button class="panel-toggle" id="right-panel-toggle" onclick="window.syzyChat.toggleRightPanel()" title="Toggle Documents Panel">📄</button>
@@ -243,10 +247,11 @@ class SyzyChat {
              ondragover="window.syzyChat.handleDragOver(event)" 
              ondragleave="window.syzyChat.handleDragLeave(event)">
           <div class="chat-input-wrapper">
-            <textarea id="chat-input" placeholder="Type your message or drag files here... (Enter to send, Shift+Enter for new line)" rows="3"></textarea>
+            <label for="chat-input" class="sr-only">Type your message</label>
+            <textarea id="chat-input" placeholder="Type your message or drag files here... (Enter to send, Shift+Enter for new line)" aria-label="Type your message" rows="3"></textarea>
             <div class="chat-input-actions">
-              <button class="btn-upload" onclick="document.getElementById('file-input').click()" title="Upload File">📎</button>
-              <button class="btn-send" onclick="window.syzyChat.sendMessage()" title="Send Message">➤</button>
+              <button class="btn-upload" onclick="document.getElementById('file-input').click()" title="Upload File" aria-label="Upload file">📎</button>
+              <button class="btn-send" onclick="window.syzyChat.sendMessage()" title="Send Message" aria-label="Send message">➤</button>
             </div>
           </div>
           <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" style="display: none;" onchange="window.syzyChat.handleFileSelect(event)">
