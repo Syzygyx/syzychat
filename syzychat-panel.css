@@ -700,6 +700,25 @@
   background: #333;
   padding: 2px 6px;
   border-radius: 10px;
+  margin-right: 8px;
+}
+
+.btn-add-project {
+  background: transparent;
+  border: none;
+  color: #4a9eff;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  margin-left: auto;
+}
+
+.btn-add-project:hover {
+  background: rgba(74, 158, 255, 0.1);
+  color: #6bb6ff;
 }
 
 .projects-ul {
@@ -767,6 +786,24 @@
 
 .empty-meta {
   font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.btn-add-project-empty {
+  background: #4a9eff;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-add-project-empty:hover {
+  background: #357abd;
+  transform: translateY(-1px);
 }
 
 /* Conversations List Styling */

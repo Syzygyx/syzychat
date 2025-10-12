@@ -419,6 +419,7 @@ class SyzyChat {
             <span class="summary-icon">📁</span>
             <span class="summary-text">Projects</span>
             <span class="summary-count">${this.panelSystem.projects.size}</span>
+            <button class="btn-add-project" onclick="event.stopPropagation(); window.syzyChat.addProject()" title="Add Project">+</button>
           </summary>
           <ul class="projects-ul">
             ${Array.from(this.panelSystem.projects.values()).map(project => {
@@ -447,6 +448,7 @@ class SyzyChat {
           <span class="empty-icon">📁</span>
           <span class="empty-text">No projects yet</span>
           <span class="empty-meta">Create a project to get started</span>
+          <button class="btn-add-project-empty" onclick="window.syzyChat.addProject()" title="Add Project">+ Add Project</button>
         </div>
       `;
     }
