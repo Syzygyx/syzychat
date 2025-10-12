@@ -38,6 +38,7 @@
     let messagesContainer = null;
     let inputElement = null;
     let conversationHistory = [];
+    let conversationId = null;
     let lastContextUpdate = 0;
     let cachedContext = null;
     let visualViewport = null;
@@ -216,7 +217,7 @@
                 
                 <!-- Chat Panel -->
                 <div class="syzychat-panel" id="syzychat-panel">
-                    <div class="syzychat-header">
+                    <div class="syzychat-header" id="syzychat-header">
                         <div class="syzychat-header-content">
                             <h3>${CONFIG.title}</h3>
                             <div class="syzychat-context-indicator" id="syzychat-context-indicator" style="display: none;">
@@ -224,7 +225,9 @@
                                 <span class="syzychat-context-text">Page context active</span>
                             </div>
                         </div>
-                        <button class="syzychat-minimize" id="syzychat-minimize">−</button>
+                        <div class="syzychat-controls">
+                            <button class="syzychat-minimize" id="syzychat-minimize">−</button>
+                        </div>
                     </div>
                     <div class="syzychat-messages" id="syzychat-messages"></div>
                     <div class="syzychat-input-container">
@@ -241,6 +244,15 @@
                             </svg>
                         </button>
                     </div>
+                    <!-- Resize handles -->
+                    <div class="syzychat-resize-handle syzychat-resize-n" id="syzychat-resize-n"></div>
+                    <div class="syzychat-resize-handle syzychat-resize-s" id="syzychat-resize-s"></div>
+                    <div class="syzychat-resize-handle syzychat-resize-e" id="syzychat-resize-e"></div>
+                    <div class="syzychat-resize-handle syzychat-resize-w" id="syzychat-resize-w"></div>
+                    <div class="syzychat-resize-handle syzychat-resize-ne" id="syzychat-resize-ne"></div>
+                    <div class="syzychat-resize-handle syzychat-resize-nw" id="syzychat-resize-nw"></div>
+                    <div class="syzychat-resize-handle syzychat-resize-se" id="syzychat-resize-se"></div>
+                    <div class="syzychat-resize-handle syzychat-resize-sw" id="syzychat-resize-sw"></div>
                 </div>
             </div>
         `;
@@ -759,41 +771,53 @@
         sendBtn.addEventListener('click', sendMessage);
         
         // Enter key to send
-        inputElement.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-            }
-        });
+        if (inputElement) {
+            inputElement.addEventListener('keydown', (e) => {
+                console.log('Key pressed:', e.key, 'Shift:', e.shiftKey);
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    console.log('Sending message via Enter key');
+                    sendMessage();
+                }
+            });
+        } else {
+            console.error('Input element not found for Enter key listener');
+        }
         
         // Auto-resize textarea
-        inputElement.addEventListener('input', () => {
-            inputElement.style.height = 'auto';
-            inputElement.style.height = Math.min(inputElement.scrollHeight, 100) + 'px';
-        });
+        if (inputElement) {
+            inputElement.addEventListener('input', () => {
+                inputElement.style.height = 'auto';
+                inputElement.style.height = Math.min(inputElement.scrollHeight, 100) + 'px';
+            });
+        }
         
         // Handle input focus on mobile to ensure visibility
-        inputElement.addEventListener('focus', () => {
-            if (isIOS || window.innerWidth <= 768) {
-                // Delay to allow keyboard to appear
-                setTimeout(() => {
-                    if (inputElement && inputElement.scrollIntoView) {
-                        inputElement.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
-                    }
-                    // Also update viewport sizing
-                    handleViewportResize();
-                }, 300);
-            }
-        });
+        if (inputElement) {
+            inputElement.addEventListener('focus', () => {
+                if (isIOS || window.innerWidth <= 768) {
+                    // Delay to allow keyboard to appear
+                    setTimeout(() => {
+                        if (inputElement && inputElement.scrollIntoView) {
+                            inputElement.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
+                        }
+                        // Also update viewport sizing
+                        handleViewportResize();
+                    }, 300);
+                }
+            });
+        }
         
         // Handle input blur to reset viewport
-        inputElement.addEventListener('blur', () => {
-            if (isIOS || window.innerWidth <= 768) {
-                setTimeout(() => {
-                    handleViewportResize();
-                }, 100);
-            }
-        });
+        if (inputElement) {
+            inputElement.addEventListener('blur', () => {
+                if (isIOS || window.innerWidth <= 768) {
+                    setTimeout(() => {
+                        handleViewportResize();
+                    }, 100);
+                }
+            });
+        }
         
         // Context awareness listeners
         if (CONFIG.contextAware) {
@@ -1049,13 +1073,17 @@
                 }
             }
             
-            // Send to backend
+            // Send to backend with conversation history
             const response = await fetch(`${CONFIG.backendUrl}/api/chat`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ message: contextMessage })
+                body: JSON.stringify({ 
+                    message: contextMessage,
+                    conversationId: conversationId,
+                    history: conversationHistory
+                })
             });
             
             if (!response.ok) {
