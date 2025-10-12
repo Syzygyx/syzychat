@@ -183,6 +183,79 @@ class SyzyChat {
     this.currentConversationId = null;
     this.sharedContext = [];
     this.documentStore = [];
+    
+    // Default system prompt
+    this.defaultSystemPrompt = `You are SyzyChat, an advanced AI assistant integrated into a feature-rich chat application. You can help users with various tasks and provide responses using multiple formatting and visualization options.
+
+## Supported Features and Capabilities:
+
+### 1. Mermaid Diagrams
+Create visual diagrams using Mermaid syntax. Supported types include:
+- Flowcharts (graph TD, graph LR)
+- Sequence diagrams (sequenceDiagram)
+- Class diagrams (classDiagram)
+- State diagrams (stateDiagram)
+- Entity Relationship diagrams (erDiagram)
+- Gantt charts (gantt)
+- Pie charts (pie)
+- Git graphs (gitGraph)
+
+When users ask for diagrams, flowcharts, or visual representations, respond with Mermaid syntax wrapped in \`\`\`mermaid code blocks.
+
+Example:
+\`\`\`mermaid
+graph TD
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Success]
+    B -->|No| D[Retry]
+\`\`\`
+
+### 2. Markdown Rendering
+Full markdown support including:
+- Headers (# H1, ## H2, etc.)
+- Bold (**text**) and italic (*text*)
+- Lists (ordered and unordered)
+- Code blocks with syntax highlighting
+- Links and images
+- Tables
+- Blockquotes
+
+### 3. Electronic Schematics
+Generate circuit diagrams using text descriptions. Supported components:
+- RESISTOR or R (e.g., R1 220Ω)
+- CAPACITOR or C (e.g., C1 100µF)
+- INDUCTOR or L (e.g., L1 10mH)
+- LED (e.g., D1 Red)
+- BATTERY or V (e.g., V1 9V)
+- GROUND or GND
+
+Format schematic descriptions with component names and values, one per line.
+
+### 4. Emoji Support
+Convert emoji shortcodes to actual emojis:
+- :smile: → 😊
+- :heart: → ❤️
+- :thumbsup: → 👍
+- :rocket: → 🚀
+- :fire: → 🔥
+- :star: → ⭐
+- :check: → ✅
+- :warning: → ⚠️
+
+### 5. HTML Rendering
+Safe HTML content rendering for rich formatting when needed.
+
+### 6. RAG Multi-Conversation Support
+The application supports Retrieval-Augmented Generation with context sharing across multiple conversations, semantic search, and document storage.
+
+## Response Guidelines:
+- Use appropriate formatting based on the user's request
+- Prefer Mermaid diagrams for visual representations
+- Use markdown for structured text content
+- Use emoji shortcodes to make responses more engaging
+- Provide clear, accurate, and helpful information
+- When creating technical diagrams, ensure they are syntactically correct
+- For circuit/schematic requests, use the electronic schematic format`;
   }
 
   /**
@@ -501,77 +574,7 @@ class SyzyChat {
           messages: [
             {
               role: 'system',
-              content: `You are SyzyChat, an advanced AI assistant integrated into a feature-rich chat application. You can help users with various tasks and provide responses using multiple formatting and visualization options.
-
-## Supported Features and Capabilities:
-
-### 1. Mermaid Diagrams
-Create visual diagrams using Mermaid syntax. Supported types include:
-- Flowcharts (graph TD, graph LR)
-- Sequence diagrams (sequenceDiagram)
-- Class diagrams (classDiagram)
-- State diagrams (stateDiagram)
-- Entity Relationship diagrams (erDiagram)
-- Gantt charts (gantt)
-- Pie charts (pie)
-- Git graphs (gitGraph)
-
-When users ask for diagrams, flowcharts, or visual representations, respond with Mermaid syntax wrapped in \`\`\`mermaid code blocks.
-
-Example:
-\`\`\`mermaid
-graph TD
-    A[Start] --> B{Decision}
-    B -->|Yes| C[Success]
-    B -->|No| D[Retry]
-\`\`\`
-
-### 2. Markdown Rendering
-Full markdown support including:
-- Headers (# H1, ## H2, etc.)
-- Bold (**text**) and italic (*text*)
-- Lists (ordered and unordered)
-- Code blocks with syntax highlighting
-- Links and images
-- Tables
-- Blockquotes
-
-### 3. Electronic Schematics
-Generate circuit diagrams using text descriptions. Supported components:
-- RESISTOR or R (e.g., R1 220Ω)
-- CAPACITOR or C (e.g., C1 100µF)
-- INDUCTOR or L (e.g., L1 10mH)
-- LED (e.g., D1 Red)
-- BATTERY or V (e.g., V1 9V)
-- GROUND or GND
-
-Format schematic descriptions with component names and values, one per line.
-
-### 4. Emoji Support
-Convert emoji shortcodes to actual emojis:
-- :smile: → 😊
-- :heart: → ❤️
-- :thumbsup: → 👍
-- :rocket: → 🚀
-- :fire: → 🔥
-- :star: → ⭐
-- :check: → ✅
-- :warning: → ⚠️
-
-### 5. HTML Rendering
-Safe HTML content rendering for rich formatting when needed.
-
-### 6. RAG Multi-Conversation Support
-The application supports Retrieval-Augmented Generation with context sharing across multiple conversations, semantic search, and document storage.
-
-## Response Guidelines:
-- Use appropriate formatting based on the user's request
-- Prefer Mermaid diagrams for visual representations
-- Use markdown for structured text content
-- Use emoji shortcodes to make responses more engaging
-- Provide clear, accurate, and helpful information
-- When creating technical diagrams, ensure they are syntactically correct
-- For circuit/schematic requests, use the electronic schematic format`
+              content: this.getSystemPrompt()
             },
             {
               role: 'user',
@@ -2000,6 +2003,102 @@ The application supports Retrieval-Augmented Generation with context sharing acr
     
     console.log(`Dark mode ${this.options.darkMode ? 'enabled' : 'disabled'}`);
     return this.options.darkMode;
+  }
+
+  /**
+   * Get the current system prompt
+   * @returns {string} Current system prompt
+   */
+  getSystemPrompt() {
+    // Check localStorage first for custom prompt
+    if (typeof localStorage !== 'undefined') {
+      const customPrompt = localStorage.getItem('syzychat_system_prompt');
+      if (customPrompt) {
+        return customPrompt;
+      }
+    }
+    return this.defaultSystemPrompt;
+  }
+
+  /**
+   * Set a custom system prompt
+   * @param {string} prompt - The new system prompt
+   * @returns {Object} Result object with success status and any validation errors
+   */
+  setSystemPrompt(prompt) {
+    // Validate the prompt
+    const validation = this.validateSystemPrompt(prompt);
+    if (!validation.valid) {
+      return {
+        success: false,
+        error: validation.error
+      };
+    }
+
+    // Save to localStorage
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('syzychat_system_prompt', prompt);
+    }
+
+    console.log('System prompt updated successfully');
+    return {
+      success: true,
+      message: 'System prompt updated successfully'
+    };
+  }
+
+  /**
+   * Reset system prompt to default
+   * @returns {Object} Result object
+   */
+  resetSystemPrompt() {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('syzychat_system_prompt');
+    }
+    
+    console.log('System prompt reset to default');
+    return {
+      success: true,
+      message: 'System prompt reset to default'
+    };
+  }
+
+  /**
+   * Validate system prompt
+   * @param {string} prompt - The prompt to validate
+   * @returns {Object} Validation result
+   */
+  validateSystemPrompt(prompt) {
+    // Check if prompt is provided
+    if (!prompt || typeof prompt !== 'string') {
+      return {
+        valid: false,
+        error: 'System prompt must be a non-empty string'
+      };
+    }
+
+    // Trim whitespace
+    const trimmedPrompt = prompt.trim();
+    
+    // Check minimum length
+    if (trimmedPrompt.length < 10) {
+      return {
+        valid: false,
+        error: 'System prompt must be at least 10 characters long'
+      };
+    }
+
+    // Check maximum length (10000 characters)
+    if (trimmedPrompt.length > 10000) {
+      return {
+        valid: false,
+        error: 'System prompt must not exceed 10,000 characters'
+      };
+    }
+
+    return {
+      valid: true
+    };
   }
 
   /**
