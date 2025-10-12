@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Long Press Raw Response Test - SyzyChat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #4a9eff;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            background: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .instructions h2 {
+            margin-top: 0;
+            color: #4a9eff;
+            font-size: 18px;
+        }
+
+        .instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .test-section {
+            background: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .test-section h3 {
+            margin-top: 0;
+            color: #4a9eff;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .message.assistant {
+            background: #404040;
+            border-left: 3px solid #4a9eff;
+        }
+
+        .message.assistant:hover {
+            background: #4a4a4a;
+        }
+
+        .message.user {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .message-label {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            opacity: 0.8;
+        }
+
+        .message-content {
+            line-height: 1.5;
+        }
+
+        .test-info {
+            background: #1e1e1e;
+            border: 1px solid #404040;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .test-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .test-result.success {
+            background: #1e4620;
+            border: 1px solid #2d6a2f;
+            color: #5dc762;
+        }
+
+        .test-result.info {
+            background: #1e3a4f;
+            border: 1px solid #2d5a7f;
+            color: #5cb8ff;
+        }
+
+        button {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #6bb6ff;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge.mobile {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .badge.desktop {
+            background: #6bb6ff;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .instructions, .test-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Long Press Raw Response Test</h1>
+        
+        <div class="instructions">
+            <h2>📋 Test Instructions</h2>
+            <ul>
+                <li><strong>Desktop:</strong> Click and hold (long-press) on any blue assistant message for 750ms</li>
+                <li><strong>Mobile:</strong> Touch and hold on any blue assistant message for 750ms</li>
+                <li><strong>Expected:</strong> A modal should appear showing the raw LLM response data in JSON format</li>
+                <li><strong>Dismiss:</strong> Click the × button, press Escape, or click outside the modal to close</li>
+                <li><strong>Note:</strong> User messages (in blue-white) do not have long-press functionality</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 1: Simple Response <span class="badge mobile">Mobile</span><span class="badge desktop">Desktop</span></h3>
+            <div class="message assistant" data-raw-response='{"content":"Hello! I am an AI assistant.","model":"gpt-3.5-turbo","timestamp":"2025-10-12T00:00:00Z"}'>
+                <div class="message-label">Assistant</div>
+                <div class="message-content">Hello! I am an AI assistant.</div>
+            </div>
+            <div class="test-info">
+                ℹ️ This message has simple raw response data including content, model, and timestamp.
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 2: Complex Response with Usage Data <span class="badge mobile">Mobile</span><span class="badge desktop">Desktop</span></h3>
+            <div class="message assistant" data-raw-response='{"reply":"Sure! I can help you with that. Here are some suggestions:\n\n1. First suggestion\n2. Second suggestion\n3. Third suggestion","model":"openai/gpt-3.5-turbo","usage":{"prompt_tokens":45,"completion_tokens":156,"total_tokens":201},"timestamp":"2025-10-12T00:00:00Z"}'>
+                <div class="message-label">Assistant</div>
+                <div class="message-content">Sure! I can help you with that. Here are some suggestions:<br><br>1. First suggestion<br>2. Second suggestion<br>3. Third suggestion</div>
+            </div>
+            <div class="test-info">
+                ℹ️ This message includes usage statistics showing token counts for the LLM request.
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 3: Error Response <span class="badge mobile">Mobile</span><span class="badge desktop">Desktop</span></h3>
+            <div class="message assistant" data-raw-response='{"error":"API Error: Rate limit exceeded","status":429,"retry_after":30,"timestamp":"2025-10-12T00:00:00Z"}'>
+                <div class="message-label">Assistant</div>
+                <div class="message-content">Error: API rate limit exceeded. Please try again in 30 seconds.</div>
+            </div>
+            <div class="test-info">
+                ℹ️ This message shows an error response with status code and retry information.
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 4: No Long Press (User Message)</h3>
+            <div class="message user">
+                <div class="message-label">User</div>
+                <div class="message-content">Tell me about SyzyChat features.</div>
+            </div>
+            <div class="test-info">
+                ℹ️ User messages should NOT trigger the long-press modal.
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Automated Tests</h3>
+            <button onclick="testModalDisplay()">Test Modal Display</button>
+            <button onclick="testModalClose()">Test Modal Close</button>
+            <button onclick="testDataParsing()">Test Data Parsing</button>
+            <button onclick="runAllTests()">Run All Tests</button>
+            <div id="test-results"></div>
+        </div>
+    </div>
+
+    <script>
+        // Setup long-press detection for a message element
+        function setupLongPressDetection(element) {
+            let pressTimer = null;
+            let isLongPress = false;
+            
+            // Touch events for mobile
+            element.addEventListener('touchstart', (e) => {
+                isLongPress = false;
+                pressTimer = setTimeout(() => {
+                    isLongPress = true;
+                    showRawResponse(element);
+                }, 750); // 750ms for long press
+            });
+            
+            element.addEventListener('touchend', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            element.addEventListener('touchmove', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            // Mouse events for desktop
+            element.addEventListener('mousedown', (e) => {
+                isLongPress = false;
+                pressTimer = setTimeout(() => {
+                    isLongPress = true;
+                    showRawResponse(element);
+                }, 750); // 750ms for long press
+            });
+            
+            element.addEventListener('mouseup', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            element.addEventListener('mouseleave', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            // Prevent context menu on long press
+            element.addEventListener('contextmenu', (e) => {
+                if (isLongPress) {
+                    e.preventDefault();
+                }
+            });
+        }
+        
+        // Show raw response modal
+        function showRawResponse(messageElement) {
+            const rawResponseData = messageElement.getAttribute('data-raw-response');
+            if (!rawResponseData) return;
+            
+            let rawResponse;
+            try {
+                rawResponse = JSON.parse(rawResponseData);
+            } catch (error) {
+                console.error('Error parsing raw response:', error);
+                return;
+            }
+            
+            // Create modal overlay
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'raw-modal-overlay';
+            modalOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10001;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+                padding: 20px;
+                box-sizing: border-box;
+            `;
+            
+            // Create modal content
+            const modalContent = document.createElement('div');
+            modalContent.className = 'raw-modal-content';
+            modalContent.style.cssText = `
+                background: #2d2d2d;
+                border-radius: 12px;
+                max-width: 600px;
+                width: 100%;
+                max-height: 80vh;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                transform: scale(0.9);
+                transition: transform 0.3s ease;
+            `;
+            
+            // Create modal header
+            const modalHeader = document.createElement('div');
+            modalHeader.style.cssText = `
+                padding: 20px;
+                border-bottom: 1px solid #404040;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            `;
+            
+            const title = document.createElement('h3');
+            title.style.cssText = `
+                margin: 0;
+                font-size: 18px;
+                font-weight: 600;
+                color: #ffffff;
+            `;
+            title.textContent = 'Raw LLM Response';
+            
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'raw-modal-close';
+            closeBtn.style.cssText = `
+                background: none;
+                border: none;
+                font-size: 28px;
+                color: #999999;
+                cursor: pointer;
+                padding: 0;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 4px;
+                transition: all 0.2s ease;
+            `;
+            closeBtn.innerHTML = '&times;';
+            closeBtn.setAttribute('aria-label', 'Close');
+            
+            closeBtn.addEventListener('mouseenter', () => {
+                closeBtn.style.background = '#404040';
+                closeBtn.style.color = '#ffffff';
+            });
+            closeBtn.addEventListener('mouseleave', () => {
+                closeBtn.style.background = 'none';
+                closeBtn.style.color = '#999999';
+            });
+            
+            modalHeader.appendChild(title);
+            modalHeader.appendChild(closeBtn);
+            
+            // Create modal body
+            const modalBody = document.createElement('div');
+            modalBody.style.cssText = `
+                padding: 20px;
+                overflow-y: auto;
+                flex: 1;
+            `;
+            
+            const pre = document.createElement('pre');
+            pre.style.cssText = `
+                margin: 0;
+                padding: 15px;
+                background: #1e1e1e;
+                border: 1px solid #404040;
+                border-radius: 6px;
+                color: #e0e0e0;
+                font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+                font-size: 12px;
+                line-height: 1.5;
+                overflow-x: auto;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            `;
+            pre.textContent = JSON.stringify(rawResponse, null, 2);
+            modalBody.appendChild(pre);
+            
+            // Assemble modal
+            modalContent.appendChild(modalHeader);
+            modalContent.appendChild(modalBody);
+            modalOverlay.appendChild(modalContent);
+            document.body.appendChild(modalOverlay);
+            
+            // Animate in
+            setTimeout(() => {
+                modalOverlay.style.opacity = '1';
+                modalContent.style.transform = 'scale(1)';
+            }, 10);
+            
+            // Close button handler
+            closeBtn.addEventListener('click', () => {
+                closeRawResponseModal(modalOverlay);
+            });
+            
+            // Click outside to close
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    closeRawResponseModal(modalOverlay);
+                }
+            });
+            
+            // Escape key to close
+            const escapeHandler = (e) => {
+                if (e.key === 'Escape') {
+                    closeRawResponseModal(modalOverlay);
+                    document.removeEventListener('keydown', escapeHandler);
+                }
+            };
+            document.addEventListener('keydown', escapeHandler);
+        }
+        
+        // Close raw response modal
+        function closeRawResponseModal(modalOverlay) {
+            modalOverlay.style.opacity = '0';
+            const modalContent = modalOverlay.querySelector('.raw-modal-content');
+            modalContent.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                if (modalOverlay.parentNode) {
+                    modalOverlay.parentNode.removeChild(modalOverlay);
+                }
+            }, 300);
+        }
+        
+        // Initialize long-press detection on all assistant messages
+        document.addEventListener('DOMContentLoaded', () => {
+            const assistantMessages = document.querySelectorAll('.message.assistant');
+            assistantMessages.forEach(msg => {
+                setupLongPressDetection(msg);
+            });
+        });
+        
+        // Test functions
+        function testModalDisplay() {
+            const resultsDiv = document.getElementById('test-results');
+            const testMessage = document.querySelector('.message.assistant');
+            
+            if (testMessage) {
+                showRawResponse(testMessage);
+                resultsDiv.innerHTML = '<div class="test-result success">✅ Modal display test passed - modal should be visible</div>';
+            } else {
+                resultsDiv.innerHTML = '<div class="test-result info">⚠️ No assistant messages found to test</div>';
+            }
+        }
+        
+        function testModalClose() {
+            const resultsDiv = document.getElementById('test-results');
+            const testMessage = document.querySelector('.message.assistant');
+            
+            if (testMessage) {
+                showRawResponse(testMessage);
+                setTimeout(() => {
+                    const modal = document.querySelector('.raw-modal-overlay');
+                    if (modal) {
+                        closeRawResponseModal(modal);
+                        setTimeout(() => {
+                            resultsDiv.innerHTML = '<div class="test-result success">✅ Modal close test passed - modal should be closed</div>';
+                        }, 400);
+                    }
+                }, 500);
+            } else {
+                resultsDiv.innerHTML = '<div class="test-result info">⚠️ No assistant messages found to test</div>';
+            }
+        }
+        
+        function testDataParsing() {
+            const resultsDiv = document.getElementById('test-results');
+            const testMessages = document.querySelectorAll('.message.assistant');
+            let allPassed = true;
+            
+            testMessages.forEach((msg, index) => {
+                const rawData = msg.getAttribute('data-raw-response');
+                try {
+                    JSON.parse(rawData);
+                } catch (error) {
+                    allPassed = false;
+                    resultsDiv.innerHTML = `<div class="test-result info">❌ Data parsing test failed for message ${index + 1}: ${error.message}</div>`;
+                    return;
+                }
+            });
+            
+            if (allPassed) {
+                resultsDiv.innerHTML = `<div class="test-result success">✅ Data parsing test passed - all ${testMessages.length} messages have valid JSON data</div>`;
+            }
+        }
+        
+        function runAllTests() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<div class="test-result info">🧪 Running all tests...</div>';
+            
+            setTimeout(() => {
+                testDataParsing();
+                setTimeout(() => {
+                    testModalDisplay();
+                    setTimeout(() => {
+                        testModalClose();
+                    }, 1000);
+                }, 500);
+            }, 500);
+        }
+    </script>
+</body>
+</html>

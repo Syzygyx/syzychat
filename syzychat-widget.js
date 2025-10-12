@@ -601,6 +601,129 @@
                     font-size: 13px;
                 }
             }
+            
+            /* Raw Response Modal Styles */
+            .syzychat-raw-modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10001;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+                padding: 20px;
+                box-sizing: border-box;
+            }
+            
+            .syzychat-raw-modal-overlay.show {
+                opacity: 1;
+            }
+            
+            .syzychat-raw-modal-content {
+                background: ${CONFIG.theme === 'dark' ? '#2d2d2d' : '#ffffff'};
+                border-radius: 12px;
+                max-width: 600px;
+                width: 100%;
+                max-height: 80vh;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                transform: scale(0.9);
+                transition: transform 0.3s ease;
+            }
+            
+            .syzychat-raw-modal-overlay.show .syzychat-raw-modal-content {
+                transform: scale(1);
+            }
+            
+            .syzychat-raw-modal-header {
+                padding: 20px;
+                border-bottom: 1px solid ${CONFIG.theme === 'dark' ? '#404040' : '#e0e0e0'};
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            
+            .syzychat-raw-modal-header h3 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: 600;
+                color: ${CONFIG.theme === 'dark' ? '#ffffff' : '#333333'};
+            }
+            
+            .syzychat-raw-modal-close {
+                background: none;
+                border: none;
+                font-size: 28px;
+                color: ${CONFIG.theme === 'dark' ? '#999999' : '#666666'};
+                cursor: pointer;
+                padding: 0;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 4px;
+                transition: all 0.2s ease;
+            }
+            
+            .syzychat-raw-modal-close:hover {
+                background: ${CONFIG.theme === 'dark' ? '#404040' : '#f0f0f0'};
+                color: ${CONFIG.theme === 'dark' ? '#ffffff' : '#333333'};
+            }
+            
+            .syzychat-raw-modal-body {
+                padding: 20px;
+                overflow-y: auto;
+                flex: 1;
+            }
+            
+            .syzychat-raw-modal-body pre {
+                margin: 0;
+                padding: 15px;
+                background: ${CONFIG.theme === 'dark' ? '#1e1e1e' : '#f5f5f5'};
+                border: 1px solid ${CONFIG.theme === 'dark' ? '#404040' : '#e0e0e0'};
+                border-radius: 6px;
+                color: ${CONFIG.theme === 'dark' ? '#e0e0e0' : '#333333'};
+                font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+                font-size: 12px;
+                line-height: 1.5;
+                overflow-x: auto;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+            
+            @media (max-width: 768px) {
+                .syzychat-raw-modal-overlay {
+                    padding: 10px;
+                }
+                
+                .syzychat-raw-modal-content {
+                    max-height: 90vh;
+                }
+                
+                .syzychat-raw-modal-header {
+                    padding: 15px;
+                }
+                
+                .syzychat-raw-modal-header h3 {
+                    font-size: 16px;
+                }
+                
+                .syzychat-raw-modal-body {
+                    padding: 15px;
+                }
+                
+                .syzychat-raw-modal-body pre {
+                    font-size: 11px;
+                    padding: 12px;
+                }
+            }
         `;
         document.head.appendChild(style);
     }
@@ -772,6 +895,133 @@
         document.getElementById('syzychat-close').style.display = 'none';
     }
     
+    // Setup long-press detection for a message element
+    function setupLongPressDetection(element) {
+        let pressTimer = null;
+        let isLongPress = false;
+        
+        // Touch events for mobile
+        element.addEventListener('touchstart', (e) => {
+            isLongPress = false;
+            pressTimer = setTimeout(() => {
+                isLongPress = true;
+                showRawResponse(element);
+            }, 750); // 750ms for long press
+        });
+        
+        element.addEventListener('touchend', () => {
+            clearTimeout(pressTimer);
+        });
+        
+        element.addEventListener('touchmove', () => {
+            clearTimeout(pressTimer);
+        });
+        
+        // Mouse events for desktop
+        element.addEventListener('mousedown', (e) => {
+            isLongPress = false;
+            pressTimer = setTimeout(() => {
+                isLongPress = true;
+                showRawResponse(element);
+            }, 750); // 750ms for long press
+        });
+        
+        element.addEventListener('mouseup', () => {
+            clearTimeout(pressTimer);
+        });
+        
+        element.addEventListener('mouseleave', () => {
+            clearTimeout(pressTimer);
+        });
+        
+        // Prevent context menu on long press
+        element.addEventListener('contextmenu', (e) => {
+            if (isLongPress) {
+                e.preventDefault();
+            }
+        });
+    }
+    
+    // Show raw response modal
+    function showRawResponse(messageElement) {
+        const rawResponseData = messageElement.getAttribute('data-raw-response');
+        if (!rawResponseData) return;
+        
+        let rawResponse;
+        try {
+            rawResponse = JSON.parse(rawResponseData);
+        } catch (error) {
+            console.error('Error parsing raw response:', error);
+            return;
+        }
+        
+        // Create modal overlay
+        const modalOverlay = document.createElement('div');
+        modalOverlay.className = 'syzychat-raw-modal-overlay';
+        
+        // Create modal content
+        const modalContent = document.createElement('div');
+        modalContent.className = 'syzychat-raw-modal-content';
+        
+        // Create modal header
+        const modalHeader = document.createElement('div');
+        modalHeader.className = 'syzychat-raw-modal-header';
+        modalHeader.innerHTML = `
+            <h3>Raw LLM Response</h3>
+            <button class="syzychat-raw-modal-close" aria-label="Close">&times;</button>
+        `;
+        
+        // Create modal body
+        const modalBody = document.createElement('div');
+        modalBody.className = 'syzychat-raw-modal-body';
+        const pre = document.createElement('pre');
+        pre.textContent = JSON.stringify(rawResponse, null, 2);
+        modalBody.appendChild(pre);
+        
+        // Assemble modal
+        modalContent.appendChild(modalHeader);
+        modalContent.appendChild(modalBody);
+        modalOverlay.appendChild(modalContent);
+        document.body.appendChild(modalOverlay);
+        
+        // Animate in
+        setTimeout(() => {
+            modalOverlay.classList.add('show');
+        }, 10);
+        
+        // Close button handler
+        const closeBtn = modalHeader.querySelector('.syzychat-raw-modal-close');
+        closeBtn.addEventListener('click', () => {
+            closeRawResponseModal(modalOverlay);
+        });
+        
+        // Click outside to close
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeRawResponseModal(modalOverlay);
+            }
+        });
+        
+        // Escape key to close
+        const escapeHandler = (e) => {
+            if (e.key === 'Escape') {
+                closeRawResponseModal(modalOverlay);
+                document.removeEventListener('keydown', escapeHandler);
+            }
+        };
+        document.addEventListener('keydown', escapeHandler);
+    }
+    
+    // Close raw response modal
+    function closeRawResponseModal(modalOverlay) {
+        modalOverlay.classList.remove('show');
+        setTimeout(() => {
+            if (modalOverlay.parentNode) {
+                modalOverlay.parentNode.removeChild(modalOverlay);
+            }
+        }, 300);
+    }
+    
     // Send message
     async function sendMessage() {
         const message = inputElement.value.trim();
@@ -815,11 +1065,11 @@
             const data = await response.json();
             
             if (data.error) {
-                addMessage('assistant', `Error: ${data.error}`);
+                addMessage('assistant', `Error: ${data.error}`, data);
             } else if (data.reply) {
-                addMessage('assistant', data.reply);
+                addMessage('assistant', data.reply, data);
             } else {
-                addMessage('assistant', 'No response received.');
+                addMessage('assistant', 'No response received.', data);
             }
             
         } catch (error) {
@@ -833,11 +1083,19 @@
     }
     
     // Add message to chat
-    function addMessage(type, content) {
+    function addMessage(type, content, rawResponse = null) {
         const messageDiv = document.createElement('div');
         messageDiv.className = `syzychat-message ${type}`;
         
         let hasSpecialContent = false;
+        
+        // Store raw response as data attribute for assistant messages
+        if (type === 'assistant' && rawResponse) {
+            messageDiv.setAttribute('data-raw-response', JSON.stringify(rawResponse));
+        } else if (type === 'assistant') {
+            // If no raw response provided, store the content itself
+            messageDiv.setAttribute('data-raw-response', JSON.stringify({ content: content }));
+        }
         
         // Process content for Mermaid diagrams
         if (content.includes('```mermaid')) {
@@ -899,11 +1157,16 @@
             messageDiv.textContent = content;
         }
         
+        // Add long-press detection for assistant messages
+        if (type === 'assistant') {
+            setupLongPressDetection(messageDiv);
+        }
+        
         messagesContainer.appendChild(messageDiv);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
         
         // Store in conversation history
-        conversationHistory.push({ type, content, timestamp: new Date() });
+        conversationHistory.push({ type, content, rawResponse, timestamp: new Date() });
     }
     
     // Public API
