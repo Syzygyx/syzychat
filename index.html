@@ -1180,7 +1180,8 @@ The library supports multiple **integration points** for *maximum flexibility*.`
     E --> F
     F --> G[Chat Interface]`;
             
-            const rendered = chat.processMessage(mermaid, 'mermaid');
+            // Pass .mmd file to enable Mermaid rendering
+            const rendered = chat.processMessage(mermaid, 'mermaid', 'diagram.mmd');
             const output = document.getElementById('mermaidOutput');
             output.innerHTML = '<div style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 10px;"><strong>📊 Input:</strong><pre style="background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto;">' + 
                 mermaid + '</pre></div><div style="background: white; padding: 15px; border-radius: 6px;"><strong>✨ Output:</strong><br><em style="color: #666;">In production, this would be rendered as an interactive diagram using Mermaid.js</em></div>';

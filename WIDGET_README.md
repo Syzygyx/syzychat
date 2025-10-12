@@ -131,18 +131,33 @@ The widget expects a backend API that accepts POST requests at `/api/chat` with 
 
 ## Mermaid Diagram Support
 
-**Important:** Mermaid rendering is now restricted to `.mmd` files only. To render Mermaid diagrams, content must be identified as coming from a `.mmd` file by passing the `sourceFile` parameter.
+**Important:** When using the SyzyChat library directly with file content, Mermaid rendering is now restricted to `.mmd` files only. To render Mermaid diagrams from file content, you must pass the `sourceFile` parameter with a `.mmd` extension.
 
-### File Extension Requirement
-For security and performance reasons, Mermaid diagrams will only render when the source is explicitly a `.mmd` file:
+**Note:** The widget implementation continues to render Mermaid diagrams from chat messages without file restrictions, as widgets work with message content rather than file inputs.
+
+### File Extension Requirement (Library Usage)
+For security and performance reasons when processing file content, Mermaid diagrams will only render when the source is explicitly a `.mmd` file:
 
 ```javascript
-// Will render Mermaid diagrams
+// Will render Mermaid diagrams (file-based usage)
 chat.renderMarkdown(content, 'diagram.mmd');
 
-// Will show warning message
+// Will show warning message (file-based usage)
 chat.renderMarkdown(content, 'document.md');
 chat.renderMarkdown(content); // No source file
+```
+
+### Widget Usage (No File Restriction)
+The widget automatically processes Mermaid diagrams in chat messages without file extension requirements:
+
+```javascript
+// Widget messages render Mermaid automatically
+addMessage('assistant', `
+\`\`\`mermaid
+graph TD
+    A --> B
+\`\`\`
+`);
 ```
 
 ### Example with .mmd File
