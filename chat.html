@@ -515,11 +515,13 @@
             top: 60px;
             right: 20px;
             width: 300px;
+            max-height: calc(100vh - 100px);
             background: #2d2d2d;
             border: 1px solid #555;
             border-radius: 8px;
             z-index: 1000;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
         }
 
         .settings-content {
@@ -886,6 +888,20 @@
                                 <input type="password" id="api-key-input" placeholder="OpenRouter API Key" style="width: 100%; padding: 8px; margin: 5px 0; background: #404040; border: 1px solid #555; color: #e0e0e0; border-radius: 4px;">
                                 <button class="btn btn-primary" onclick="saveApiKey()" style="width: 100%; margin-top: 5px;">Save Key</button>
                             </div>
+                            <div style="margin-top: 20px;">
+                                <h4>System Prompt</h4>
+                                <p style="font-size: 12px; color: #aaa; margin: 5px 0;">Customize the AI's behavior and instructions.</p>
+                                <textarea id="system-prompt-input" placeholder="Enter custom system prompt..." style="width: 100%; height: 150px; padding: 8px; margin: 5px 0; background: #404040; border: 1px solid #555; color: #e0e0e0; border-radius: 4px; font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
+                                <div id="system-prompt-error" style="color: #ff6b6b; font-size: 12px; margin: 5px 0; display: none;"></div>
+                                <div id="system-prompt-success" style="color: #51cf66; font-size: 12px; margin: 5px 0; display: none;"></div>
+                                <div style="display: flex; gap: 5px; margin-top: 5px;">
+                                    <button class="btn btn-primary" onclick="saveSystemPrompt()" style="flex: 1;">Save Prompt</button>
+                                    <button class="btn btn-secondary" onclick="resetSystemPrompt()" style="flex: 1;">Reset to Default</button>
+                                </div>
+                                <div style="font-size: 11px; color: #888; margin-top: 5px;">
+                                    <span id="system-prompt-char-count">0</span> / 10000 characters
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="chat-messages" id="chat-messages"></div>
@@ -939,6 +955,15 @@
                 if (apiKeyInput) {
                     apiKeyInput.value = savedKey;
                 }
+            }
+
+            // Load system prompt
+            loadSystemPrompt();
+            
+            // Add event listener for system prompt character count
+            const systemPromptInput = document.getElementById('system-prompt-input');
+            if (systemPromptInput) {
+                systemPromptInput.addEventListener('input', updateCharCount);
             }
 
             // Close settings panel when clicking outside
@@ -1140,6 +1165,93 @@
                 localStorage.setItem('openrouter_api_key', key);
                 chat.options.openRouterApiKey = key;
                 addSystemMessage('API key saved successfully!');
+            }
+        }
+
+        // Load system prompt
+        function loadSystemPrompt() {
+            const input = document.getElementById('system-prompt-input');
+            if (input && chat) {
+                input.value = chat.getSystemPrompt();
+                updateCharCount();
+            }
+        }
+
+        // Save system prompt
+        function saveSystemPrompt() {
+            const input = document.getElementById('system-prompt-input');
+            const errorDiv = document.getElementById('system-prompt-error');
+            const successDiv = document.getElementById('system-prompt-success');
+            const prompt = input.value;
+            
+            // Clear previous messages
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            if (chat) {
+                const result = chat.setSystemPrompt(prompt);
+                
+                if (result.success) {
+                    successDiv.textContent = result.message;
+                    successDiv.style.display = 'block';
+                    addSystemMessage('System prompt updated successfully!');
+                    
+                    // Hide success message after 3 seconds
+                    setTimeout(() => {
+                        successDiv.style.display = 'none';
+                    }, 3000);
+                } else {
+                    errorDiv.textContent = result.error;
+                    errorDiv.style.display = 'block';
+                }
+            }
+        }
+
+        // Reset system prompt to default
+        function resetSystemPrompt() {
+            const input = document.getElementById('system-prompt-input');
+            const errorDiv = document.getElementById('system-prompt-error');
+            const successDiv = document.getElementById('system-prompt-success');
+            
+            // Clear previous messages
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            if (chat) {
+                const result = chat.resetSystemPrompt();
+                
+                if (result.success) {
+                    input.value = chat.getSystemPrompt();
+                    updateCharCount();
+                    successDiv.textContent = result.message;
+                    successDiv.style.display = 'block';
+                    addSystemMessage('System prompt reset to default!');
+                    
+                    // Hide success message after 3 seconds
+                    setTimeout(() => {
+                        successDiv.style.display = 'none';
+                    }, 3000);
+                }
+            }
+        }
+
+        // Update character count
+        function updateCharCount() {
+            const input = document.getElementById('system-prompt-input');
+            const countSpan = document.getElementById('system-prompt-char-count');
+            
+            if (input && countSpan) {
+                const count = input.value.length;
+                countSpan.textContent = count;
+                
+                // Change color if approaching or exceeding limit
+                if (count > 10000) {
+                    countSpan.style.color = '#ff6b6b';
+                } else if (count > 9000) {
+                    countSpan.style.color = '#ffa94d';
+                } else {
+                    countSpan.style.color = '#888';
+                }
             }
         }
 
