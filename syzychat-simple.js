@@ -654,17 +654,20 @@ class SyzyChat {
    */
   setupResizeListener() {
     let resizeTimer;
+    // Track previous device type
+    let wasMobileDevice = this.isMobileDevice();
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        const wasMobile = this.panelSystem.leftPanelCollapsed && this.isMobileDevice();
         const isNowMobile = this.isMobileDevice();
         
         // If transitioning from desktop to mobile, collapse left panel
-        if (!wasMobile && isNowMobile && !this.panelSystem.leftPanelCollapsed) {
+        if (!wasMobileDevice && isNowMobile && !this.panelSystem.leftPanelCollapsed) {
           console.log('Transitioning to mobile view, collapsing left panel');
           this.toggleLeftPanel();
         }
+        // Update previous device type
+        wasMobileDevice = isNowMobile;
       }, 250);
     });
   }
