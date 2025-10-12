@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat with GoldenLayout Demo</title>
+    
+    <!-- GoldenLayout CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/golden-layout@2.6.0/dist/css/goldenlayout-base.css">
+    <link rel="stylesheet" href="https://unpkg.com/golden-layout@2.6.0/dist/css/themes/goldenlayout-dark-theme.css">
+    
+    <!-- SyzyChat GoldenLayout CSS -->
+    <link rel="stylesheet" href="syzychat-goldenlayout.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border-bottom: 1px solid #333333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ff88, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .demo-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .demo-button {
+            background: #1e1e1e;
+            color: #b0b0b0;
+            border: 1px solid #333333;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .demo-button:hover {
+            border-color: #00ff88;
+            color: #ffffff;
+        }
+        
+        .main-container {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        #syzychat-container {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00ff88;
+            font-size: 1.2rem;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">Loading SyzyChat with GoldenLayout...</div>
+    
+    <div class="header">
+        <h1>SyzyChat with GoldenLayout</h1>
+        <div class="demo-controls">
+            <button class="demo-button" id="addAgentBtn">Add Agent</button>
+            <button class="demo-button" id="addMessageBtn">Add Message</button>
+            <button class="demo-button" id="resetLayoutBtn">Reset Layout</button>
+            <button class="demo-button" id="toggleThemeBtn">Toggle Theme</button>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div id="syzychat-container"></div>
+    </div>
+
+    <!-- GoldenLayout JavaScript -->
+    <script src="https://unpkg.com/golden-layout@2.6.0/dist/goldenlayout.min.js"></script>
+    
+    <!-- SyzyChat with GoldenLayout JavaScript -->
+    <script src="syzychat-goldenlayout.js"></script>
+    
+    <script>
+        // Demo configuration
+        const demoConfig = {
+            container: '#syzychat-container',
+            agents: [
+                {
+                    id: 'f8_agent',
+                    name: 'F8 Multi-Agent',
+                    description: 'Main Formul8 AI assistant',
+                    status: 'active',
+                    active: true
+                },
+                {
+                    id: 'compliance_agent',
+                    name: 'Compliance Agent',
+                    description: 'Cannabis regulations & compliance',
+                    status: 'available',
+                    active: false
+                },
+                {
+                    id: 'formulation_agent',
+                    name: 'Formulation Agent',
+                    description: 'Product formulation & recipes',
+                    status: 'available',
+                    active: false
+                },
+                {
+                    id: 'science_agent',
+                    name: 'Science Agent',
+                    description: 'Cannabis science & research',
+                    status: 'available',
+                    active: false
+                },
+                {
+                    id: 'operations_agent',
+                    name: 'Operations Agent',
+                    description: 'Facility operations & management',
+                    status: 'available',
+                    active: false
+                },
+                {
+                    id: 'marketing_agent',
+                    name: 'Marketing Agent',
+                    description: 'Brand marketing & promotion',
+                    status: 'available',
+                    active: false
+                },
+                {
+                    id: 'patent_agent',
+                    name: 'Patent Agent',
+                    description: 'Intellectual property & patents',
+                    status: 'available',
+                    active: false
+                },
+                {
+                    id: 'sourcing_agent',
+                    name: 'Sourcing Agent',
+                    description: 'Supply chain & sourcing',
+                    status: 'available',
+                    active: false
+                }
+            ],
+            messages: [
+                {
+                    content: 'Welcome to SyzyChat with GoldenLayout! This is a demo of the enhanced chat interface with multi-panel layout support.',
+                    type: 'system',
+                    timestamp: new Date().toISOString(),
+                    agent: 'system'
+                }
+            ],
+            goldenLayout: {
+                settings: {
+                    hasHeaders: true,
+                    constrainDragToContainer: true,
+                    reorderEnabled: true,
+                    selectionEnabled: true,
+                    popoutWholeStack: false,
+                    blockedPopoutsThrowError: true,
+                    closePopoutsOnUnload: true,
+                    showPopoutIcon: true,
+                    showMaximiseIcon: true,
+                    showCloseIcon: true,
+                    responsiveMode: 'onload',
+                    tabOverlapAllowance: 0,
+                    reorderOnTabMenuClick: true,
+                    tabControlOffset: 10
+                }
+            }
+        };
+
+        // Initialize SyzyChat with GoldenLayout
+        let syzychat;
+        
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                console.log('Initializing SyzyChat with GoldenLayout...');
+                
+                // Create SyzyChat instance
+                syzychat = new SyzyChatWithGoldenLayout(demoConfig);
+                
+                // Initialize
+                const success = await syzychat.init();
+                
+                if (success) {
+                    console.log('SyzyChat with GoldenLayout initialized successfully!');
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    // Set up event listeners
+                    setupEventListeners();
+                    setupSyzyChatEvents();
+                    
+                } else {
+                    throw new Error('Failed to initialize SyzyChat with GoldenLayout');
+                }
+                
+            } catch (error) {
+                console.error('Error initializing SyzyChat with GoldenLayout:', error);
+                document.getElementById('loading').textContent = 'Error: Failed to initialize';
+            }
+        });
+
+        // Setup demo event listeners
+        function setupEventListeners() {
+            // Add Agent Button
+            document.getElementById('addAgentBtn').addEventListener('click', () => {
+                const newAgent = {
+                    id: `agent_${Date.now()}`,
+                    name: `New Agent ${Math.floor(Math.random() * 1000)}`,
+                    description: 'A dynamically added agent',
+                    status: 'available',
+                    active: false
+                };
+                
+                syzychat.addAgent(newAgent);
+                console.log('Added new agent:', newAgent);
+            });
+
+            // Add Message Button
+            document.getElementById('addMessageBtn').addEventListener('click', () => {
+                const messages = [
+                    'Hello! This is a test message.',
+                    'How can I help you today?',
+                    'This is a demo of the SyzyChat GoldenLayout integration.',
+                    'You can drag and resize the panels as needed.',
+                    'Try switching between different agents!'
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                syzychat.addMessage(randomMessage, 'agent');
+            });
+
+            // Reset Layout Button
+            document.getElementById('resetLayoutBtn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to reset the layout? This will reload the page.')) {
+                    location.reload();
+                }
+            });
+
+            // Toggle Theme Button
+            document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                console.log('Switched to', newTheme, 'theme');
+            });
+        }
+
+        // Setup SyzyChat event listeners
+        function setupSyzyChatEvents() {
+            // Message events
+            syzychat.on('messageAdded', (message) => {
+                console.log('Message added:', message);
+            });
+
+            syzychat.on('messageSent', (data) => {
+                console.log('Message sent:', data);
+            });
+
+            // Agent events
+            syzychat.on('agentAdded', (agent) => {
+                console.log('Agent added:', agent);
+            });
+
+            syzychat.on('agentRemoved', (data) => {
+                console.log('Agent removed:', data);
+            });
+
+            syzychat.on('agentSwitched', (data) => {
+                console.log('Agent switched to:', data);
+            });
+
+            // Setting events
+            syzychat.on('settingChanged', (data) => {
+                console.log('Setting changed:', data);
+            });
+        }
+
+        // Demo functions
+        function addRandomAgent() {
+            const agentTypes = [
+                { name: 'Research Agent', description: 'Conducts research and analysis' },
+                { name: 'Support Agent', description: 'Provides customer support' },
+                { name: 'Analytics Agent', description: 'Analyzes data and metrics' },
+                { name: 'Content Agent', description: 'Creates and manages content' }
+            ];
+            
+            const randomType = agentTypes[Math.floor(Math.random() * agentTypes.length)];
+            const newAgent = {
+                id: `agent_${Date.now()}`,
+                name: randomType.name,
+                description: randomType.description,
+                status: 'available',
+                active: false
+            };
+            
+            syzychat.addAgent(newAgent);
+        }
+
+        // Auto-add agents every 30 seconds for demo
+        setInterval(() => {
+            if (Math.random() > 0.7) { // 30% chance
+                addRandomAgent();
+            }
+        }, 30000);
+
+        // Auto-add messages every 60 seconds for demo
+        setInterval(() => {
+            if (Math.random() > 0.8) { // 20% chance
+                const messages = [
+                    'This is an automated demo message.',
+                    'The layout is fully functional and responsive.',
+                    'Try dragging the panels to resize them!',
+                    'You can also add new agents and messages.',
+                    'The interface adapts to different screen sizes.'
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                syzychat.addMessage(randomMessage, 'system');
+            }
+        }, 60000);
+    </script>
+</body>
+</html>

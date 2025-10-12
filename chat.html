@@ -4,9 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SyzyChat - Full Chat Application</title>
-    <link rel="stylesheet" href="libs/golden-layout.css">
-    <link rel="stylesheet" href="libs/golden-layout-dark.css">
     <link rel="stylesheet" href="libs/mermaid.min.css">
+    <link rel="stylesheet" href="syzychat-panel.css">
     <style>
         * {
             box-sizing: border-box;
@@ -1051,7 +1050,6 @@
     <div id="layout-container"></div>
 
     <script src="libs/jquery.min.js"></script>
-    <script src="libs/golden-layout.min.js"></script>
     <script src="libs/marked.min.js"></script>
     <script src="libs/mermaid.min.js"></script>
     <script src="https://apis.google.com/js/api.js"></script>
@@ -1065,7 +1063,7 @@
         console.log('SyzyChat Debug Info:', window.SYZYCHAT_DEBUG);
     </script>
     <script src="config.js"></script>
-    <script src="syzychat.js"></script>
+    <script src="syzychat-bundle.js"></script>
     <script>
         // Initialize Mermaid
         if (typeof mermaid !== 'undefined') {
@@ -1085,7 +1083,7 @@
             console.warn('Mermaid library not loaded');
         }
 
-        // Initialize SyzyChat
+        // Initialize SyzyChat with Panel System
         const chat = new SyzyChat({
             enableEmoji: true,
             enableMarkdown: true,
@@ -1093,7 +1091,18 @@
             enableHTML: true,
             enableDarkMode: true,
             darkMode: true,
-            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://sz3rg2p4o6iwft6ruk3icxvoma0uymtw.lambda-url.us-east-1.on.aws'
+            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://sz3rg2p4o6iwft6ruk3icxvoma0uymtw.lambda-url.us-east-1.on.aws',
+            goldenLayoutConfig: {
+                container: document.getElementById('layout-container')
+            },
+            onConversationSwitch: (conversationId) => {
+                console.log('Switched to conversation:', conversationId);
+                // Handle conversation switch
+            },
+            onProjectSwitch: (projectId) => {
+                console.log('Switched to project:', projectId);
+                // Handle project switch
+            }
         });
 
         // Debug API key loading (without exposing the key)
@@ -1110,7 +1119,6 @@
                 await initializeData();
                 
                 await chat.initialize();
-                setupGoldenLayout();
                 setupEventListeners();
                 
                 // Update UI lists
@@ -1134,146 +1142,14 @@
             getConfig: () => currentOAuthConfig
         };
 
-        // Setup GoldenLayout
-        function setupGoldenLayout() {
-            try {
-                const config = {
-                settings: {
-                    hasHeaders: true,
-                    constrainHeadersToContainer: false,
-                    reorderEnabled: true,
-                    selectionEnabled: true,
-                    popoutWholeStack: false,
-                    blockedPopoutsThrowError: false,
-                    closePopoutsOnUnload: true,
-                    showPopoutIcon: true,
-                    showMaximiseIcon: true,
-                    showCloseIcon: true,
-                    responsiveMode: 'always',
-                    tabOverlapAllowance: 0,
-                    reorderOnTabMenuClick: true,
-                    tabControlOffset: 10,
-                    dragProxyOpacity: 0.5,
-                    showDragProxy: true,
-                    enablePopout: true,
-                    enableMaximise: true,
-                    enableMinimise: true
-                },
-                dimensions: {
-                    borderWidth: 5,
-                    borderGrabWidth: 8,
-                    minItemHeight: 50,
-                    minItemWidth: 100,
-                    headerHeight: 30,
-                    dragProxyWidth: 300,
-                    dragProxyHeight: 200
-                },
-                labels: {
-                    close: 'close',
-                    maximise: 'maximise',
-                    minimise: 'minimise',
-                    popout: 'pop out',
-                    popin: 'pop in',
-                    tabDropdown: 'additional tabs'
-                },
-                content: [{
-                    type: 'row',
-                    content: [{
-                        type: 'component',
-                        componentName: 'sidebarPanel',
-                        title: 'Projects & Conversations',
-                        width: 300,
-                        componentState: {},
-                        isClosable: false,
-                        reorderEnabled: false
-                    }, {
-                        type: 'component',
-                        componentName: 'chatPanel',
-                        title: 'SyzyChat',
-                        componentState: {},
-                        isClosable: false,
-                        reorderEnabled: true
-                    }]
-                }]
-            };
-
-            layout = new GoldenLayout(config, '#layout-container');
-            
-            // Register components
-            layout.registerComponent('chatPanel', createChatPanel);
-            layout.registerComponent('sidebarPanel', createSidebarPanel);
-            
-            layout.init();
-            
-            // Add event listeners for better panel control
-            layout.on('itemCreated', function(item) {
-                if (item.isComponent) {
-                    console.log('Component created:', item.config.componentName);
-                }
-            });
-            
-            layout.on('itemDestroyed', function(item) {
-                console.log('Component destroyed:', item.config.componentName);
-            });
-            
-            } catch (error) {
-                console.error('Error setting up GoldenLayout:', error);
-                addSystemMessage(`Layout error: ${error.message}`);
-            }
+        // Setup Panel System (handled by SyzyChat bundle)
+        function setupPanelSystem() {
+            // Panel system is now handled by the SyzyChat bundle
+            // The chat object will automatically initialize the panel system
+            console.log('Panel system initialized by SyzyChat bundle');
         }
 
-        // Create sidebar panel component
-        function createSidebarPanel(container, componentState) {
-            const element = container.getElement();
-            element.html(`
-                <div class="sidebar-panel">
-                    <div class="sidebar-header">
-                        <h3>Projects & Conversations</h3>
-                    </div>
-                    <div class="sidebar-content">
-                        <div class="sync-section">
-                            <div id="sync-status" class="sync-status">
-                                <div class="sync-status disconnected">
-                                    <span class="sync-icon">💾</span>
-                                    <span class="sync-text">Local Storage Only</span>
-                                    <button class="btn-icon" onclick="signInToGoogleDrive()" title="Sign In to Google Drive">☁️</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="projects-section">
-                            <div class="section-header">
-                                <h4>Projects</h4>
-                                <button class="btn btn-primary btn-sm" onclick="createNewProject()">+ Add Project</button>
-                            </div>
-                            <div class="projects-list" id="projects-list">
-                                <div class="project-item active" data-project-id="default">
-                                    <div class="project-name">Default Project</div>
-                                    <div class="project-actions">
-                                        <button class="btn-icon" onclick="editProject('default')" title="Edit Project">✏️</button>
-                                        <button class="btn-icon" onclick="deleteProject('default')" title="Delete Project">🗑️</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="conversations-section">
-                            <div class="section-header">
-                                <h4>Conversations</h4>
-                                <button class="btn btn-primary btn-sm" onclick="createNewConversation()">+ New Chat</button>
-                            </div>
-                            <div class="conversations-list" id="conversations-list">
-                                <div class="conversation-item active" data-conversation-id="conv-1">
-                                    <div class="conversation-name">New Conversation</div>
-                                    <div class="conversation-actions">
-                                        <button class="btn-icon" onclick="renameConversation('conv-1')" title="Rename">✏️</button>
-                                        <button class="btn-icon" onclick="deleteConversation('conv-1')" title="Delete">🗑️</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `);
-        }
+        // Panel components are now handled by the SyzyChat bundle
 
         // Create chat panel component
         function createChatPanel(container, componentState) {
