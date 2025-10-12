@@ -1204,8 +1204,9 @@
   background: #1a1a1a;
   padding: 15px;
   transition: all 0.3s ease;
-  border-radius: 8px;
-  margin: 0 15px 15px 15px;
+  border-radius: 0;
+  margin: 0;
+  width: 100%;
 }
 
 .chat-input-container.drag-over {
@@ -1219,6 +1220,7 @@
   display: flex;
   gap: 10px;
   align-items: flex-end;
+  width: 100%;
 }
 
 .chat-input-wrapper textarea {
