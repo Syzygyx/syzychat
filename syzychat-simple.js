@@ -223,11 +223,9 @@ class SyzyChat {
           <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search">✕</button>
         </div>
         <div class="projects-header">
-          <div class="project-actions">
-            <button class="btn-download-all" onclick="window.syzyChat.downloadAllConversations()" title="Download All">📥</button>
-            <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">+</button>
-            <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
-          </div>
+        <div class="project-actions">
+          <button class="btn-download-all" onclick="window.syzyChat.downloadAllConversations()" title="Download All">📥</button>
+        </div>
         </div>
         <div class="projects-list" id="projects-list">
           <!-- Projects will be rendered here -->
