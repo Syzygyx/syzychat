@@ -24,6 +24,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Electronic Schematics** - Generate and view circuit diagrams from text descriptions
 - **Molecular Visualization** - Render molecular structures from SMILES, InChI, and molecular formulas
 - **HTML Rendering** - Safely render HTML content
+- **Raw Response Viewer** - Long-press on LLM responses to view raw API response data (including usage stats, model info, etc.)
 
 ## Installation
 
@@ -949,6 +950,73 @@ The backend provides these endpoints:
 - Filenames are sanitized to prevent directory traversal
 - Files are organized by project ID
 - All uploads are stored securely on the server
+
+## Raw Response Viewer
+
+The Raw Response Viewer feature allows users to inspect the complete LLM API response data by long-pressing on assistant messages. This is useful for debugging, monitoring usage, and understanding the full context of AI responses.
+
+### How It Works
+
+**Desktop:**
+- Click and hold on any assistant message for 750ms
+- A modal will appear showing the raw JSON response data
+
+**Mobile:**
+- Touch and hold on any assistant message for 750ms
+- A modal will appear showing the raw JSON response data
+
+**Dismissing the Modal:**
+- Click the × button in the modal header
+- Click outside the modal
+- Press the Escape key
+
+### What Data Is Shown
+
+The raw response typically includes:
+- **Content**: The actual message text
+- **Model**: The AI model used (e.g., "gpt-3.5-turbo")
+- **Usage**: Token counts (prompt_tokens, completion_tokens, total_tokens)
+- **Timestamp**: When the response was received
+- **Error Information**: If applicable, error messages and status codes
+
+### Example Usage
+
+```javascript
+// When adding messages, pass the raw response data
+addMessage('assistant', 'Hello! How can I help?', {
+    reply: 'Hello! How can I help?',
+    model: 'openai/gpt-3.5-turbo',
+    usage: {
+        prompt_tokens: 10,
+        completion_tokens: 15,
+        total_tokens: 25
+    },
+    timestamp: new Date().toISOString()
+});
+```
+
+### Testing
+
+A comprehensive test page is available at `test-long-press.html` that demonstrates:
+- Simple responses with basic data
+- Complex responses with usage statistics
+- Error responses
+- Cross-device compatibility (mobile and desktop)
+
+### Browser Compatibility
+
+The long-press feature works on:
+- **Desktop**: All modern browsers with mouse support
+- **Mobile**: iOS Safari, Chrome, Firefox, and other touch-enabled browsers
+- **Tablets**: Full touch support with proper event handling
+
+### Implementation Details
+
+The feature uses a combination of:
+- Touch events (`touchstart`, `touchend`, `touchmove`) for mobile devices
+- Mouse events (`mousedown`, `mouseup`, `mouseleave`) for desktop
+- A 750ms timer to distinguish between regular taps/clicks and long presses
+- Context menu prevention during long press to avoid interference
 
 ## Demo
 

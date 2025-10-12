@@ -696,6 +696,129 @@
                 font-size: 16px !important;
             }
         }
+        
+        /* Raw Response Modal Styles */
+        .raw-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .raw-modal-overlay.show {
+            opacity: 1;
+        }
+        
+        .raw-modal-content {
+            background: #2d2d2d;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .raw-modal-overlay.show .raw-modal-content {
+            transform: scale(1);
+        }
+        
+        .raw-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #404040;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .raw-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .raw-modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .raw-modal-close:hover {
+            background: #404040;
+            color: #ffffff;
+        }
+        
+        .raw-modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .raw-modal-body pre {
+            margin: 0;
+            padding: 15px;
+            background: #1e1e1e;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        @media (max-width: 768px) {
+            .raw-modal-overlay {
+                padding: 10px;
+            }
+            
+            .raw-modal-content {
+                max-height: 90vh;
+            }
+            
+            .raw-modal-header {
+                padding: 15px;
+            }
+            
+            .raw-modal-header h3 {
+                font-size: 16px;
+            }
+            
+            .raw-modal-body {
+                padding: 15px;
+            }
+            
+            .raw-modal-body pre {
+                font-size: 11px;
+                padding: 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -998,11 +1121,11 @@
                         console.log('Backend response data:', data);
                         
                         if (data.error) {
-                            addMessage('system', `API Error: ${data.error}`);
+                            addMessage('system', `API Error: ${data.error}`, data);
                         } else if (data.reply) {
-                            addMessage('assistant', data.reply);
+                            addMessage('assistant', data.reply, data);
                         } else {
-                            addMessage('assistant', 'Received response from backend but no message content.');
+                            addMessage('assistant', 'Received response from backend but no message content.', data);
                         }
                     } catch (apiError) {
                         console.error('Backend API Error:', apiError);
@@ -1023,9 +1146,9 @@
                         console.log('OpenRouter response:', response);
                         
                         if (response.error) {
-                            addMessage('system', `API Error: ${response.error}`);
+                            addMessage('system', `API Error: ${response.error}`, response);
                         } else {
-                            addMessage('assistant', response.message);
+                            addMessage('assistant', response.message, response);
                         }
                     } catch (apiError) {
                         console.error('API Error:', apiError);
@@ -1051,13 +1174,148 @@
             }
         }
 
+        // Setup long-press detection for a message element
+        function setupLongPressDetection(element) {
+            let pressTimer = null;
+            let isLongPress = false;
+            
+            // Touch events for mobile
+            element.addEventListener('touchstart', (e) => {
+                isLongPress = false;
+                pressTimer = setTimeout(() => {
+                    isLongPress = true;
+                    showRawResponse(element);
+                }, 750); // 750ms for long press
+            });
+            
+            element.addEventListener('touchend', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            element.addEventListener('touchmove', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            // Mouse events for desktop
+            element.addEventListener('mousedown', (e) => {
+                isLongPress = false;
+                pressTimer = setTimeout(() => {
+                    isLongPress = true;
+                    showRawResponse(element);
+                }, 750); // 750ms for long press
+            });
+            
+            element.addEventListener('mouseup', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            element.addEventListener('mouseleave', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            // Prevent context menu on long press
+            element.addEventListener('contextmenu', (e) => {
+                if (isLongPress) {
+                    e.preventDefault();
+                }
+            });
+        }
+        
+        // Show raw response modal
+        function showRawResponse(messageElement) {
+            const rawResponseData = messageElement.getAttribute('data-raw-response');
+            if (!rawResponseData) return;
+            
+            let rawResponse;
+            try {
+                rawResponse = JSON.parse(rawResponseData);
+            } catch (error) {
+                console.error('Error parsing raw response:', error);
+                return;
+            }
+            
+            // Create modal overlay
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'raw-modal-overlay';
+            
+            // Create modal content
+            const modalContent = document.createElement('div');
+            modalContent.className = 'raw-modal-content';
+            
+            // Create modal header
+            const modalHeader = document.createElement('div');
+            modalHeader.className = 'raw-modal-header';
+            modalHeader.innerHTML = `
+                <h3>Raw LLM Response</h3>
+                <button class="raw-modal-close" aria-label="Close">&times;</button>
+            `;
+            
+            // Create modal body
+            const modalBody = document.createElement('div');
+            modalBody.className = 'raw-modal-body';
+            const pre = document.createElement('pre');
+            pre.textContent = JSON.stringify(rawResponse, null, 2);
+            modalBody.appendChild(pre);
+            
+            // Assemble modal
+            modalContent.appendChild(modalHeader);
+            modalContent.appendChild(modalBody);
+            modalOverlay.appendChild(modalContent);
+            document.body.appendChild(modalOverlay);
+            
+            // Animate in
+            setTimeout(() => {
+                modalOverlay.classList.add('show');
+            }, 10);
+            
+            // Close button handler
+            const closeBtn = modalHeader.querySelector('.raw-modal-close');
+            closeBtn.addEventListener('click', () => {
+                closeRawResponseModal(modalOverlay);
+            });
+            
+            // Click outside to close
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    closeRawResponseModal(modalOverlay);
+                }
+            });
+            
+            // Escape key to close
+            const escapeHandler = (e) => {
+                if (e.key === 'Escape') {
+                    closeRawResponseModal(modalOverlay);
+                    document.removeEventListener('keydown', escapeHandler);
+                }
+            };
+            document.addEventListener('keydown', escapeHandler);
+        }
+        
+        // Close raw response modal
+        function closeRawResponseModal(modalOverlay) {
+            modalOverlay.classList.remove('show');
+            setTimeout(() => {
+                if (modalOverlay.parentNode) {
+                    modalOverlay.parentNode.removeChild(modalOverlay);
+                }
+            }, 300);
+        }
+        
         // Add message to chat
-        function addMessage(type, content) {
+        function addMessage(type, content, rawResponse = null) {
             const messagesContainer = document.getElementById('chat-messages');
             if (!messagesContainer) return;
 
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${type}`;
+
+            // Store raw response as data attribute for assistant messages
+            if (type === 'assistant' && rawResponse) {
+                messageDiv.setAttribute('data-raw-response', JSON.stringify(rawResponse));
+            } else if (type === 'assistant') {
+                // If no raw response provided, store the content itself
+                messageDiv.setAttribute('data-raw-response', JSON.stringify({ content: content }));
+            }
 
             if (type === 'assistant' && chat.options.enableMarkdown) {
                 // Render markdown for assistant messages
@@ -1071,11 +1329,16 @@
                 messageDiv.textContent = content;
             }
 
+            // Add long-press detection for assistant messages
+            if (type === 'assistant') {
+                setupLongPressDetection(messageDiv);
+            }
+
             messagesContainer.appendChild(messageDiv);
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
             // Store in conversation history
-            currentConversation.push({ type, content, timestamp: new Date() });
+            currentConversation.push({ type, content, rawResponse, timestamp: new Date() });
         }
 
         // Add system message
