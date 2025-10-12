@@ -411,64 +411,44 @@ class SyzyChat {
     // Clear existing list
     projectsList.innerHTML = '';
 
-    // Prepare data for List.js
-    const projectsData = [];
     if (this.panelSystem.projects.size > 0) {
-      for (const [projectId, project] of this.panelSystem.projects) {
-        const isActive = projectId === this.panelSystem.currentProject;
-        const conversationCount = project.conversations ? project.conversations.length : 0;
-        const fileCount = project.files ? project.files.length : 0;
-        
-        projectsData.push({
-          id: projectId,
-          name: project.name,
-          conversationCount: conversationCount,
-          fileCount: fileCount,
-          isActive: isActive
-        });
-      }
-    }
-
-    // Create HTML structure for List.js
-    projectsList.innerHTML = `
-      <div class="list" id="projects-list-js">
-        <div class="list-container">
-          ${projectsData.length > 0 ? projectsData.map(project => `
-            <div class="list-item project-item ${project.isActive ? 'active' : ''}" 
-                 data-project-id="${project.id}"
-                 onclick="window.syzyChat.switchProject('${project.id}')"
-                 oncontextmenu="window.syzyChat.showProjectContextMenu(event, '${project.id}')">
-              <span class="item-icon">📁</span>
-              <span class="item-name" data-name="${project.name}">${project.name}</span>
-              <span class="item-meta">${project.conversationCount} chats, ${project.fileCount} files</span>
-            </div>
-          `).join('') : `
-            <div class="list-item empty-state">
-              <span class="item-icon">📁</span>
-              <span class="item-name">No projects yet</span>
-              <span class="item-meta">Create a project to get started</span>
-            </div>
-          `}
+      // Create simple HTML collapsible list
+      projectsList.innerHTML = `
+        <details class="projects-details" open>
+          <summary class="projects-summary">
+            <span class="summary-icon">📁</span>
+            <span class="summary-text">Projects</span>
+            <span class="summary-count">${this.panelSystem.projects.size}</span>
+          </summary>
+          <ul class="projects-ul">
+            ${Array.from(this.panelSystem.projects.values()).map(project => {
+              const isActive = project.id === this.panelSystem.currentProject;
+              const conversationCount = project.conversations ? project.conversations.length : 0;
+              const fileCount = project.files ? project.files.length : 0;
+              
+              return `
+                <li class="project-li ${isActive ? 'active' : ''}" 
+                    data-project-id="${project.id}"
+                    onclick="window.syzyChat.switchProject('${project.id}')"
+                    oncontextmenu="window.syzyChat.showProjectContextMenu(event, '${project.id}')">
+                  <span class="project-icon">📁</span>
+                  <span class="project-name">${project.name}</span>
+                  <span class="project-meta">${conversationCount} chats, ${fileCount} files</span>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        </details>
+      `;
+    } else {
+      // Empty state
+      projectsList.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">📁</span>
+          <span class="empty-text">No projects yet</span>
+          <span class="empty-meta">Create a project to get started</span>
         </div>
-      </div>
-    `;
-
-    // Initialize List.js if available
-    if (typeof List !== 'undefined') {
-      try {
-        // Destroy existing list if it exists
-        if (this.projectsList) {
-          this.projectsList.destroy();
-        }
-        
-        this.projectsList = new List('projects-list-js', {
-          valueNames: ['item-name'],
-          searchClass: 'conversation-search'
-        });
-        console.log('List.js initialized for projects');
-      } catch (error) {
-        console.log('List.js initialization failed:', error);
-      }
+      `;
     }
 
     console.log('Projects list rendered:', this.panelSystem.projects.size, 'projects');
