@@ -131,17 +131,34 @@ The widget expects a backend API that accepts POST requests at `/api/chat` with 
 
 ## Mermaid Diagram Support
 
-The widget automatically detects and renders Mermaid diagrams. When the AI responds with Mermaid syntax, it will be automatically rendered as a visual diagram.
+**Important:** Mermaid rendering is now restricted to `.mmd` files only. To render Mermaid diagrams, content must be identified as coming from a `.mmd` file by passing the `sourceFile` parameter.
 
-### Example AI Response
+### File Extension Requirement
+For security and performance reasons, Mermaid diagrams will only render when the source is explicitly a `.mmd` file:
+
+```javascript
+// Will render Mermaid diagrams
+chat.renderMarkdown(content, 'diagram.mmd');
+
+// Will show warning message
+chat.renderMarkdown(content, 'document.md');
+chat.renderMarkdown(content); // No source file
 ```
+
+### Example with .mmd File
+```javascript
+const content = `
 Here's a flowchart showing the process:
 
-```mermaid
+\`\`\`mermaid
 flowchart LR
     A[Start] --> B[Process]
     B --> C[End]
-```
+\`\`\`
+`;
+
+// Specify .mmd file to enable rendering
+chat.renderMarkdown(content, 'flowchart.mmd');
 ```
 
 This will be automatically rendered as a visual flowchart in the chat.
@@ -240,6 +257,7 @@ A test page is available at `test-mobile-widget.html` to verify mobile functiona
 ### Mermaid Diagrams Not Rendering
 1. Include Mermaid.js in your page: `<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>`
 2. Initialize Mermaid: `mermaid.initialize({ startOnLoad: true });`
+3. **Ensure content source is a .mmd file**: Pass the `sourceFile` parameter with a `.mmd` extension when rendering
 
 ### Mobile Input Field Issues (iOS Safari)
 If the input field is hidden by the browser navigation bar:

@@ -61,19 +61,26 @@ This implementation adds comprehensive Mermaid diagram rendering support to Syzy
 
 ## Features Implemented
 
+### ✅ File Extension Restriction
+**NEW:** Mermaid rendering is now restricted to `.mmd` files only. This prevents inappropriate or excessive Mermaid rendering in other file types.
+- Only files with `.mmd` extension will have Mermaid diagrams rendered
+- Other file types (`.md`, `.txt`, etc.) will display a warning message instead
+- Both `renderMarkdown()` and `renderMermaid()` now accept an optional `sourceFile` parameter
+
 ### ✅ Automatic Mermaid Detection in Markdown
-Mermaid code blocks (```mermaid) are automatically detected and rendered when using `renderMarkdown()`.
+Mermaid code blocks (```mermaid) are automatically detected in `.mmd` files when using `renderMarkdown()`.
 
 ### ✅ Modern Mermaid API
 Updated to use `mermaid.run()` instead of deprecated `mermaid.init()` for better performance and reliability.
 
 ### ✅ Multiple Diagram Support
-Handles multiple Mermaid diagrams in a single message correctly.
+Handles multiple Mermaid diagrams in a single message correctly (in `.mmd` files).
 
 ### ✅ Comprehensive Error Handling
 - Catches and displays user-friendly error messages
 - Logs detailed error information to console for debugging
 - Shows original diagram code along with error messages
+- Shows warning when attempting to render Mermaid in non-.mmd files
 
 ### ✅ Dark Mode Support
 - Properly styled for dark theme with custom colors
@@ -108,14 +115,14 @@ Handles multiple Mermaid diagrams in a single message correctly.
 
 ## Usage Examples
 
-### In Chat Messages
+### In Chat Messages (with .mmd files)
 ```javascript
 const chat = new SyzyChat({ 
     enableMarkdown: true, 
     enableMermaid: true 
 });
 
-// Send a message with embedded Mermaid diagram
+// Send a message with embedded Mermaid diagram from a .mmd file
 const message = `
 Here's the system architecture:
 
@@ -130,19 +137,32 @@ graph LR
 This shows the data flow.
 `;
 
-const rendered = chat.renderMarkdown(message);
+// IMPORTANT: Must specify sourceFile with .mmd extension
+const rendered = chat.renderMarkdown(message, 'architecture.mmd');
 // Diagram will be automatically detected and rendered!
 ```
 
-### Direct Diagram Rendering
+### Direct Diagram Rendering (with .mmd files)
 ```javascript
+// Must specify sourceFile with .mmd extension
 const diagram = chat.renderMermaid(`
 sequenceDiagram
     User->>App: Request
     App->>Server: API Call
     Server-->>App: Response
     App-->>User: Display
-`);
+`, 'diagram.mmd');
+```
+
+### Non-.mmd Files (will show warning)
+```javascript
+// This will display a warning instead of rendering
+const rendered = chat.renderMarkdown(message, 'document.md');
+// Shows: "⚠️ Mermaid rendering is only supported for .mmd files..."
+
+// This will also show a warning
+const rendered = chat.renderMarkdown(message); // No sourceFile
+// Shows: "⚠️ Mermaid rendering is only supported for .mmd files..."
 ```
 
 ### In Widget Messages
@@ -203,9 +223,10 @@ const chat = new SyzyChat({
 
 ## Known Limitations
 
-1. **CDN Dependencies**: widget.html loads Mermaid from CDN, which may be blocked in some environments
-2. **Render Timing**: Small delay (100ms) required for DOM to be ready before rendering
-3. **Large Diagrams**: Very complex diagrams may take longer to render
+1. **File Extension Requirement**: Mermaid diagrams will only render for `.mmd` files. Other file types will display a warning message.
+2. **CDN Dependencies**: widget.html loads Mermaid from CDN, which may be blocked in some environments
+3. **Render Timing**: Small delay (100ms) required for DOM to be ready before rendering
+4. **Large Diagrams**: Very complex diagrams may take longer to render
 
 ## Future Enhancements
 
