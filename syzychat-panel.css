@@ -622,14 +622,95 @@
   color: #4a9eff;
 }
 
-/* Project Selector Styling */
-.project-selector {
+/* Projects Header Styling */
+.projects-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
   padding: 12px 15px;
   border-bottom: 1px solid #333;
   background: #1e1e1e;
+}
+
+.projects-header h4 {
+  margin: 0;
+  font-size: 14px;
+  color: #888;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Projects List Styling */
+.projects-list {
+  max-height: 150px;
+  overflow-y: auto;
+  border-bottom: 1px solid #333;
+}
+
+/* Conversations List Styling */
+.conversations-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* List Item Styling */
+.list-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 15px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid #2a2a2a;
+  position: relative;
+}
+
+.list-item:hover {
+  background: #333;
+}
+
+.list-item.active {
+  background: #2a4a2d;
+  border-left: 3px solid #4a9eff;
+}
+
+.list-item.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+.item-icon {
+  margin-right: 10px;
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+}
+
+.item-name {
+  flex: 1;
+  font-size: 14px;
+  color: #e0e0e0;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-meta {
+  font-size: 11px;
+  color: #888;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.conversation-file {
+  padding-left: 35px;
+  background: #1a1a1a;
+  border-left: 2px solid #444;
+}
+
+.conversation-file:hover {
+  background: #2a2a2a;
 }
 
 .project-actions {

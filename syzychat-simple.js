@@ -107,7 +107,7 @@ class SyzyChat {
       initialized: true,
       projects: new Map(),
       conversations: new Map(),
-      files: new Map(),
+      files: new Map(), // Global file storage
       documents: new Map(),
       currentProject: 'default',
       currentConversation: 'conv-1',
@@ -116,10 +116,6 @@ class SyzyChat {
       leftPanelWidth: 300,
       rightPanelWidth: 300,
       searchQuery: '', // For conversation search
-      directories: {
-        files: { expanded: true },
-        chats: { expanded: true }
-      },
       rag: {
         enabled: true,
         knowledgeBase: new Map(), // Store knowledge chunks
@@ -225,37 +221,19 @@ class SyzyChat {
           <input type="text" id="conversation-search" placeholder="Search conversations..." oninput="window.syzyChat.searchConversations(this.value)" />
           <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search">✕</button>
         </div>
-        <div class="project-selector">
-          <label for="project-select">Project:</label>
-          <select id="project-select" onchange="window.syzyChat.switchProject(this.value)">
-            <!-- Projects will be populated here -->
-          </select>
+        <div class="projects-header">
+          <h4>Projects</h4>
           <div class="project-actions">
             <button class="btn-download-all" onclick="window.syzyChat.downloadAllConversations()" title="Download All">📥</button>
             <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">+</button>
             <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
           </div>
         </div>
-        <div class="project-directories">
-          <div class="directory-section">
-            <div class="directory-header" onclick="window.syzyChat.toggleDirectory('files')">
-              <span class="directory-triangle">▶</span>
-              <h4>Files</h4>
-              <button class="btn-add-file" onclick="event.stopPropagation(); window.syzyChat.addFile()" title="Add File">+</button>
-            </div>
-            <div class="directory-content" id="files-directory">
-              <!-- Files will be rendered here -->
-            </div>
-          </div>
-          <div class="directory-section">
-            <div class="directory-header" onclick="window.syzyChat.toggleDirectory('chats')">
-              <span class="directory-triangle">▶</span>
-              <h4>Chats</h4>
-            </div>
-            <div class="directory-content" id="chats-directory">
-              <!-- Conversations will be rendered here -->
-            </div>
-          </div>
+        <div class="projects-list" id="projects-list">
+          <!-- Projects will be rendered here -->
+        </div>
+        <div class="conversations-list" id="conversations-list">
+          <!-- Conversations will be rendered here -->
         </div>
       </div>
     `;
@@ -327,36 +305,131 @@ class SyzyChat {
    * Render projects dropdown and directory structure
    */
   renderProjects() {
-    this.renderProjectSelector();
-    this.renderDirectories();
+    this.renderProjectsList();
+    this.renderConversationsList();
   }
 
   /**
-   * Render directory structure (Files and Chats)
+   * Render conversations list with files
    */
-  renderDirectories() {
-    this.renderFilesDirectory();
-    this.renderChatsDirectory();
+  renderConversationsList() {
+    const conversationsList = document.getElementById('conversations-list');
+    if (!conversationsList) {
+      console.log('Conversations list not found');
+      return;
+    }
+
+    const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+    if (!currentProject) return;
+
+    // Get conversations to display (either search results or all conversations)
+    let conversationsToShow;
+    if (this.panelSystem.searchQuery) {
+      // Show search results
+      const searchResults = this.getSearchResults();
+      conversationsToShow = searchResults.filter(conv => conv.projectId === this.panelSystem.currentProject);
+    } else {
+      // Show all conversations for current project
+      conversationsToShow = (currentProject.conversations || [])
+        .map(id => this.panelSystem.conversations.get(id))
+        .filter(conv => conv && !conv.archived);
+    }
+
+    let html = '';
+    
+    // Add project files first
+    const projectFiles = (currentProject.files || [])
+      .map(id => this.panelSystem.files.get(id))
+      .filter(file => file);
+    
+    for (const file of projectFiles) {
+      html += `
+        <div class="list-item file-item" 
+             data-file-id="${file.id || 'unknown'}"
+             draggable="true"
+             ondragstart="window.syzyChat.handleFileDragStart(event, '${file.id || 'unknown'}')"
+             oncontextmenu="window.syzyChat.showFileContextMenu(event, '${file.id || 'unknown'}')">
+          <span class="item-icon">📄</span>
+          <span class="item-name">${file.name}</span>
+          <span class="item-meta">${this.formatFileSize(file.size)}</span>
+        </div>
+      `;
+    }
+    
+    // Add conversations with their files
+    for (const conversation of conversationsToShow) {
+      if (!conversation) continue;
+
+      const isActive = conversation.id === this.panelSystem.currentConversation;
+      
+      html += `
+        <div class="list-item conversation-item ${isActive ? 'active' : ''}" 
+             data-conversation-id="${conversation.id}"
+             draggable="true"
+             ondragstart="window.syzyChat.handleConversationDragStart(event, '${conversation.id}')"
+             ondragend="window.syzyChat.handleDragEnd(event)"
+             oncontextmenu="window.syzyChat.showConversationContextMenu(event, '${conversation.id}')"
+             onclick="window.syzyChat.switchConversation('${conversation.id}')">
+          <span class="item-icon">💬</span>
+          <span class="item-name">${conversation.name}</span>
+          <span class="item-meta">${conversation.messages.length} msgs</span>
+        </div>
+      `;
+      
+      // Add conversation files
+      const conversationFiles = (conversation.files || [])
+        .map(id => this.panelSystem.files.get(id))
+        .filter(file => file);
+      
+      for (const file of conversationFiles) {
+        html += `
+          <div class="list-item file-item conversation-file" 
+               data-file-id="${file.id || 'unknown'}"
+               data-conversation-id="${conversation.id}"
+               draggable="true"
+               ondragstart="window.syzyChat.handleFileDragStart(event, '${file.id || 'unknown'}')"
+               oncontextmenu="window.syzyChat.showFileContextMenu(event, '${file.id || 'unknown'}')">
+            <span class="item-icon">📎</span>
+            <span class="item-name">${file.name}</span>
+            <span class="item-meta">${this.formatFileSize(file.size)}</span>
+          </div>
+        `;
+      }
+    }
+    
+    conversationsList.innerHTML = html;
   }
 
   /**
-   * Render project selector dropdown
+   * Render projects list
    */
-  renderProjectSelector() {
-    const projectSelect = document.getElementById('project-select');
-    if (!projectSelect) {
-      console.log('Project selector not found');
+  renderProjectsList() {
+    const projectsList = document.getElementById('projects-list');
+    if (!projectsList) {
+      console.log('Projects list not found');
       return;
     }
 
     let html = '';
-    for (const [id, project] of this.panelSystem.projects) {
-      const isSelected = id === this.panelSystem.currentProject;
-      html += `<option value="${id}" ${isSelected ? 'selected' : ''}>${project.name}</option>`;
+    for (const [projectId, project] of this.panelSystem.projects) {
+      const isActive = projectId === this.panelSystem.currentProject;
+      const conversationCount = project.conversations ? project.conversations.length : 0;
+      const fileCount = project.files ? project.files.length : 0;
+      
+      html += `
+        <div class="list-item project-item ${isActive ? 'active' : ''}" 
+             data-project-id="${projectId}"
+             onclick="window.syzyChat.switchProject('${projectId}')"
+             oncontextmenu="window.syzyChat.showProjectContextMenu(event, '${projectId}')">
+          <span class="item-icon">📁</span>
+          <span class="item-name">${project.name}</span>
+          <span class="item-meta">${conversationCount} chats, ${fileCount} files</span>
+        </div>
+      `;
     }
     
-    projectSelect.innerHTML = html;
-    console.log('Project selector rendered:', this.panelSystem.projects.size, 'projects');
+    projectsList.innerHTML = html;
+    console.log('Projects list rendered:', this.panelSystem.projects.size, 'projects');
   }
 
   /**
@@ -1179,14 +1252,19 @@ Conversation Details:
         uploadedAt: new Date().toISOString()
       };
       
-      // Add file to current project
-      const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
-      if (currentProject) {
-        const fileId = `file-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        this.panelSystem.files.set(fileId, fileData);
-        currentProject.files.push(fileId);
+      // Add file to current conversation
+      const fileId = `file-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      fileData.id = fileId;
+      this.panelSystem.files.set(fileId, fileData);
+      
+      const currentConversation = this.panelSystem.conversations.get(this.panelSystem.currentConversation);
+      if (currentConversation) {
+        if (!currentConversation.files) {
+          currentConversation.files = [];
+        }
+        currentConversation.files.push(fileId);
         this.saveConversationHistory();
-        this.renderDirectories();
+        this.renderConversationsList();
       }
       
       // Add file info to chat
@@ -1226,6 +1304,301 @@ Conversation Details:
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  /**
+   * Handle file drag start
+   */
+  handleFileDragStart(event, fileId) {
+    event.dataTransfer.setData('text/plain', fileId);
+    event.dataTransfer.effectAllowed = 'move';
+    event.target.classList.add('dragging');
+  }
+
+  /**
+   * Handle conversation drag start
+   */
+  handleConversationDragStart(event, conversationId) {
+    event.dataTransfer.setData('text/plain', conversationId);
+    event.dataTransfer.effectAllowed = 'move';
+    event.target.classList.add('dragging');
+  }
+
+  /**
+   * Show file context menu
+   */
+  showFileContextMenu(event, fileId) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    // Remove any existing context menu
+    this.hideContextMenu();
+    
+    const file = this.panelSystem.files.get(fileId);
+    if (!file) return;
+    
+    const contextMenu = document.createElement('div');
+    contextMenu.className = 'context-menu';
+    contextMenu.id = 'file-context-menu';
+    
+    contextMenu.innerHTML = `
+      <div class="context-menu-item" onclick="window.syzyChat.downloadFile('${fileId}')">
+        <span class="context-menu-icon">💾</span>
+        <span class="context-menu-text">Download</span>
+      </div>
+      <div class="context-menu-item" onclick="window.syzyChat.moveFileToProject('${fileId}')">
+        <span class="context-menu-icon">📁</span>
+        <span class="context-menu-text">Move to Project</span>
+      </div>
+      <div class="context-menu-separator"></div>
+      <div class="context-menu-item context-menu-danger" onclick="window.syzyChat.deleteFile('${fileId}')">
+        <span class="context-menu-icon">🗑️</span>
+        <span class="context-menu-text">Delete</span>
+      </div>
+    `;
+    
+    // Position the context menu
+    contextMenu.style.position = 'fixed';
+    contextMenu.style.left = `${event.clientX}px`;
+    contextMenu.style.top = `${event.clientY}px`;
+    contextMenu.style.zIndex = '10000';
+    
+    document.body.appendChild(contextMenu);
+    
+    // Close context menu when clicking outside
+    setTimeout(() => {
+      document.addEventListener('click', this.hideContextMenu.bind(this), { once: true });
+    }, 0);
+  }
+
+  /**
+   * Download file
+   */
+  downloadFile(fileId) {
+    const file = this.panelSystem.files.get(fileId);
+    if (!file) return;
+    
+    const blob = new Blob([file.content], { type: file.type });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    URL.revokeObjectURL(url);
+    this.showToast(`Downloaded: ${file.name}`);
+  }
+
+  /**
+   * Move file to project scope
+   */
+  moveFileToProject(fileId) {
+    const file = this.panelSystem.files.get(fileId);
+    if (!file) return;
+    
+    const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+    if (!currentProject) return;
+    
+    // Remove from conversation if it's there
+    for (const conversation of this.panelSystem.conversations.values()) {
+      if (conversation.files && conversation.files.includes(fileId)) {
+        conversation.files = conversation.files.filter(id => id !== fileId);
+        break;
+      }
+    }
+    
+    // Add to project
+    if (!currentProject.files) {
+      currentProject.files = [];
+    }
+    if (!currentProject.files.includes(fileId)) {
+      currentProject.files.push(fileId);
+    }
+    
+    this.saveConversationHistory();
+    this.renderConversationsList();
+    this.showToast(`Moved "${file.name}" to project scope`);
+  }
+
+  /**
+   * Delete file
+   */
+  deleteFile(fileId) {
+    if (confirm('Are you sure you want to delete this file?')) {
+      const file = this.panelSystem.files.get(fileId);
+      if (!file) return;
+      
+      // Remove from all projects and conversations
+      for (const project of this.panelSystem.projects.values()) {
+        if (project.files) {
+          project.files = project.files.filter(id => id !== fileId);
+        }
+      }
+      
+      for (const conversation of this.panelSystem.conversations.values()) {
+        if (conversation.files) {
+          conversation.files = conversation.files.filter(id => id !== fileId);
+        }
+      }
+      
+      this.panelSystem.files.delete(fileId);
+      this.saveConversationHistory();
+      this.renderConversationsList();
+      this.showToast(`Deleted: ${file.name}`);
+    }
+  }
+
+  /**
+   * Show project context menu
+   */
+  showProjectContextMenu(event, projectId) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    // Remove any existing context menu
+    this.hideContextMenu();
+    
+    const project = this.panelSystem.projects.get(projectId);
+    if (!project) return;
+    
+    const contextMenu = document.createElement('div');
+    contextMenu.className = 'context-menu';
+    contextMenu.id = 'project-context-menu';
+    
+    contextMenu.innerHTML = `
+      <div class="context-menu-item" onclick="window.syzyChat.editProject('${projectId}')">
+        <span class="context-menu-icon">✏️</span>
+        <span class="context-menu-text">Rename</span>
+      </div>
+      <div class="context-menu-item" onclick="window.syzyChat.downloadProject('${projectId}')">
+        <span class="context-menu-icon">💾</span>
+        <span class="context-menu-text">Download All</span>
+      </div>
+      <div class="context-menu-separator"></div>
+      <div class="context-menu-item context-menu-danger" onclick="window.syzyChat.deleteProject('${projectId}')">
+        <span class="context-menu-icon">🗑️</span>
+        <span class="context-menu-text">Delete</span>
+      </div>
+    `;
+    
+    // Position the context menu
+    contextMenu.style.position = 'fixed';
+    contextMenu.style.left = `${event.clientX}px`;
+    contextMenu.style.top = `${event.clientY}px`;
+    contextMenu.style.zIndex = '10000';
+    
+    document.body.appendChild(contextMenu);
+    
+    // Close context menu when clicking outside
+    setTimeout(() => {
+      document.addEventListener('click', this.hideContextMenu.bind(this), { once: true });
+    }, 0);
+  }
+
+  /**
+   * Edit project name
+   */
+  editProject(projectId) {
+    const project = this.panelSystem.projects.get(projectId);
+    if (!project) return;
+    
+    const newName = prompt('Enter new project name:', project.name);
+    if (newName && newName.trim() && newName !== project.name) {
+      project.name = newName.trim();
+      project.lastActivity = Date.now();
+      this.saveConversationHistory();
+      this.renderProjectsList();
+      this.showToast(`Project renamed to "${newName}"`);
+    }
+  }
+
+  /**
+   * Download all conversations and files from project
+   */
+  downloadProject(projectId) {
+    const project = this.panelSystem.projects.get(projectId);
+    if (!project) return;
+    
+    const conversations = (project.conversations || [])
+      .map(id => this.panelSystem.conversations.get(id))
+      .filter(conv => conv);
+    
+    const files = (project.files || [])
+      .map(id => this.panelSystem.files.get(id))
+      .filter(file => file);
+    
+    const downloadData = {
+      project: {
+        id: project.id,
+        name: project.name,
+        createdAt: project.createdAt,
+        lastActivity: project.lastActivity,
+        conversations: conversations.map(conv => ({
+          id: conv.id,
+          name: conv.name,
+          createdAt: conv.createdAt,
+          lastActivity: conv.lastActivity,
+          messages: conv.messages
+        })),
+        files: files.map(file => ({
+          id: file.id,
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          uploadedAt: file.uploadedAt
+        }))
+      },
+      metadata: {
+        exportedAt: new Date().toISOString(),
+        version: '1.0.0',
+        source: 'SyzyChat'
+      }
+    };
+
+    this.downloadJSON(downloadData, `project-${project.name.replace(/[^a-zA-Z0-9]/g, '-')}.json`);
+  }
+
+  /**
+   * Delete project
+   */
+  deleteProject(projectId) {
+    if (confirm('Are you sure you want to delete this project? This will delete all conversations and files in this project.')) {
+      const project = this.panelSystem.projects.get(projectId);
+      if (!project) return;
+      
+      // Don't allow deleting the default project
+      if (projectId === 'default') {
+        this.showToast('Cannot delete the default project');
+        return;
+      }
+      
+      // Delete all conversations in this project
+      for (const conversationId of project.conversations || []) {
+        this.panelSystem.conversations.delete(conversationId);
+      }
+      
+      // Delete all files in this project
+      for (const fileId of project.files || []) {
+        this.panelSystem.files.delete(fileId);
+      }
+      
+      // Delete the project
+      this.panelSystem.projects.delete(projectId);
+      
+      // Switch to default project if this was the current project
+      if (this.panelSystem.currentProject === projectId) {
+        this.panelSystem.currentProject = 'default';
+        this.panelSystem.currentConversation = 'conv-1';
+      }
+      
+      this.saveConversationHistory();
+      this.renderProjectsList();
+      this.renderConversationsList();
+      this.showToast(`Deleted project "${project.name}"`);
+    }
   }
 
   /**
