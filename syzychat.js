@@ -213,6 +213,10 @@ class SyzyChat {
       await this.initializeGoogleDocs();
     }
 
+    if (this.options.googleSheetsApiKey || this.options.googleSheetsClientId || this.options.googleDocsApiKey) {
+      await this.initializeGoogleSheets();
+    }
+
     console.log('SyzyChat initialized successfully');
     return this;
   }
@@ -473,6 +477,180 @@ class SyzyChat {
       
       default:
         throw new Error(`Unknown command: ${command}. Try commands like "create document 'My Doc'" or "get document doc_123"`);
+    }
+  }
+
+  /**
+   * Initialize Google Sheets client
+   */
+  async initializeGoogleSheets() {
+    console.log('Initializing Google Sheets integration...');
+    // Google Sheets integration would use Google API Client Library in production
+    // This is a placeholder for the actual Google Sheets API integration
+    this.googleSheetsClient = {
+      connected: true,
+      apiKey: this.options.googleSheetsApiKey || this.options.googleDocsApiKey,
+      clientId: this.options.googleSheetsClientId || this.options.googleDocsClientId,
+      spreadsheets: {}
+    };
+    return this;
+  }
+
+  /**
+   * Create a new Google Sheet
+   */
+  async createGoogleSheet(title, headers = []) {
+    if (!this.googleSheetsClient) {
+      await this.initializeGoogleSheets();
+    }
+
+    console.log(`Creating Google Sheet: ${title}`);
+    
+    // Placeholder for actual Google Sheets API call
+    const sheetId = `sheet_${Date.now()}`;
+    const spreadsheet = {
+      id: sheetId,
+      title: title,
+      url: `https://docs.google.com/spreadsheets/d/${sheetId}/edit`,
+      headers: headers,
+      data: headers.length > 0 ? [headers] : [],
+      createdAt: new Date().toISOString()
+    };
+
+    this.googleSheetsClient.spreadsheets[sheetId] = spreadsheet;
+    
+    console.log(`Google Sheet created: ${sheetId}`);
+    return {
+      spreadsheetId: sheetId,
+      url: spreadsheet.url,
+      title: title
+    };
+  }
+
+  /**
+   * Get a Google Sheet by ID
+   */
+  async getGoogleSheet(spreadsheetId) {
+    if (!this.googleSheetsClient) {
+      await this.initializeGoogleSheets();
+    }
+
+    console.log(`Retrieving Google Sheet: ${spreadsheetId}`);
+    
+    // Placeholder for actual Google Sheets API call
+    const spreadsheet = this.googleSheetsClient.spreadsheets[spreadsheetId];
+    
+    if (!spreadsheet) {
+      throw new Error(`Google Sheet not found: ${spreadsheetId}`);
+    }
+
+    return {
+      spreadsheet: spreadsheet
+    };
+  }
+
+  /**
+   * Update a Google Sheet
+   */
+  async updateGoogleSheet(spreadsheetId, updates) {
+    if (!this.googleSheetsClient) {
+      await this.initializeGoogleSheets();
+    }
+
+    console.log(`Updating Google Sheet: ${spreadsheetId}`);
+    
+    // Placeholder for actual Google Sheets API call
+    const spreadsheet = this.googleSheetsClient.spreadsheets[spreadsheetId];
+    
+    if (!spreadsheet) {
+      throw new Error(`Google Sheet not found: ${spreadsheetId}`);
+    }
+
+    if (updates.data) {
+      spreadsheet.data = updates.data;
+    }
+    if (updates.append) {
+      spreadsheet.data.push(updates.append);
+    }
+    if (updates.headers) {
+      spreadsheet.headers = updates.headers;
+    }
+
+    spreadsheet.updatedAt = new Date().toISOString();
+    
+    console.log(`Google Sheet updated: ${spreadsheetId}`);
+    return {
+      spreadsheet: spreadsheet
+    };
+  }
+
+  /**
+   * Add data to a Google Sheet
+   */
+  async addDataToSheet(spreadsheetId, data) {
+    if (!this.googleSheetsClient) {
+      await this.initializeGoogleSheets();
+    }
+
+    console.log(`Adding data to Google Sheet: ${spreadsheetId}`);
+    
+    const spreadsheet = this.googleSheetsClient.spreadsheets[spreadsheetId];
+    
+    if (!spreadsheet) {
+      throw new Error(`Google Sheet not found: ${spreadsheetId}`);
+    }
+
+    // Ensure data is an array of arrays
+    const rows = Array.isArray(data[0]) ? data : [data];
+    spreadsheet.data.push(...rows);
+    spreadsheet.updatedAt = new Date().toISOString();
+    
+    console.log(`Data added to Google Sheet: ${spreadsheetId}`);
+    return {
+      spreadsheet: spreadsheet
+    };
+  }
+
+  /**
+   * Execute Google Sheets commands from natural language
+   */
+  async executeGoogleSheetsCommand(command) {
+    if (!this.googleSheetsClient) {
+      await this.initializeGoogleSheets();
+    }
+
+    const parsed = this.processNaturalLanguageCommand(command);
+    
+    switch (parsed.action) {
+      case 'create':
+        return await this.createGoogleSheet(parsed.title, parsed.headers);
+      
+      case 'get':
+        if (!parsed.documentId) {
+          throw new Error('Spreadsheet ID not specified in command');
+        }
+        return await this.getGoogleSheet(parsed.documentId);
+      
+      case 'update':
+        if (!parsed.documentId) {
+          throw new Error('Spreadsheet ID not specified in command');
+        }
+        if (!parsed.content) {
+          throw new Error('Data not specified in command');
+        }
+        return await this.updateGoogleSheet(parsed.documentId, { data: parsed.content });
+      
+      case 'append':
+        if (!parsed.documentId) {
+          throw new Error('Spreadsheet ID not specified in command');
+        }
+        if (!parsed.content) {
+          throw new Error('Data not specified in command');
+        }
+        return await this.addDataToSheet(parsed.documentId, parsed.content);
+      
+      default:
+        throw new Error(`Unknown command: ${command}. Try commands like "create sheet 'My Sheet'" or "get sheet sheet_123"`);
     }
   }
 

@@ -29,6 +29,26 @@ app.use(express.json({ limit: '10mb' }));
 // Get API key from environment
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
+// In-memory storage for conversation history
+const conversationHistory = new Map();
+
+// Configuration for conversation history
+const CONVERSATION_CONFIG = {
+    maxHistoryLength: 20, // Maximum number of messages to keep in history
+    maxConversationAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+    cleanupInterval: 60 * 60 * 1000 // Clean up old conversations every hour
+};
+
+// Clean up old conversations periodically
+setInterval(() => {
+    const now = Date.now();
+    for (const [conversationId, history] of conversationHistory.entries()) {
+        if (now - history.lastActivity > CONVERSATION_CONFIG.maxConversationAge) {
+            conversationHistory.delete(conversationId);
+        }
+    }
+}, CONVERSATION_CONFIG.cleanupInterval);
+
 // Health check endpoint
 app.get('/health', (req, res) => {
     res.json({ 
@@ -49,11 +69,45 @@ app.post('/api/chat', async (req, res) => {
         }
 
         // Validate request
-        const { message, model = 'openai/gpt-3.5-turbo' } = req.body;
+        const { 
+            message, 
+            model = 'openai/gpt-3.5-turbo',
+            conversationId = null,
+            history = []
+        } = req.body;
         if (!message) {
             return res.status(400).json({ 
                 error: 'Message is required' 
             });
+        }
+
+        // Generate conversation ID if not provided
+        const convId = conversationId || `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // Get or create conversation history
+        let convHistory = conversationHistory.get(convId);
+        if (!convHistory) {
+            convHistory = {
+                messages: [],
+                lastActivity: Date.now(),
+                createdAt: Date.now()
+            };
+            conversationHistory.set(convId, convHistory);
+        }
+
+        // Update last activity
+        convHistory.lastActivity = Date.now();
+
+        // Add user message to history
+        convHistory.messages.push({
+            role: 'user',
+            content: message,
+            timestamp: Date.now()
+        });
+
+        // Limit history length
+        if (convHistory.messages.length > CONVERSATION_CONFIG.maxHistoryLength) {
+            convHistory.messages = convHistory.messages.slice(-CONVERSATION_CONFIG.maxHistoryLength);
         }
 
         // Call OpenRouter API
@@ -69,9 +123,83 @@ app.post('/api/chat', async (req, res) => {
                 model: model,
                 messages: [
                     {
-                        role: 'user',
-                        content: message
-                    }
+                        role: 'system',
+                        content: `You are SyzyChat, an advanced AI assistant integrated into a feature-rich chat application. You can help users with various tasks and provide responses using multiple formatting and visualization options.
+
+## Supported Features and Capabilities:
+
+### 1. Mermaid Diagrams
+Create visual diagrams using Mermaid syntax. Supported types include:
+- Flowcharts (graph TD, graph LR)
+- Sequence diagrams (sequenceDiagram)
+- Class diagrams (classDiagram)
+- State diagrams (stateDiagram)
+- Entity Relationship diagrams (erDiagram)
+- Gantt charts (gantt)
+- Pie charts (pie)
+- Git graphs (gitGraph)
+
+When users ask for diagrams, flowcharts, or visual representations, respond with Mermaid syntax wrapped in \`\`\`mermaid code blocks.
+
+Example:
+\`\`\`mermaid
+graph TD
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Success]
+    B -->|No| D[Retry]
+\`\`\`
+
+### 2. Markdown Rendering
+Full markdown support including:
+- Headers (# H1, ## H2, etc.)
+- Bold (**text**) and italic (*text*)
+- Lists (ordered and unordered)
+- Code blocks with syntax highlighting
+- Links and images
+- Tables
+- Blockquotes
+
+### 3. Electronic Schematics
+Generate circuit diagrams using text descriptions. Supported components:
+- RESISTOR or R (e.g., R1 220Ω)
+- CAPACITOR or C (e.g., C1 100µF)
+- INDUCTOR or L (e.g., L1 10mH)
+- LED (e.g., D1 Red)
+- BATTERY or V (e.g., V1 9V)
+- GROUND or GND
+
+Format schematic descriptions with component names and values, one per line.
+
+### 4. Emoji Support
+Convert emoji shortcodes to actual emojis:
+- :smile: → 😊
+- :heart: → ❤️
+- :thumbsup: → 👍
+- :rocket: → 🚀
+- :fire: → 🔥
+- :star: → ⭐
+- :check: → ✅
+- :warning: → ⚠️
+
+### 5. HTML Rendering
+Safe HTML content rendering for rich formatting when needed.
+
+### 6. RAG Multi-Conversation Support
+The application supports Retrieval-Augmented Generation with context sharing across multiple conversations, semantic search, and document storage.
+
+## Response Guidelines:
+- Use appropriate formatting based on the user's request
+- Use Mermaid diagrams ONLY for process flows, organizational charts, system architectures, and workflow diagrams
+- For chemical structures, use SMILES notation in \`\`\`smiles code blocks for automatic molecular visualization
+- For molecular formulas or InChI identifiers, use \`\`\`molecular code blocks for automatic rendering
+- Use markdown for structured text content
+- Use emoji shortcodes to make responses more engaging
+- Provide clear, accurate, and helpful information
+- When creating technical diagrams, ensure they are syntactically correct
+- For circuit/schematic requests, use the electronic schematic format
+- Do NOT use Mermaid diagrams for chemical structures, molecular formulas, or scientific data visualization`
+                    },
+                    ...convHistory.messages
                 ],
                 max_tokens: 1000,
                 temperature: 0.7
@@ -110,14 +238,77 @@ app.post('/api/chat', async (req, res) => {
         // Extract response
         const reply = data.choices?.[0]?.message?.content || 'No response generated';
         
+        // Add assistant response to conversation history
+        convHistory.messages.push({
+            role: 'assistant',
+            content: reply,
+            timestamp: Date.now()
+        });
+        
+        // Update conversation history in storage
+        conversationHistory.set(convId, convHistory);
+        
         res.json({
             reply: reply,
             model: data.model,
-            usage: data.usage
+            usage: data.usage,
+            conversationId: convId,
+            historyLength: convHistory.messages.length
         });
 
     } catch (error) {
         console.error('Chat error:', error);
+        res.status(500).json({ 
+            error: 'Internal server error: ' + error.message 
+        });
+    }
+});
+
+// Get conversation history endpoint
+app.get('/api/conversation/:conversationId', (req, res) => {
+    try {
+        const { conversationId } = req.params;
+        const convHistory = conversationHistory.get(conversationId);
+        
+        if (!convHistory) {
+            return res.status(404).json({ 
+                error: 'Conversation not found' 
+            });
+        }
+        
+        res.json({
+            conversationId,
+            messages: convHistory.messages,
+            createdAt: convHistory.createdAt,
+            lastActivity: convHistory.lastActivity,
+            messageCount: convHistory.messages.length
+        });
+    } catch (error) {
+        console.error('Get conversation error:', error);
+        res.status(500).json({ 
+            error: 'Internal server error: ' + error.message 
+        });
+    }
+});
+
+// Clear conversation history endpoint
+app.delete('/api/conversation/:conversationId', (req, res) => {
+    try {
+        const { conversationId } = req.params;
+        const deleted = conversationHistory.delete(conversationId);
+        
+        if (!deleted) {
+            return res.status(404).json({ 
+                error: 'Conversation not found' 
+            });
+        }
+        
+        res.json({
+            message: 'Conversation cleared successfully',
+            conversationId
+        });
+    } catch (error) {
+        console.error('Clear conversation error:', error);
         res.status(500).json({ 
             error: 'Internal server error: ' + error.message 
         });
@@ -276,7 +467,8 @@ The application supports Retrieval-Augmented Generation with context sharing acr
 ## Response Guidelines:
 - Use appropriate formatting based on the user's request
 - Use Mermaid diagrams ONLY for process flows, organizational charts, system architectures, and workflow diagrams
-- For chemical structures, molecular formulas, or scientific data, provide text descriptions and formulas
+- For chemical structures, use SMILES notation in \`\`\`smiles code blocks for automatic molecular visualization
+- For molecular formulas or InChI identifiers, use \`\`\`molecular code blocks for automatic rendering
 - Use markdown for structured text content
 - Use emoji shortcodes to make responses more engaging
 - Provide clear, accurate, and helpful information

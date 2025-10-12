@@ -521,6 +521,69 @@
             z-index: 1000;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
         }
+        
+        .system-prompt-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 800px;
+            height: 70%;
+            background: #2d2d2d;
+            border: 1px solid #555;
+            border-radius: 8px;
+            z-index: 2000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .system-prompt-header {
+            padding: 15px 20px;
+            background: #404040;
+            border-bottom: 1px solid #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .system-prompt-header h3 {
+            margin: 0;
+            color: #e0e0e0;
+        }
+        
+        .system-prompt-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .system-prompt-content {
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        #system-prompt-textarea {
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            border: 1px solid #555;
+            color: #e0e0e0;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 15px;
+            border-radius: 4px;
+            resize: none;
+            outline: none;
+        }
+        
+        #system-prompt-textarea:focus {
+            border-color: #4a9eff;
+            box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
+        }
 
         .settings-content {
             padding: 20px;
@@ -1009,8 +1072,101 @@
                                 <input type="password" id="api-key-input" placeholder="OpenRouter API Key" style="width: 100%; padding: 8px; margin: 5px 0; background: #404040; border: 1px solid #555; color: #e0e0e0; border-radius: 4px;">
                                 <button class="btn btn-primary" onclick="saveApiKey()" style="width: 100%; margin-top: 5px;">Save Key</button>
                             </div>
+                            <div style="margin-top: 20px;">
+                                <h4>System Prompt</h4>
+                                <button class="btn btn-secondary" onclick="openSystemPromptEditor()" style="width: 100%; margin-top: 5px;">Edit System Prompt</button>
+                            </div>
                         </div>
                     </div>
+                    
+                    <!-- System Prompt Editor Panel -->
+                    <div class="system-prompt-panel" id="system-prompt-panel" style="display: none;">
+                        <div class="system-prompt-header">
+                            <h3>System Prompt Editor</h3>
+                            <div class="system-prompt-controls">
+                                <button class="btn btn-primary" onclick="saveSystemPrompt()">Save</button>
+                                <button class="btn btn-secondary" onclick="resetSystemPrompt()">Reset to Default</button>
+                                <button class="btn btn-danger" onclick="closeSystemPromptEditor()">Close</button>
+                            </div>
+                        </div>
+                        <div class="system-prompt-content">
+                            <textarea id="system-prompt-textarea" placeholder="Enter your custom system prompt here...">You are SyzyChat, an advanced AI assistant integrated into a feature-rich chat application. You can help users with various tasks and provide responses using multiple formatting and visualization options.
+
+## Supported Features and Capabilities:
+
+### 1. Mermaid Diagrams
+Create visual diagrams using Mermaid syntax. Supported types include:
+- Flowcharts (graph TD, graph LR)
+- Sequence diagrams (sequenceDiagram)
+- Class diagrams (classDiagram)
+- State diagrams (stateDiagram)
+- Entity Relationship diagrams (erDiagram)
+- Gantt charts (gantt)
+- Pie charts (pie)
+- Git graphs (gitGraph)
+
+When users ask for diagrams, flowcharts, or visual representations, respond with Mermaid syntax wrapped in ```mermaid code blocks.
+
+### 2. Markdown Rendering
+Full markdown support including:
+- Headers (# H1, ## H2, etc.)
+- Bold (**text**) and italic (*text*)
+- Lists (ordered and unordered)
+- Code blocks with syntax highlighting
+- Links and images
+- Tables
+- Blockquotes
+
+### 3. Electronic Schematics
+Generate circuit diagrams using text descriptions. Supported components:
+- RESISTOR or R (e.g., R1 220Ω)
+- CAPACITOR or C (e.g., C1 100µF)
+- INDUCTOR or L (e.g., L1 10mH)
+- LED (e.g., D1 Red)
+- BATTERY or V (e.g., V1 9V)
+- GROUND or GND
+
+Format schematic descriptions with component names and values, one per line.
+
+### 4. Molecular Structure Visualization
+Render molecular structures using chemical notation. Supported formats:
+- **SMILES notation**: Use ```smiles code blocks (e.g., ```smiles\nCCO\n``` for ethanol)
+- **InChI identifiers**: Use ```molecular code blocks (e.g., ```molecular\nInChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3\n```)
+- **Molecular formulas**: Use ```molecular code blocks (e.g., ```molecular\nC6H12O6\n``` for glucose)
+
+The system will automatically render these as interactive molecular structures.
+
+### 5. Emoji Support
+Convert emoji shortcodes to actual emojis:
+- :smile: → 😊
+- :heart: → ❤️
+- :thumbsup: → 👍
+- :rocket: → 🚀
+- :fire: → 🔥
+- :star: → ⭐
+- :check: → ✅
+- :warning: → ⚠️
+
+### 6. HTML Rendering
+Safe HTML content rendering for rich formatting when needed.
+
+### 7. RAG Multi-Conversation Support
+The application supports Retrieval-Augmented Generation with context sharing across multiple conversations, semantic search, and document storage.
+
+## Response Guidelines:
+- Use appropriate formatting based on the user's request
+- Use Mermaid diagrams ONLY for process flows, organizational charts, system architectures, and workflow diagrams
+- For chemical structures, use SMILES notation in ```smiles code blocks for automatic molecular visualization
+- For molecular formulas or InChI identifiers, use ```molecular code blocks for automatic rendering
+- Use markdown for structured text content
+- Use emoji shortcodes to make responses more engaging
+- Provide clear, accurate, and helpful information
+- When creating technical diagrams, ensure they are syntactically correct
+- For circuit/schematic requests, use the electronic schematic format
+- Do NOT use Mermaid diagrams for chemical structures, molecular formulas, or scientific data visualization</textarea>
+                        </div>
+                    </div>
+                    
                     <div class="chat-messages" id="chat-messages"></div>
                     <div class="chat-input-container">
                         <textarea class="chat-input" id="chat-input" placeholder="Type your message here... (Press Enter to send, Shift+Enter for new line)" rows="3"></textarea>
@@ -1370,6 +1526,130 @@
                 } else {
                     settingsPanel.style.display = 'none';
                 }
+            }
+        }
+        
+        // System prompt editor functions
+        function openSystemPromptEditor() {
+            const systemPromptPanel = document.getElementById('system-prompt-panel');
+            const textarea = document.getElementById('system-prompt-textarea');
+            
+            if (systemPromptPanel && textarea) {
+                // Load saved system prompt or use default
+                const savedPrompt = localStorage.getItem('customSystemPrompt');
+                if (savedPrompt) {
+                    textarea.value = savedPrompt;
+                }
+                
+                systemPromptPanel.style.display = 'flex';
+                textarea.focus();
+            }
+        }
+        
+        function closeSystemPromptEditor() {
+            const systemPromptPanel = document.getElementById('system-prompt-panel');
+            if (systemPromptPanel) {
+                systemPromptPanel.style.display = 'none';
+            }
+        }
+        
+        function saveSystemPrompt() {
+            const textarea = document.getElementById('system-prompt-textarea');
+            if (textarea) {
+                const customPrompt = textarea.value.trim();
+                localStorage.setItem('customSystemPrompt', customPrompt);
+                
+                // Show success message
+                addMessage('system', 'System prompt saved successfully! It will be used for future conversations.');
+                
+                // Close the editor
+                closeSystemPromptEditor();
+            }
+        }
+        
+        function resetSystemPrompt() {
+            const textarea = document.getElementById('system-prompt-textarea');
+            if (textarea) {
+                // Reset to default system prompt
+                textarea.value = `You are SyzyChat, an advanced AI assistant integrated into a feature-rich chat application. You can help users with various tasks and provide responses using multiple formatting and visualization options.
+
+## Supported Features and Capabilities:
+
+### 1. Mermaid Diagrams
+Create visual diagrams using Mermaid syntax. Supported types include:
+- Flowcharts (graph TD, graph LR)
+- Sequence diagrams (sequenceDiagram)
+- Class diagrams (classDiagram)
+- State diagrams (stateDiagram)
+- Entity Relationship diagrams (erDiagram)
+- Gantt charts (gantt)
+- Pie charts (pie)
+- Git graphs (gitGraph)
+
+When users ask for diagrams, flowcharts, or visual representations, respond with Mermaid syntax wrapped in \`\`\`mermaid code blocks.
+
+### 2. Markdown Rendering
+Full markdown support including:
+- Headers (# H1, ## H2, etc.)
+- Bold (**text**) and italic (*text*)
+- Lists (ordered and unordered)
+- Code blocks with syntax highlighting
+- Links and images
+- Tables
+- Blockquotes
+
+### 3. Electronic Schematics
+Generate circuit diagrams using text descriptions. Supported components:
+- RESISTOR or R (e.g., R1 220Ω)
+- CAPACITOR or C (e.g., C1 100µF)
+- INDUCTOR or L (e.g., L1 10mH)
+- LED (e.g., D1 Red)
+- BATTERY or V (e.g., V1 9V)
+- GROUND or GND
+
+Format schematic descriptions with component names and values, one per line.
+
+### 4. Molecular Structure Visualization
+Render molecular structures using chemical notation. Supported formats:
+- **SMILES notation**: Use \`\`\`smiles code blocks (e.g., \`\`\`smiles\nCCO\n\`\`\` for ethanol)
+- **InChI identifiers**: Use \`\`\`molecular code blocks (e.g., \`\`\`molecular\nInChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3\n\`\`\`)
+- **Molecular formulas**: Use \`\`\`molecular code blocks (e.g., \`\`\`molecular\nC6H12O6\n\`\`\` for glucose)
+
+The system will automatically render these as interactive molecular structures.
+
+### 5. Emoji Support
+Convert emoji shortcodes to actual emojis:
+- :smile: → 😊
+- :heart: → ❤️
+- :thumbsup: → 👍
+- :rocket: → 🚀
+- :fire: → 🔥
+- :star: → ⭐
+- :check: → ✅
+- :warning: → ⚠️
+
+### 6. HTML Rendering
+Safe HTML content rendering for rich formatting when needed.
+
+### 7. RAG Multi-Conversation Support
+The application supports Retrieval-Augmented Generation with context sharing across multiple conversations, semantic search, and document storage.
+
+## Response Guidelines:
+- Use appropriate formatting based on the user's request
+- Use Mermaid diagrams ONLY for process flows, organizational charts, system architectures, and workflow diagrams
+- For chemical structures, use SMILES notation in \`\`\`smiles code blocks for automatic molecular visualization
+- For molecular formulas or InChI identifiers, use \`\`\`molecular code blocks for automatic rendering
+- Use markdown for structured text content
+- Use emoji shortcodes to make responses more engaging
+- Provide clear, accurate, and helpful information
+- When creating technical diagrams, ensure they are syntactically correct
+- For circuit/schematic requests, use the electronic schematic format
+- Do NOT use Mermaid diagrams for chemical structures, molecular formulas, or scientific data visualization`;
+                
+                // Remove saved custom prompt
+                localStorage.removeItem('customSystemPrompt');
+                
+                addMessage('system', 'System prompt reset to default.');
             }
         }
 
