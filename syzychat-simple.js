@@ -115,6 +115,7 @@ class SyzyChat {
       rightPanelCollapsed: true, // Documents panel starts collapsed
       leftPanelWidth: 300,
       rightPanelWidth: 300,
+      searchQuery: '', // For conversation search
       directories: {
         files: { expanded: true },
         chats: { expanded: true }
@@ -220,36 +221,39 @@ class SyzyChat {
   createLeftPanelHTML() {
     return `
       <div class="syzychat-panel">
-        <div class="panel-content">
-          <div class="project-selector">
-            <label for="project-select">Project:</label>
-            <select id="project-select" onchange="window.syzyChat.switchProject(this.value)">
-              <!-- Projects will be populated here -->
-            </select>
-            <div class="project-actions">
-              <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">+</button>
-              <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
+        <div class="search-bar">
+          <input type="text" id="conversation-search" placeholder="Search conversations..." oninput="window.syzyChat.searchConversations(this.value)" />
+          <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search">✕</button>
+        </div>
+        <div class="project-selector">
+          <label for="project-select">Project:</label>
+          <select id="project-select" onchange="window.syzyChat.switchProject(this.value)">
+            <!-- Projects will be populated here -->
+          </select>
+          <div class="project-actions">
+            <button class="btn-download-all" onclick="window.syzyChat.downloadAllConversations()" title="Download All">📥</button>
+            <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">+</button>
+            <button class="btn-add-project" onclick="window.syzyChat.addProject()" title="Add Project">+</button>
+          </div>
+        </div>
+        <div class="project-directories">
+          <div class="directory-section">
+            <div class="directory-header" onclick="window.syzyChat.toggleDirectory('files')">
+              <span class="directory-triangle">▶</span>
+              <h4>Files</h4>
+              <button class="btn-add-file" onclick="event.stopPropagation(); window.syzyChat.addFile()" title="Add File">+</button>
+            </div>
+            <div class="directory-content" id="files-directory">
+              <!-- Files will be rendered here -->
             </div>
           </div>
-          <div class="project-directories">
-            <div class="directory-section">
-              <div class="directory-header" onclick="window.syzyChat.toggleDirectory('files')">
-                <span class="directory-triangle">▶</span>
-                <h4>Files</h4>
-                <button class="btn-add-file" onclick="event.stopPropagation(); window.syzyChat.addFile()" title="Add File">+</button>
-              </div>
-              <div class="directory-content" id="files-directory">
-                <!-- Files will be rendered here -->
-              </div>
+          <div class="directory-section">
+            <div class="directory-header" onclick="window.syzyChat.toggleDirectory('chats')">
+              <span class="directory-triangle">▶</span>
+              <h4>Chats</h4>
             </div>
-            <div class="directory-section">
-              <div class="directory-header" onclick="window.syzyChat.toggleDirectory('chats')">
-                <span class="directory-triangle">▶</span>
-                <h4>Chats</h4>
-              </div>
-              <div class="directory-content" id="chats-directory">
-                <!-- Conversations will be rendered here -->
-              </div>
+            <div class="directory-content" id="chats-directory">
+              <!-- Conversations will be rendered here -->
             </div>
           </div>
         </div>
@@ -275,8 +279,17 @@ class SyzyChat {
         </div>
         <div class="chat-messages" id="chat-messages"></div>
         <div class="chat-input-container">
-          <textarea id="chat-input" placeholder="Type your message here..."></textarea>
-          <button id="send-button">Send</button>
+          <div class="file-upload-area" id="file-upload-area" ondrop="window.syzyChat.handleFileDrop(event)" ondragover="window.syzyChat.handleDragOver(event)" ondragleave="window.syzyChat.handleDragLeave(event)">
+            <div class="file-upload-text">Drop files here or click to upload</div>
+            <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" style="display: none;" onchange="window.syzyChat.handleFileSelect(event)">
+          </div>
+          <div class="chat-input-wrapper">
+            <textarea id="chat-input" placeholder="Type your message... (Enter to send, Shift+Enter for new line)" rows="3"></textarea>
+            <div class="chat-input-actions">
+              <button class="btn-upload" onclick="document.getElementById('file-input').click()" title="Upload File">📎</button>
+              <button class="btn-send" onclick="window.syzyChat.sendMessage()" title="Send Message">➤</button>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -421,6 +434,7 @@ class SyzyChat {
             <span class="conversation-meta">${conversation.messages.length} messages</span>
           </div>
           <div class="conversation-actions">
+            <button class="btn-download" onclick="event.stopPropagation(); window.syzyChat.downloadConversation('${conversationId}')" title="Download">📥</button>
             <button class="btn-edit" onclick="event.stopPropagation(); window.syzyChat.editConversation('${conversationId}')" title="Rename">✏️</button>
             <button class="btn-delete" onclick="event.stopPropagation(); window.syzyChat.deleteConversation('${conversationId}')" title="Delete">🗑️</button>
           </div>
@@ -456,6 +470,7 @@ class SyzyChat {
             ${conversation.name}
           </div>
           <div class="conversation-actions">
+            <button class="btn-download" onclick="event.stopPropagation(); window.syzyChat.downloadConversation('${convId}')" title="Download">📥</button>
             <button class="btn-edit" onclick="event.stopPropagation(); window.syzyChat.editConversation('${convId}')" title="Rename">✏️</button>
             <button class="btn-delete" onclick="event.stopPropagation(); window.syzyChat.deleteConversation('${convId}')" title="Delete">🗑️</button>
           </div>
@@ -784,6 +799,433 @@ class SyzyChat {
       
       this.renderProjects();
     }
+  }
+
+  /**
+   * Download a single conversation as JSON
+   */
+  downloadConversation(conversationId) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation) {
+      console.error('Conversation not found:', conversationId);
+      return;
+    }
+
+    const project = this.panelSystem.projects.get(conversation.projectId);
+    const downloadData = {
+      conversation: {
+        id: conversation.id,
+        name: conversation.name,
+        projectId: conversation.projectId,
+        projectName: project ? project.name : 'Unknown Project',
+        createdAt: conversation.createdAt,
+        lastActivity: conversation.lastActivity,
+        messages: conversation.messages
+      },
+      metadata: {
+        exportedAt: new Date().toISOString(),
+        version: '1.0.0',
+        source: 'SyzyChat'
+      }
+    };
+
+    this.downloadJSON(downloadData, `conversation-${conversation.name.replace(/[^a-zA-Z0-9]/g, '-')}.json`);
+  }
+
+  /**
+   * Download all conversations as JSON
+   */
+  downloadAllConversations() {
+    const conversations = Array.from(this.panelSystem.conversations.values());
+    const projects = Array.from(this.panelSystem.projects.values());
+    
+    const downloadData = {
+      conversations: conversations.map(conv => {
+        const project = this.panelSystem.projects.get(conv.projectId);
+        return {
+          id: conv.id,
+          name: conv.name,
+          projectId: conv.projectId,
+          projectName: project ? project.name : 'Unknown Project',
+          createdAt: conv.createdAt,
+          lastActivity: conv.lastActivity,
+          messages: conv.messages
+        };
+      }),
+      projects: projects.map(project => ({
+        id: project.id,
+        name: project.name,
+        createdAt: project.createdAt,
+        lastActivity: project.lastActivity,
+        conversationCount: project.conversations.length,
+        fileCount: project.files.length
+      })),
+      metadata: {
+        exportedAt: new Date().toISOString(),
+        version: '1.0.0',
+        source: 'SyzyChat',
+        totalConversations: conversations.length,
+        totalProjects: projects.length
+      }
+    };
+
+    this.downloadJSON(downloadData, `syzychat-export-${new Date().toISOString().split('T')[0]}.json`);
+  }
+
+  /**
+   * Download JSON data as a file
+   */
+  downloadJSON(data, filename) {
+    const jsonString = JSON.stringify(data, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    URL.revokeObjectURL(url);
+    console.log(`Downloaded: ${filename}`);
+  }
+
+  /**
+   * Show context menu for conversation
+   */
+  showConversationContextMenu(event, conversationId) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    // Remove any existing context menu
+    this.hideContextMenu();
+    
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation) return;
+    
+    const contextMenu = document.createElement('div');
+    contextMenu.className = 'context-menu';
+    contextMenu.id = 'conversation-context-menu';
+    
+    const project = this.panelSystem.projects.get(conversation.projectId);
+    const isArchived = conversation.archived || false;
+    
+    contextMenu.innerHTML = `
+      <div class="context-menu-item" onclick="window.syzyChat.shareConversation('${conversationId}')">
+        <span class="context-menu-icon">🔗</span>
+        <span class="context-menu-text">Share Chat</span>
+      </div>
+      <div class="context-menu-item" onclick="window.syzyChat.downloadConversation('${conversationId}')">
+        <span class="context-menu-icon">💾</span>
+        <span class="context-menu-text">Save</span>
+      </div>
+      <div class="context-menu-item" onclick="window.syzyChat.showConversationDetails('${conversationId}')">
+        <span class="context-menu-icon">ℹ️</span>
+        <span class="context-menu-text">See Details</span>
+      </div>
+      <div class="context-menu-item" onclick="window.syzyChat.editConversation('${conversationId}')">
+        <span class="context-menu-icon">✏️</span>
+        <span class="context-menu-text">Rename</span>
+      </div>
+      <div class="context-menu-item" onclick="window.syzyChat.toggleConversationArchive('${conversationId}')">
+        <span class="context-menu-icon">${isArchived ? '📂' : '📦'}</span>
+        <span class="context-menu-text">${isArchived ? 'Unarchive' : 'Archive'}</span>
+      </div>
+      <div class="context-menu-separator"></div>
+      <div class="context-menu-item context-menu-danger" onclick="window.syzyChat.deleteConversation('${conversationId}')">
+        <span class="context-menu-icon">🗑️</span>
+        <span class="context-menu-text">Delete</span>
+      </div>
+    `;
+    
+    // Position the context menu
+    const rect = event.target.closest('.conversation-item').getBoundingClientRect();
+    contextMenu.style.position = 'fixed';
+    contextMenu.style.left = `${event.clientX}px`;
+    contextMenu.style.top = `${event.clientY}px`;
+    contextMenu.style.zIndex = '10000';
+    
+    document.body.appendChild(contextMenu);
+    
+    // Close context menu when clicking outside
+    setTimeout(() => {
+      document.addEventListener('click', this.hideContextMenu.bind(this), { once: true });
+    }, 0);
+  }
+
+  /**
+   * Hide context menu
+   */
+  hideContextMenu() {
+    const contextMenu = document.getElementById('conversation-context-menu');
+    if (contextMenu) {
+      contextMenu.remove();
+    }
+  }
+
+  /**
+   * Share conversation (copy link or export)
+   */
+  shareConversation(conversationId) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation) return;
+    
+    // For now, just download the conversation
+    this.downloadConversation(conversationId);
+    
+    // Show a toast notification
+    this.showToast(`Conversation "${conversation.name}" shared as download`);
+  }
+
+  /**
+   * Show conversation details
+   */
+  showConversationDetails(conversationId) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation) return;
+    
+    const project = this.panelSystem.projects.get(conversation.projectId);
+    const createdDate = new Date(conversation.createdAt).toLocaleString();
+    const lastActivityDate = new Date(conversation.lastActivity).toLocaleString();
+    
+    const details = `
+Conversation Details:
+• Name: ${conversation.name}
+• Project: ${project ? project.name : 'Unknown'}
+• Messages: ${conversation.messages.length}
+• Created: ${createdDate}
+• Last Activity: ${lastActivityDate}
+• Archived: ${conversation.archived ? 'Yes' : 'No'}
+• ID: ${conversation.id}
+    `.trim();
+    
+    alert(details);
+  }
+
+  /**
+   * Toggle conversation archive status
+   */
+  toggleConversationArchive(conversationId) {
+    const conversation = this.panelSystem.conversations.get(conversationId);
+    if (!conversation) return;
+    
+    conversation.archived = !conversation.archived;
+    conversation.lastActivity = Date.now();
+    
+    this.saveConversationHistory();
+    this.renderDirectories();
+    
+    const action = conversation.archived ? 'archived' : 'unarchived';
+    this.showToast(`Conversation "${conversation.name}" ${action}`);
+  }
+
+  /**
+   * Show toast notification
+   */
+  showToast(message, duration = 3000) {
+    // Remove existing toast
+    const existingToast = document.getElementById('toast-notification');
+    if (existingToast) {
+      existingToast.remove();
+    }
+    
+    const toast = document.createElement('div');
+    toast.id = 'toast-notification';
+    toast.className = 'toast-notification';
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    
+    // Show toast
+    setTimeout(() => {
+      toast.classList.add('show');
+    }, 100);
+    
+    // Hide toast
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.remove();
+        }
+      }, 300);
+    }, duration);
+  }
+
+  /**
+   * Search conversations
+   */
+  searchConversations(query) {
+    this.panelSystem.searchQuery = query.toLowerCase().trim();
+    this.renderDirectories();
+    
+    // Update search results count
+    const results = this.getSearchResults();
+    if (this.panelSystem.searchQuery && results.length > 0) {
+      this.showToast(`Found ${results.length} conversation${results.length === 1 ? '' : 's'}`);
+    }
+  }
+
+  /**
+   * Clear search
+   */
+  clearSearch() {
+    const searchInput = document.getElementById('conversation-search');
+    if (searchInput) {
+      searchInput.value = '';
+    }
+    this.panelSystem.searchQuery = '';
+    this.renderDirectories();
+  }
+
+  /**
+   * Get search results
+   */
+  getSearchResults() {
+    if (!this.panelSystem.searchQuery) {
+      return Array.from(this.panelSystem.conversations.values());
+    }
+
+    const query = this.panelSystem.searchQuery;
+    const results = [];
+
+    for (const conversation of this.panelSystem.conversations.values()) {
+      // Search in conversation name
+      if (conversation.name.toLowerCase().includes(query)) {
+        results.push(conversation);
+        continue;
+      }
+
+      // Search in message content
+      for (const message of conversation.messages) {
+        if (message.content && message.content.toLowerCase().includes(query)) {
+          results.push(conversation);
+          break;
+        }
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Handle file drop
+   */
+  handleFileDrop(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const uploadArea = document.getElementById('file-upload-area');
+    uploadArea.classList.remove('drag-over');
+    
+    const files = event.dataTransfer.files;
+    this.processFiles(files);
+  }
+
+  /**
+   * Handle drag over
+   */
+  handleDragOver(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const uploadArea = document.getElementById('file-upload-area');
+    uploadArea.classList.add('drag-over');
+  }
+
+  /**
+   * Handle drag leave
+   */
+  handleDragLeave(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const uploadArea = document.getElementById('file-upload-area');
+    uploadArea.classList.remove('drag-over');
+  }
+
+  /**
+   * Handle file select
+   */
+  handleFileSelect(event) {
+    const files = event.target.files;
+    this.processFiles(files);
+  }
+
+  /**
+   * Process uploaded files
+   */
+  processFiles(files) {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      this.uploadFile(file);
+    }
+  }
+
+  /**
+   * Upload a single file
+   */
+  uploadFile(file) {
+    const reader = new FileReader();
+    
+    reader.onload = (e) => {
+      const content = e.target.result;
+      const fileData = {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        content: content,
+        uploadedAt: new Date().toISOString()
+      };
+      
+      // Add file to current project
+      const currentProject = this.panelSystem.projects.get(this.panelSystem.currentProject);
+      if (currentProject) {
+        const fileId = `file-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        this.panelSystem.files.set(fileId, fileData);
+        currentProject.files.push(fileId);
+        this.saveConversationHistory();
+        this.renderDirectories();
+      }
+      
+      // Add file info to chat
+      this.addFileMessage(fileData);
+      
+      this.showToast(`File "${file.name}" uploaded successfully`);
+    };
+    
+    reader.onerror = () => {
+      this.showToast(`Error reading file "${file.name}"`);
+    };
+    
+    // Read file based on type
+    if (file.type.startsWith('text/') || file.type === 'application/json') {
+      reader.readAsText(file);
+    } else {
+      reader.readAsDataURL(file);
+    }
+  }
+
+  /**
+   * Add file message to chat
+   */
+  addFileMessage(fileData) {
+    const messageContent = `📎 **File Uploaded:** ${fileData.name}\n- Size: ${this.formatFileSize(fileData.size)}\n- Type: ${fileData.type}\n- Uploaded: ${new Date(fileData.uploadedAt).toLocaleString()}`;
+    
+    this.addMessageToConversation(this.panelSystem.currentConversation, 'user', messageContent);
+    this.renderMessages();
+  }
+
+  /**
+   * Format file size
+   */
+  formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 
   /**
