@@ -430,6 +430,11 @@ class SyzyChat {
               return `
                 <li class="project-li ${isActive ? 'active' : ''}" 
                     data-project-id="${project.id}"
+                    draggable="true"
+                    ondragstart="window.syzyChat.handleProjectDragStart(event, '${project.id}')"
+                    ondragend="window.syzyChat.handleDragEnd(event)"
+                    ondragover="window.syzyChat.handleProjectDragOver(event, '${project.id}')"
+                    ondrop="window.syzyChat.handleProjectDrop(event, '${project.id}')"
                     onclick="window.syzyChat.switchProject('${project.id}')"
                     oncontextmenu="window.syzyChat.showProjectContextMenu(event, '${project.id}')">
                   <span class="project-icon">📁</span>
@@ -1337,6 +1342,37 @@ Conversation Details:
     event.dataTransfer.setData('text/plain', fileId);
     event.dataTransfer.effectAllowed = 'move';
     event.target.classList.add('dragging');
+  }
+
+  /**
+   * Handle project drag start
+   */
+  handleProjectDragStart(event, projectId) {
+    event.dataTransfer.setData('text/plain', projectId);
+    event.dataTransfer.effectAllowed = 'move';
+    event.target.classList.add('dragging');
+  }
+
+  /**
+   * Handle project drag over
+   */
+  handleProjectDragOver(event, projectId) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    event.target.classList.add('drag-over');
+  }
+
+  /**
+   * Handle project drop
+   */
+  handleProjectDrop(event, projectId) {
+    event.preventDefault();
+    event.target.classList.remove('drag-over');
+    
+    const fileId = event.dataTransfer.getData('text/plain');
+    if (fileId) {
+      this.moveFileToProject(fileId, projectId);
+    }
   }
 
   /**
