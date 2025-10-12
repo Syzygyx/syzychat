@@ -225,16 +225,8 @@ class SyzyChat {
           <input type="text" id="conversation-search" placeholder="Search conversations..." oninput="window.syzyChat.searchConversations(this.value)" />
           <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search">✕</button>
         </div>
-        <div class="projects-header">
-        <div class="project-actions">
-          <button class="btn-download-all" onclick="window.syzyChat.downloadAllConversations()" title="Download All">📥</button>
-        </div>
-        </div>
-        <div class="projects-list" id="projects-list">
-          <!-- Projects will be rendered here -->
-        </div>
-        <div class="conversations-list" id="conversations-list">
-          <!-- Conversations will be rendered here -->
+        <div class="file-browser" id="file-browser">
+          <!-- File browser will be rendered here -->
         </div>
       </div>
     `;
@@ -251,7 +243,7 @@ class SyzyChat {
           <button class="layout-control" id="right-panel-toggle" title="Toggle Documents Panel">📄</button>
         </div>
         <div class="chat-header">
-          <div class="chat-title">SyzyChat</div>
+          <div class="chat-title" id="chat-title">SyzyChat</div>
           <div class="chat-controls">
             <svg class="settings-gear" onclick="toggleSettings()" viewBox="0 0 24 24">
               <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
@@ -308,8 +300,94 @@ class SyzyChat {
    * Render projects dropdown and directory structure
    */
   renderProjects() {
-    this.renderProjectsList();
-    this.renderConversationsList();
+    this.renderFileBrowser();
+  }
+
+  /**
+   * Render file browser with projects as folders and conversations as files
+   */
+  renderFileBrowser() {
+    const fileBrowser = document.getElementById('file-browser');
+    if (!fileBrowser) {
+      console.log('File browser not found');
+      return;
+    }
+
+    // Clear existing content
+    fileBrowser.innerHTML = '';
+
+    if (this.panelSystem.projects.size === 0) {
+      // Empty state
+      fileBrowser.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">📁</span>
+          <span class="empty-text">No projects yet</span>
+          <span class="empty-meta">Right-click to create a project</span>
+        </div>
+      `;
+      return;
+    }
+
+    // Render projects as folders
+    let html = '';
+    for (const [projectId, project] of this.panelSystem.projects) {
+      const isActive = projectId === this.panelSystem.currentProject;
+      const conversationCount = project.conversations ? project.conversations.length : 0;
+      const fileCount = project.files ? project.files.length : 0;
+      
+      html += `
+        <div class="folder-item ${isActive ? 'active' : ''}" 
+             data-project-id="${projectId}"
+             onclick="window.syzyChat.switchProject('${projectId}')"
+             oncontextmenu="window.syzyChat.showProjectContextMenu(event, '${projectId}')">
+          <span class="folder-icon">📁</span>
+          <span class="folder-name">${project.name}</span>
+          <span class="folder-count">${conversationCount + fileCount}</span>
+        </div>
+      `;
+
+      // If this project is active, show its contents
+      if (isActive) {
+        // Show conversations as files
+        const conversations = (project.conversations || [])
+          .map(id => this.panelSystem.conversations.get(id))
+          .filter(conv => conv && !conv.archived);
+
+        for (const conversation of conversations) {
+          const isActiveConv = conversation.id === this.panelSystem.currentConversation;
+          html += `
+            <div class="file-item conversation-file ${isActiveConv ? 'active' : ''}" 
+                 data-conversation-id="${conversation.id}"
+                 onclick="window.syzyChat.switchConversation('${conversation.id}')"
+                 oncontextmenu="window.syzyChat.showConversationContextMenu(event, '${conversation.id}')">
+              <span class="file-icon">💬</span>
+              <span class="file-name">${conversation.name || 'Untitled'}</span>
+              <span class="file-meta">${conversation.messageCount || 0} msgs</span>
+            </div>
+          `;
+        }
+
+        // Show project files
+        const projectFiles = (project.files || [])
+          .map(id => this.panelSystem.files.get(id))
+          .filter(file => file);
+
+        for (const file of projectFiles) {
+          html += `
+            <div class="file-item project-file" 
+                 data-file-id="${file.id}"
+                 oncontextmenu="window.syzyChat.showFileContextMenu(event, '${file.id}')">
+              <span class="file-icon">📄</span>
+              <span class="file-name">${file.name}</span>
+              <span class="file-meta">${this.formatFileSize(file.size)}</span>
+            </div>
+          `;
+        }
+      }
+    }
+
+    fileBrowser.innerHTML = html;
+    console.log('File browser rendered');
   }
 
   /**
@@ -1775,10 +1853,26 @@ Conversation Details:
   switchConversation(conversationId) {
     this.panelSystem.currentConversation = conversationId;
     this.renderProjects();
+    this.updateChatTitle();
     
     // Emit event for external handling
     if (this.options.onConversationSwitch) {
       this.options.onConversationSwitch(conversationId);
+    }
+  }
+
+  /**
+   * Update chat title to show current conversation name
+   */
+  updateChatTitle() {
+    const chatTitle = document.getElementById('chat-title');
+    if (!chatTitle) return;
+    
+    const conversation = this.panelSystem.conversations.get(this.panelSystem.currentConversation);
+    if (conversation) {
+      chatTitle.textContent = conversation.name || 'Untitled Chat';
+    } else {
+      chatTitle.textContent = 'SyzyChat';
     }
   }
 
@@ -1788,6 +1882,7 @@ Conversation Details:
   switchProject(projectId) {
     this.panelSystem.currentProject = projectId;
     this.renderProjects();
+    this.updateChatTitle();
     
     // Emit event for external handling
     if (this.options.onProjectSwitch) {
