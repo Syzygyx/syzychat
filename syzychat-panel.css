@@ -482,3 +482,217 @@
     height: 18px;
   }
 }
+
+/* Simplified Layout Styles */
+.syzychat-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.left-panel, .right-panel {
+  width: 300px;
+  min-width: 200px;
+  max-width: 600px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  background: #1a1a1a;
+  border-right: 1px solid #333;
+}
+
+.right-panel {
+  border-right: none;
+  border-left: 1px solid #333;
+}
+
+.left-panel.collapsed, .right-panel.collapsed {
+  width: 0;
+  min-width: 0;
+  opacity: 0;
+  border: none;
+}
+
+.center-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #2d2d2d;
+}
+
+/* Resizer Styles */
+.resizer {
+  width: 4px;
+  background: #333;
+  cursor: col-resize;
+  transition: background 0.2s;
+  position: relative;
+}
+
+.resizer:hover {
+  background: #4a9eff;
+}
+
+.resizer:active {
+  background: #6bb6ff;
+}
+
+/* Hide resizers when panels are collapsed */
+.left-panel.collapsed + .resizer {
+  display: none;
+}
+
+.right-panel.collapsed {
+  order: 1; /* Move to end when collapsed */
+}
+
+.right-panel.collapsed + .resizer {
+  display: none;
+}
+
+/* Ensure panels are properly sized */
+.left-panel:not(.collapsed) {
+  display: block;
+}
+
+.right-panel:not(.collapsed) {
+  display: block;
+}
+
+.left-panel.collapsed {
+  display: none;
+}
+
+.right-panel.collapsed {
+  display: none;
+}
+
+/* Enhanced Project List with Better Collapsible Styling */
+.project-item {
+  margin-bottom: 8px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2a2a2a;
+  border: 1px solid #333;
+  transition: all 0.2s ease;
+}
+
+.project-item:hover {
+  border-color: #555;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.project-item.active {
+  border-color: #4a9eff;
+  background: #2a3a4a;
+  box-shadow: 0 0 0 1px #4a9eff;
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 15px;
+  cursor: pointer;
+  transition: background 0.2s;
+  position: relative;
+  user-select: none;
+}
+
+.project-header:hover {
+  background: #333;
+}
+
+.triangle {
+  margin-right: 10px;
+  font-size: 12px;
+  color: #888;
+  transition: all 0.2s;
+  user-select: none;
+  width: 12px;
+  text-align: center;
+  display: inline-block;
+}
+
+.triangle.expanded {
+  transform: rotate(90deg);
+  color: #4a9eff;
+}
+
+.project-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: #e0e0e0;
+  transition: color 0.2s;
+}
+
+.project-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.project-item:hover .project-actions {
+  opacity: 1;
+}
+
+/* Enhanced Project Conversations */
+.project-conversations {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+  background: #1e1e1e;
+  border-top: 1px solid #2a2a2a;
+}
+
+.project-conversations.expanded {
+  max-height: 500px;
+  transition: max-height 0.3s ease-in;
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 15px 10px 40px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid #2a2a2a;
+  position: relative;
+}
+
+.conversation-item:last-child {
+  border-bottom: none;
+}
+
+.conversation-item:hover {
+  background: #333;
+}
+
+.conversation-item.active {
+  background: #2a3a4a;
+  color: #4a9eff;
+}
+
+.conversation-item.active .conversation-name {
+  color: #4a9eff;
+  font-weight: 500;
+}
+
+.conversation-name {
+  flex: 1;
+  font-size: 13px;
+  color: #ccc;
+  transition: color 0.2s;
+}
+
+.conversation-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.conversation-item:hover .conversation-actions {
+  opacity: 1;
+}

@@ -1063,7 +1063,7 @@
         console.log('SyzyChat Debug Info:', window.SYZYCHAT_DEBUG);
     </script>
     <script src="config.js"></script>
-    <script src="syzychat-bundle.js"></script>
+    <script src="syzychat-simple.js"></script>
     <script>
         // Initialize Mermaid
         if (typeof mermaid !== 'undefined') {
@@ -1109,6 +1109,9 @@
                 addMessage('system', `Opening document: ${document.name}`);
             }
         });
+        
+        // Make chat available globally for onclick handlers
+        window.syzyChat = chat;
 
         // Debug API key loading (without exposing the key)
         console.log('API Key loaded:', chat.options.openRouterApiKey ? 'Yes' : 'No');
