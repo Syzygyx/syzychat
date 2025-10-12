@@ -304,14 +304,22 @@ class SyzyChat {
         <div class="empty-state">
           <span class="empty-icon">📁</span>
           <span class="empty-text">No projects yet</span>
-          <span class="empty-meta">Right-click to create a project</span>
+          <span class="empty-meta">Create a project to get started</span>
+          <button class="btn-add-folder-empty" onclick="window.syzyChat.addProject()" title="Add Project">+📁</button>
         </div>
       `;
       return;
     }
 
+    // Add header with Add Project button
+    let html = `
+      <div class="file-browser-header">
+        <span class="browser-title">Projects</span>
+        <button class="btn-add-folder" onclick="window.syzyChat.addProject()" title="Add Project">+📁</button>
+      </div>
+    `;
+    
     // Render projects as folders
-    let html = '';
     for (const [projectId, project] of this.panelSystem.projects) {
       const isActive = projectId === this.panelSystem.currentProject;
       const conversationCount = project.conversations ? project.conversations.length : 0;
@@ -330,6 +338,13 @@ class SyzyChat {
 
       // If this project is active, show its contents
       if (isActive) {
+        // Add Add Conversation button
+        html += `
+          <div class="add-conversation-section">
+            <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="Add Conversation">+💬</button>
+          </div>
+        `;
+        
         // Show conversations as files
         const conversations = (project.conversations || [])
           .map(id => this.panelSystem.conversations.get(id))

@@ -83,11 +83,16 @@ async function generateFIXME() {
     console.log('\n➕ Testing Add Project...');
     
     const addProjectTest = await page.evaluate(() => {
-      const addProjectBtn = document.querySelector('.btn-add-project-empty');
+      const addProjectBtnEmpty = document.querySelector('.btn-add-folder-empty');
+      const addProjectBtnHeader = document.querySelector('.btn-add-folder');
+      const anyAddProjectBtn = addProjectBtnEmpty || addProjectBtnHeader;
+      
       return {
-        buttonExists: !!addProjectBtn,
-        buttonText: addProjectBtn ? addProjectBtn.textContent : null,
-        buttonVisible: addProjectBtn ? addProjectBtn.offsetParent !== null : false
+        buttonExists: !!anyAddProjectBtn,
+        buttonText: anyAddProjectBtn ? anyAddProjectBtn.textContent : null,
+        buttonVisible: anyAddProjectBtn ? anyAddProjectBtn.offsetParent !== null : false,
+        emptyButtonExists: !!addProjectBtnEmpty,
+        headerButtonExists: !!addProjectBtnHeader
       };
     });
     
@@ -96,7 +101,8 @@ async function generateFIXME() {
       
       // Try clicking the button
       try {
-        await page.click('.btn-add-project-empty');
+        const buttonSelector = addProjectTest.emptyButtonExists ? '.btn-add-folder-empty' : '.btn-add-folder';
+        await page.click(buttonSelector);
         await page.waitForTimeout(1000);
         features.push('✅ Add project button clickable');
       } catch (error) {
