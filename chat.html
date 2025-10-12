@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SyzyChat - Full Chat Application</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
     <link rel="stylesheet" href="libs/mermaid.min.css">
     <link rel="stylesheet" href="syzychat-panel.css">
     <style>
@@ -1776,8 +1777,8 @@ The application supports Retrieval-Augmented Generation with context sharing acr
             // Default Syzygyx OAuth configuration
             syzygyx: {
                 provider: 'google',
-                apiKey: 'AIzaSyBvOkBwv7wjJ4jJ4jJ4jJ4jJ4jJ4jJ4jJ4', // Syzygyx Google API key
-                clientId: '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com', // Syzygyx client ID
+                apiKey: '', // Disabled for now - requires proper configuration
+                clientId: '', // Disabled for now - requires proper configuration
                 discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest'],
                 scope: 'https://www.googleapis.com/auth/drive.file',
                 redirectUri: 'https://syzygyx.github.io/syzychat/chat.html'
@@ -1810,6 +1811,13 @@ The application supports Retrieval-Augmented Generation with context sharing acr
         // Initialize OAuth provider (Google Drive, Microsoft OneDrive, etc.)
         async function initializeOAuthProvider() {
             try {
+                // Check if OAuth is properly configured
+                if (!currentOAuthConfig.apiKey || !currentOAuthConfig.clientId) {
+                    console.log('OAuth not configured, using local storage only');
+                    addMessage('system', 'Cloud storage not configured. Using local storage only.');
+                    return;
+                }
+                
                 if (currentOAuthConfig.provider === 'google') {
                     await initializeGoogleDrive();
                 } else if (currentOAuthConfig.provider === 'microsoft') {
@@ -1818,8 +1826,8 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                     throw new Error(`Unsupported provider: ${currentOAuthConfig.provider}`);
                 }
             } catch (error) {
-                console.error('OAuth provider initialization failed:', error);
-                addMessage('system', `${currentOAuthConfig.provider} not available. Using local storage only.`);
+                console.log('OAuth provider initialization failed:', error.message);
+                addMessage('system', 'Cloud storage not available. Using local storage only.');
             }
         }
         
