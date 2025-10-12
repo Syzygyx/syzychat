@@ -1747,6 +1747,30 @@ The application supports Retrieval-Augmented Generation with context sharing acr
         let googleDriveFolderId = null;
         let gapi = null;
         
+        // Wait for Google API to load
+        function waitForGapi() {
+            return new Promise((resolve, reject) => {
+                if (typeof window.gapi !== 'undefined') {
+                    gapi = window.gapi;
+                    resolve();
+                } else {
+                    const checkGapi = setInterval(() => {
+                        if (typeof window.gapi !== 'undefined') {
+                            gapi = window.gapi;
+                            clearInterval(checkGapi);
+                            resolve();
+                        }
+                    }, 100);
+                    
+                    // Timeout after 10 seconds
+                    setTimeout(() => {
+                        clearInterval(checkGapi);
+                        reject(new Error('Google API failed to load'));
+                    }, 10000);
+                }
+            });
+        }
+        
         // OAuth Configuration - Flexible for different implementations
         const OAUTH_CONFIG = {
             // Default Syzygyx OAuth configuration
@@ -1802,6 +1826,10 @@ The application supports Retrieval-Augmented Generation with context sharing acr
         // Initialize Google Drive API
         async function initializeGoogleDrive() {
             try {
+                if (!gapi) {
+                    throw new Error('Google API not loaded');
+                }
+                
                 await new Promise((resolve, reject) => {
                     gapi.load('client:auth2', async () => {
                         try {
@@ -2023,8 +2051,12 @@ The application supports Retrieval-Augmented Generation with context sharing acr
         // Initialize data from localStorage or OAuth provider
         async function initializeData() {
             // Try to initialize OAuth provider first
-            if (typeof gapi !== 'undefined') {
+            try {
+                await waitForGapi();
                 await initializeOAuthProvider();
+            } catch (error) {
+                console.log('Google API not available, using local storage only:', error.message);
+                addMessage('system', 'Google Drive not available. Using local storage only.');
             }
             
             // If OAuth provider is not available, use localStorage
