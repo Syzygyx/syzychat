@@ -134,7 +134,7 @@ class SyzyChat {
     // Initialize default project
     this.panelSystem.projects.set('default', {
       id: 'default',
-      name: 'Default Project',
+      name: 'New Project',
       conversations: ['conv-1'],
       expanded: true
     });
@@ -142,7 +142,7 @@ class SyzyChat {
     // Initialize default conversation
     this.panelSystem.conversations.set('conv-1', {
       id: 'conv-1',
-      name: 'New Conversation',
+      name: 'New Chat',
       projectId: 'default',
       messages: []
     });
@@ -222,7 +222,6 @@ class SyzyChat {
           <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search">✕</button>
         </div>
         <div class="projects-header">
-          <h4>Projects</h4>
           <div class="project-actions">
             <button class="btn-download-all" onclick="window.syzyChat.downloadAllConversations()" title="Download All">📥</button>
             <button class="btn-add-conversation" onclick="window.syzyChat.addConversation()" title="New Conversation">+</button>
@@ -749,7 +748,7 @@ class SyzyChat {
    * Add new project
    */
   addProject() {
-    const name = prompt('Enter project name:');
+    const name = prompt('Enter project name:', 'New Project');
     if (name && name.trim()) {
       const id = 'project-' + Date.now();
       this.panelSystem.projects.set(id, {
@@ -809,7 +808,7 @@ class SyzyChat {
    * Add new conversation
    */
   addConversation() {
-    const name = prompt('Enter conversation name:');
+    const name = prompt('Enter conversation name:', 'New Chat');
     if (name && name.trim()) {
       const id = 'conv-' + Date.now();
       this.panelSystem.conversations.set(id, {
