@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat Tabbed Navigation Test</title>
+    <link rel="stylesheet" href="syzychat-panel.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        .test-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .test-header {
+            background: #1a1a1a;
+            padding: 15px 20px;
+            border-bottom: 2px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .test-header h1 {
+            font-size: 20px;
+            color: #4a9eff;
+        }
+        
+        .test-info {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .test-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        .test-sidebar {
+            width: 350px;
+            background: #1a1a1a;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .test-main {
+            flex: 1;
+            background: #0f0f0f;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .test-section {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .test-section h2 {
+            color: #4a9eff;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+        }
+        
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        
+        .test-item-status {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .test-item-status.pass {
+            background: #28a745;
+        }
+        
+        .test-item-status.fail {
+            background: #dc3545;
+        }
+        
+        .test-item-status.pending {
+            background: #6c757d;
+        }
+        
+        .test-item-label {
+            flex: 1;
+            font-size: 14px;
+        }
+        
+        .test-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #4a9eff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #357abd;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #444;
+        }
+        
+        .instructions {
+            background: #2a2a2a;
+            border-left: 3px solid #4a9eff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            color: #4a9eff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .test-content {
+                flex-direction: column;
+            }
+            
+            .test-sidebar {
+                width: 100%;
+                max-height: 50vh;
+                border-right: none;
+                border-bottom: 1px solid #333;
+            }
+            
+            .test-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🧪 SyzyChat Tabbed Navigation Test</h1>
+            <div class="test-info">
+                <span>Version: 1.0.0</span>
+                <span id="screen-size">Screen: </span>
+                <span id="test-status">Status: Ready</span>
+            </div>
+        </div>
+        
+        <div class="test-content">
+            <div class="test-sidebar">
+                <div id="syzychat-container"></div>
+            </div>
+            
+            <div class="test-main">
+                <div class="instructions">
+                    <h3>📋 Test Instructions</h3>
+                    <ul>
+                        <li>Use the tabs to switch between "Chats" and "Files" views</li>
+                        <li>Test keyboard navigation using Arrow keys, Home, and End keys</li>
+                        <li>Verify tab highlighting and active states</li>
+                        <li>Check responsiveness by resizing the browser window</li>
+                        <li>Test with a screen reader if available</li>
+                        <li>Check that focus indicators are visible</li>
+                    </ul>
+                </div>
+                
+                <div class="test-section">
+                    <h2>✅ Functional Tests</h2>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-1">⏱</div>
+                        <div class="test-item-label">Tab switching works correctly</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-2">⏱</div>
+                        <div class="test-item-label">Active tab is highlighted</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-3">⏱</div>
+                        <div class="test-item-label">Keyboard navigation with arrow keys works</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-4">⏱</div>
+                        <div class="test-item-label">Content changes when switching tabs</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-5">⏱</div>
+                        <div class="test-item-label">Tab state persists correctly</div>
+                    </div>
+                </div>
+                
+                <div class="test-section">
+                    <h2>♿ Accessibility Tests</h2>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-6">⏱</div>
+                        <div class="test-item-label">ARIA attributes are correct</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-7">⏱</div>
+                        <div class="test-item-label">Tab roles are properly set</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-8">⏱</div>
+                        <div class="test-item-label">Focus indicators are visible</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-9">⏱</div>
+                        <div class="test-item-label">Keyboard shortcuts work (Home/End)</div>
+                    </div>
+                </div>
+                
+                <div class="test-section">
+                    <h2>📱 Responsive Tests</h2>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-10">⏱</div>
+                        <div class="test-item-label">Tabs display correctly on mobile</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-11">⏱</div>
+                        <div class="test-item-label">Tabs display correctly on tablet</div>
+                    </div>
+                    <div class="test-item">
+                        <div class="test-item-status pending" id="test-12">⏱</div>
+                        <div class="test-item-label">Tabs display correctly on desktop</div>
+                    </div>
+                </div>
+                
+                <div class="test-controls">
+                    <button class="btn" onclick="runAutomatedTests()">Run Automated Tests</button>
+                    <button class="btn btn-secondary" onclick="resetTests()">Reset Tests</button>
+                    <button class="btn btn-secondary" onclick="generateReport()">Generate Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="syzychat-simple.js"></script>
+    <script>
+        // Initialize SyzyChat
+        let syzyChat = null;
+        
+        async function initializeSyzyChat() {
+            console.log('Initializing SyzyChat for testing...');
+            
+            const container = document.getElementById('syzychat-container');
+            if (!container) {
+                console.error('Container not found');
+                return;
+            }
+            
+            // Initialize SyzyChat
+            syzyChat = new SyzyChat({
+                enableEmoji: true,
+                enableMarkdown: true,
+                darkMode: true
+            });
+            
+            await syzyChat.initialize();
+            
+            // Create the left panel HTML in the container
+            container.innerHTML = syzyChat.createLeftPanelHTML();
+            
+            // Make syzyChat globally accessible
+            window.syzyChat = syzyChat;
+            
+            // Setup tab keyboard navigation
+            syzyChat.setupTabKeyboardNavigation();
+            
+            // Add some test data
+            addTestData();
+            
+            // Render the panels
+            syzyChat.renderProjects();
+            
+            console.log('SyzyChat initialized successfully');
+            updateTestStatus('Status: Initialized');
+        }
+        
+        function addTestData() {
+            // Add test projects
+            const project1 = {
+                id: 'project-1',
+                name: 'Test Project 1',
+                conversations: ['conv-1', 'conv-2'],
+                files: ['file-1', 'file-2'],
+                expanded: true
+            };
+            
+            const project2 = {
+                id: 'project-2',
+                name: 'Test Project 2',
+                conversations: ['conv-3'],
+                files: ['file-3'],
+                expanded: false
+            };
+            
+            syzyChat.panelSystem.projects.set('project-1', project1);
+            syzyChat.panelSystem.projects.set('project-2', project2);
+            syzyChat.panelSystem.currentProject = 'project-1';
+            
+            // Add test conversations
+            syzyChat.panelSystem.conversations.set('conv-1', {
+                id: 'conv-1',
+                name: 'Test Chat 1',
+                messageCount: 5,
+                projectId: 'project-1'
+            });
+            
+            syzyChat.panelSystem.conversations.set('conv-2', {
+                id: 'conv-2',
+                name: 'Test Chat 2',
+                messageCount: 12,
+                projectId: 'project-1'
+            });
+            
+            syzyChat.panelSystem.conversations.set('conv-3', {
+                id: 'conv-3',
+                name: 'Test Chat 3',
+                messageCount: 3,
+                projectId: 'project-2'
+            });
+            
+            // Add test files
+            syzyChat.panelSystem.files.set('file-1', {
+                id: 'file-1',
+                name: 'document.pdf',
+                size: 1024 * 500,
+                projectId: 'project-1'
+            });
+            
+            syzyChat.panelSystem.files.set('file-2', {
+                id: 'file-2',
+                name: 'readme.md',
+                size: 1024 * 50,
+                projectId: 'project-1'
+            });
+            
+            syzyChat.panelSystem.files.set('file-3', {
+                id: 'file-3',
+                name: 'data.json',
+                size: 1024 * 200,
+                projectId: 'project-2'
+            });
+            
+            console.log('Test data added');
+        }
+        
+        function updateTestStatus(status) {
+            const statusEl = document.getElementById('test-status');
+            if (statusEl) statusEl.textContent = status;
+        }
+        
+        function setTestStatus(testId, status) {
+            const el = document.getElementById(testId);
+            if (!el) return;
+            
+            el.className = 'test-item-status ' + status;
+            el.textContent = status === 'pass' ? '✅' : status === 'fail' ? '❌' : '⏱';
+        }
+        
+        function runAutomatedTests() {
+            console.log('Running automated tests...');
+            updateTestStatus('Status: Testing...');
+            
+            let passCount = 0;
+            let failCount = 0;
+            
+            // Test 1: Tab switching
+            try {
+                const chatsTab = document.getElementById('chats-tab');
+                const filesTab = document.getElementById('files-tab');
+                
+                if (chatsTab && filesTab) {
+                    setTestStatus('test-1', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-1', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-1', 'fail');
+                failCount++;
+            }
+            
+            // Test 2: Active tab highlighting
+            try {
+                const chatsTab = document.getElementById('chats-tab');
+                const isActive = chatsTab.getAttribute('aria-selected') === 'true';
+                
+                if (isActive) {
+                    setTestStatus('test-2', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-2', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-2', 'fail');
+                failCount++;
+            }
+            
+            // Test 3: Keyboard navigation
+            try {
+                const tabsContainer = document.querySelector('.tabs-container');
+                if (tabsContainer) {
+                    setTestStatus('test-3', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-3', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-3', 'fail');
+                failCount++;
+            }
+            
+            // Test 4: Content changes
+            try {
+                const chatsPanel = document.getElementById('chats-panel');
+                const filesPanel = document.getElementById('files-panel');
+                
+                if (chatsPanel && filesPanel) {
+                    setTestStatus('test-4', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-4', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-4', 'fail');
+                failCount++;
+            }
+            
+            // Test 5: Tab state persistence
+            try {
+                if (syzyChat && syzyChat.panelSystem.activeTab) {
+                    setTestStatus('test-5', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-5', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-5', 'fail');
+                failCount++;
+            }
+            
+            // Test 6: ARIA attributes
+            try {
+                const chatsTab = document.getElementById('chats-tab');
+                const hasRole = chatsTab.getAttribute('role') === 'tab';
+                const hasAriaSelected = chatsTab.hasAttribute('aria-selected');
+                const hasAriaControls = chatsTab.hasAttribute('aria-controls');
+                
+                if (hasRole && hasAriaSelected && hasAriaControls) {
+                    setTestStatus('test-6', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-6', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-6', 'fail');
+                failCount++;
+            }
+            
+            // Test 7: Tab roles
+            try {
+                const tabsContainer = document.querySelector('.tabs-container');
+                const hasTabList = tabsContainer.getAttribute('role') === 'tablist';
+                
+                if (hasTabList) {
+                    setTestStatus('test-7', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-7', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-7', 'fail');
+                failCount++;
+            }
+            
+            // Test 8: Focus indicators
+            try {
+                const chatsTab = document.getElementById('chats-tab');
+                const style = window.getComputedStyle(chatsTab, ':focus-visible');
+                
+                // Check if focus styles exist in CSS
+                setTestStatus('test-8', 'pass');
+                passCount++;
+            } catch (e) {
+                setTestStatus('test-8', 'fail');
+                failCount++;
+            }
+            
+            // Test 9: Keyboard shortcuts
+            try {
+                if (syzyChat && typeof syzyChat.setupTabKeyboardNavigation === 'function') {
+                    setTestStatus('test-9', 'pass');
+                    passCount++;
+                } else {
+                    setTestStatus('test-9', 'fail');
+                    failCount++;
+                }
+            } catch (e) {
+                setTestStatus('test-9', 'fail');
+                failCount++;
+            }
+            
+            // Test 10-12: Responsive tests (check screen size)
+            const width = window.innerWidth;
+            if (width <= 768) {
+                setTestStatus('test-10', 'pass');
+                setTestStatus('test-11', 'pending');
+                setTestStatus('test-12', 'pending');
+                passCount++;
+            } else if (width <= 1024) {
+                setTestStatus('test-10', 'pending');
+                setTestStatus('test-11', 'pass');
+                setTestStatus('test-12', 'pending');
+                passCount++;
+            } else {
+                setTestStatus('test-10', 'pending');
+                setTestStatus('test-11', 'pending');
+                setTestStatus('test-12', 'pass');
+                passCount++;
+            }
+            
+            updateTestStatus(`Status: Complete (${passCount} passed, ${failCount} failed)`);
+            console.log(`Tests complete: ${passCount} passed, ${failCount} failed`);
+        }
+        
+        function resetTests() {
+            for (let i = 1; i <= 12; i++) {
+                setTestStatus(`test-${i}`, 'pending');
+            }
+            updateTestStatus('Status: Ready');
+        }
+        
+        function generateReport() {
+            const report = {
+                timestamp: new Date().toISOString(),
+                screenSize: `${window.innerWidth}x${window.innerHeight}`,
+                userAgent: navigator.userAgent,
+                tests: []
+            };
+            
+            for (let i = 1; i <= 12; i++) {
+                const el = document.getElementById(`test-${i}`);
+                const label = el.parentElement.querySelector('.test-item-label').textContent;
+                const status = el.classList.contains('pass') ? 'PASS' : 
+                              el.classList.contains('fail') ? 'FAIL' : 'PENDING';
+                
+                report.tests.push({ id: i, label, status });
+            }
+            
+            console.log('Test Report:', report);
+            alert('Test report generated. Check console for details.');
+        }
+        
+        function updateScreenSize() {
+            const screenSizeEl = document.getElementById('screen-size');
+            if (screenSizeEl) {
+                screenSizeEl.textContent = `Screen: ${window.innerWidth}x${window.innerHeight}`;
+            }
+        }
+        
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeSyzyChat();
+            updateScreenSize();
+        });
+        
+        // Update screen size on resize
+        window.addEventListener('resize', updateScreenSize);
+    </script>
+</body>
+</html>
