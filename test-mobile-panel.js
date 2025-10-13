@@ -27,9 +27,13 @@ async function testMobilePanelCollapse() {
         
         await mobilePage.waitForTimeout(2000);
         
-        // Check if left panel is collapsed
-        const mobileCollapsed = await mobilePage.evaluate(() => {
+        // Check if both panels are collapsed
+        const mobileLeftCollapsed = await mobilePage.evaluate(() => {
             return window.syzyChat && window.syzyChat.panelSystem.leftPanelCollapsed;
+        });
+        
+        const mobileRightCollapsed = await mobilePage.evaluate(() => {
+            return window.syzyChat && window.syzyChat.panelSystem.rightPanelCollapsed;
         });
         
         // Check if isMobileDevice returns true
@@ -38,12 +42,13 @@ async function testMobilePanelCollapse() {
         });
         
         console.log('  Is mobile device:', isMobile);
-        console.log('  Left panel collapsed:', mobileCollapsed);
+        console.log('  Left panel collapsed:', mobileLeftCollapsed);
+        console.log('  Right panel collapsed:', mobileRightCollapsed);
         
-        if (mobileCollapsed && isMobile) {
-            console.log('  ✅ PASS: Left panel correctly collapsed on mobile');
+        if (mobileLeftCollapsed && mobileRightCollapsed && isMobile) {
+            console.log('  ✅ PASS: Both panels correctly collapsed on mobile');
         } else {
-            console.log('  ❌ FAIL: Left panel should be collapsed on mobile');
+            console.log('  ❌ FAIL: Both panels should be collapsed on mobile');
         }
         
         await mobilePage.screenshot({ path: 'test-mobile-panel-mobile.png' });

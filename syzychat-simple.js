@@ -149,10 +149,11 @@ class SyzyChat {
   async initialize() {
     console.log('Initializing SyzyChat...');
     
-    // Collapse left panel on mobile by default
+    // Collapse both panels on mobile by default
     if (this.isMobileDevice()) {
       this.panelSystem.leftPanelCollapsed = true;
-      console.log('Mobile device detected, collapsing left panel by default');
+      this.panelSystem.rightPanelCollapsed = true;
+      console.log('Mobile device detected, collapsing both panels by default');
     }
     
     // Load conversation history
@@ -239,8 +240,8 @@ class SyzyChat {
     return `
       <div class="syzychat-container">
         <div class="layout-controls">
-          <button class="layout-control" id="left-panel-toggle" title="Toggle Projects Panel">📁</button>
-          <button class="layout-control" id="right-panel-toggle" title="Toggle Documents Panel">📄</button>
+          <button class="layout-control" id="left-panel-toggle" title="Toggle Projects Panel" aria-label="Toggle Projects Panel">☰</button>
+          <button class="layout-control" id="right-panel-toggle" title="Toggle Documents Panel" aria-label="Toggle Documents Panel">☰</button>
         </div>
         <div class="chat-header">
           <div class="chat-title" id="chat-title">SyzyChat</div>
@@ -741,10 +742,16 @@ class SyzyChat {
       resizeTimer = setTimeout(() => {
         const isNowMobile = this.isMobileDevice();
         
-        // If transitioning from desktop to mobile, collapse left panel
-        if (!wasMobileDevice && isNowMobile && !this.panelSystem.leftPanelCollapsed) {
-          console.log('Transitioning to mobile view, collapsing left panel');
-          this.toggleLeftPanel();
+        // If transitioning from desktop to mobile, collapse both panels
+        if (!wasMobileDevice && isNowMobile) {
+          if (!this.panelSystem.leftPanelCollapsed) {
+            console.log('Transitioning to mobile view, collapsing left panel');
+            this.toggleLeftPanel();
+          }
+          if (!this.panelSystem.rightPanelCollapsed) {
+            console.log('Transitioning to mobile view, collapsing right panel');
+            this.toggleRightPanel();
+          }
         }
         // Update previous device type
         wasMobileDevice = isNowMobile;

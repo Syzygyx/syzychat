@@ -91,16 +91,21 @@
         </div>
         <div>
             <span class="label">Left Panel:</span>
-            <span class="value" id="panel-state">-</span>
+            <span class="value" id="left-panel-state">-</span>
+        </div>
+        <div>
+            <span class="label">Right Panel:</span>
+            <span class="value" id="right-panel-state">-</span>
         </div>
     </div>
     
     <div class="instructions">
         <h4>Mobile Panel Test Instructions</h4>
         <ul>
-            <li>On mobile (≤768px): Left panel should be <strong>collapsed</strong> by default</li>
-            <li>On desktop (>768px): Left panel should be <strong>visible</strong> by default</li>
-            <li>Use the toggle button to manually show/hide the left panel</li>
+            <li>On mobile (≤768px): Both panels should be <strong>collapsed</strong> by default</li>
+            <li>On desktop (>768px): Left panel <strong>visible</strong>, right panel <strong>collapsed</strong></li>
+            <li>Use the hamburger menu (☰) buttons to toggle panels</li>
+            <li>Buttons should be larger and more touch-friendly on mobile</li>
             <li>Resize your browser window to test responsive behavior</li>
         </ul>
     </div>
@@ -126,8 +131,10 @@
             
             // Update panel state if chat is initialized
             if (window.syzyChat) {
-                const panelState = window.syzyChat.panelSystem.leftPanelCollapsed ? 'Collapsed' : 'Visible';
-                document.getElementById('panel-state').textContent = panelState;
+                const leftPanelState = window.syzyChat.panelSystem.leftPanelCollapsed ? 'Collapsed' : 'Visible';
+                const rightPanelState = window.syzyChat.panelSystem.rightPanelCollapsed ? 'Collapsed' : 'Visible';
+                document.getElementById('left-panel-state').textContent = leftPanelState;
+                document.getElementById('right-panel-state').textContent = rightPanelState;
             }
         }
         
@@ -156,6 +163,7 @@
                 console.log('SyzyChat initialized successfully');
                 console.log('Is mobile device:', window.syzyChat.isMobileDevice());
                 console.log('Left panel collapsed:', window.syzyChat.panelSystem.leftPanelCollapsed);
+                console.log('Right panel collapsed:', window.syzyChat.panelSystem.rightPanelCollapsed);
                 
                 updateScreenInfo();
                 

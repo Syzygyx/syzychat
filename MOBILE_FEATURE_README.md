@@ -1,19 +1,24 @@
-# Mobile Left Panel Collapse - Quick Reference
+# Mobile Panel Collapse with Hamburger Menu - Quick Reference
 
 ## What This Feature Does
 
-On mobile devices (screen width ≤ 768px), the left panel automatically collapses by default, giving users the full screen width for the chat interface.
+On mobile devices (screen width ≤ 768px), both left and right panels automatically collapse by default, giving users the full screen width for the chat interface. Users can access panels via intuitive hamburger menu icons (☰).
 
 ## For End Users
 
 ### Mobile Experience (≤768px)
-- ✅ Left panel starts collapsed
+- ✅ Both panels start collapsed for maximum screen space
 - ✅ Chat takes full screen width
-- ✅ Tap the toggle button (☰) to show/hide the left panel
+- ✅ Large, touch-friendly hamburger menu buttons (☰) at top-right
+- ✅ Tap left hamburger to show/hide the Projects panel
+- ✅ Tap right hamburger to show/hide the Documents panel
+- ✅ Active state indication when panels are collapsed
 - ✅ Works in both portrait and landscape
 
 ### Desktop Experience (>768px)
-- ✅ No changes - left panel visible by default
+- ✅ Left panel visible by default
+- ✅ Right panel collapsed by default
+- ✅ Hamburger menu buttons still available for manual control
 - ✅ All existing features work the same
 
 ## For Developers
@@ -38,19 +43,26 @@ On mobile devices (screen width ≤ 768px), the left panel automatically collaps
 
 ### Code Changes
 
-**Modified File:** `syzychat-simple.js`
+**Modified Files:** `syzychat.js`, `syzychat-simple.js`, `syzychat-panel.css`
 
 **New Methods:**
 - `isMobileDevice()` - Detects if screen width ≤ 768px
-- `setupResizeListener()` - Handles window resize events
+- `setupResizeListener()` - Handles window resize events and auto-collapses panels on mobile
 
 **Modified Methods:**
-- `initialize()` - Checks for mobile and sets initial state
+- `initialize()` - Checks for mobile and collapses both panels by default
 - `initializePanelSystem()` - Sets up resize listener
+- `setupResizeListener()` - Updated to collapse both left and right panels on mobile
+- `createCenterPanelHTML()` - Updated toggle buttons to use hamburger icon (☰)
+
+**CSS Updates:**
+- Enhanced hamburger menu button styling with larger touch targets (44px on mobile)
+- Improved hover and active states
+- Better mobile-specific responsive design
 
 ### Integration
 
-No integration steps needed! The feature works automatically when you include `syzychat-simple.js`.
+No integration steps needed! The feature works automatically when you include `syzychat.js` or `syzychat-simple.js` along with `syzychat-panel.css`.
 
 ### Customization
 
@@ -83,11 +95,17 @@ isMobileDevice() {
 
 ## FAQ
 
-**Q: Can users still access the left panel on mobile?**  
-A: Yes! The toggle button (☰) lets users show/hide it anytime.
+**Q: Can users still access panels on mobile?**  
+A: Yes! The hamburger menu buttons (☰) let users show/hide panels anytime.
+
+**Q: What's the difference between left and right hamburger buttons?**  
+A: Left button controls the Projects panel, right button controls the Documents panel.
 
 **Q: Does this affect desktop users?**  
-A: No. Desktop users (>768px) see no change.
+A: Desktop users (>768px) can still use the hamburger buttons, but left panel is visible by default.
+
+**Q: Why are the buttons so large on mobile?**  
+A: To meet touch target accessibility guidelines (44px minimum) for better mobile UX.
 
 **Q: What if I want to disable this feature?**  
 A: Remove the mobile detection code from the `initialize()` method, or set a different breakpoint.
@@ -97,14 +115,20 @@ A: Not yet, but this could be added using localStorage in a future update.
 
 ## Troubleshooting
 
-**Issue:** Panel doesn't collapse on mobile  
+**Issue:** Panels don't collapse on mobile  
 **Solution:** Check browser console for errors. Ensure `window.innerWidth` is supported.
 
-**Issue:** Panel collapses on desktop  
+**Issue:** Panels collapse on desktop  
 **Solution:** Verify screen width is actually >768px. Check browser zoom level.
 
-**Issue:** Toggle button doesn't work  
-**Solution:** Verify toggle button element exists with ID `left-panel-toggle`.
+**Issue:** Hamburger menu buttons don't work  
+**Solution:** Verify button elements exist with IDs `left-panel-toggle` and `right-panel-toggle`.
+
+**Issue:** Hamburger menu buttons are too small on mobile  
+**Solution:** Ensure `syzychat-panel.css` is loaded and contains the mobile responsive styles.
+
+**Issue:** Right panel doesn't collapse on mobile  
+**Solution:** Verify you're using the updated version of the JavaScript files.
 
 ## Quick Start
 
