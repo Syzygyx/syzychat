@@ -1,0 +1,167 @@
+{
+  "timestamp": "2025-10-13T00:58:34.926Z",
+  "commands": [
+    {
+      "id": "basic_chat",
+      "command": "Hello! Can you help me test the basic chat functionality?",
+      "expectedFeatures": [
+        "basic_response"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3028,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "emoji_test",
+      "command": "Please show me some emojis: :smile: :heart: :thumbsup: :rocket: :fire:",
+      "expectedFeatures": [
+        "emoji_rendering"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3188,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "markdown_test",
+      "command": "Can you format this text with **bold**, *italic*, and `code`? Also create a list:\n\n1. First item\n2. Second item\n3. Third item",
+      "expectedFeatures": [
+        "markdown_rendering"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 3178,
+      "features_tested": [],
+      "errors": []
+    },
+    {
+      "id": "html_test",
+      "command": "Please render this HTML: <div style=\"color: blue; font-weight: bold;\">This is blue and bold</div>",
+      "expectedFeatures": [
+        "html_rendering"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 3181,
+      "features_tested": [],
+      "errors": []
+    },
+    {
+      "id": "mermaid_diagram",
+      "command": "Create a flowchart:\n\n```mermaid\nflowchart TD\n    A[Start] --> B{Decision}\n    B -->|Yes| C[Action 1]\n    B -->|No| D[Action 2]\n    C --> E[End]\n    D --> E\n```",
+      "expectedFeatures": [
+        "mermaid_rendering"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 4182,
+      "features_tested": [],
+      "errors": []
+    },
+    {
+      "id": "theme_toggle",
+      "command": "Can you switch between dark and light themes?",
+      "expectedFeatures": [
+        "theme_toggle"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 2296,
+      "features_tested": [],
+      "errors": []
+    },
+    {
+      "id": "panel_toggle",
+      "command": "Can you toggle the left and right panels?",
+      "expectedFeatures": [
+        "panel_toggle"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 2191,
+      "features_tested": [],
+      "errors": []
+    },
+    {
+      "id": "file_upload",
+      "command": "I want to upload a text file. Can you help me with the file upload functionality?",
+      "expectedFeatures": [
+        "file_upload_ui"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 3211,
+      "features_tested": [],
+      "errors": []
+    },
+    {
+      "id": "project_management",
+      "command": "Create a new project called \"Test Project\" and add a conversation about testing features",
+      "expectedFeatures": [
+        "project_creation"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 3190,
+      "features_tested": [],
+      "errors": []
+    },
+    {
+      "id": "search_test",
+      "command": "Test the search functionality by searching for \"test\" in conversations",
+      "expectedFeatures": [
+        "search_functionality"
+      ],
+      "status": "passed",
+      "response_received": true,
+      "response_time": 2183,
+      "features_tested": [],
+      "errors": []
+    }
+  ],
+  "passed": 8,
+  "failed": 2,
+  "errors": [
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
+    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)"
+  ],
+  "warnings": []
+}

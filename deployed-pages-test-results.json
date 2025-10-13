@@ -1,0 +1,52 @@
+{
+  "timestamp": "2025-10-13T00:57:30.448Z",
+  "pages": {
+    "chat": {
+      "url": "https://syzygyx.github.io/syzychat/chat.html",
+      "status": "loaded",
+      "title": "SyzyChat - Full Chat Application",
+      "syzyChatExists": true,
+      "leftPanel": true,
+      "rightPanel": true,
+      "centerPanel": true,
+      "chatInput": true,
+      "fileBrowser": true,
+      "themeToggle": true
+    },
+    "index": {
+      "url": "https://syzygyx.github.io/syzychat/index.html",
+      "status": "loaded",
+      "title": "SyzyChat - Comprehensive Demo",
+      "syzyChatExists": true,
+      "hasDemoButtons": true,
+      "errorCount": 0
+    },
+    "demo-pyodide-integration.html": {
+      "url": "https://syzygyx.github.io/syzychat/demo-pyodide-integration.html",
+      "status": "loaded",
+      "title": "SyzyChat with Pyodide - Full Integration Demo",
+      "loaded": true,
+      "hasContent": true
+    },
+    "demo-easyeda.html": {
+      "url": "https://syzygyx.github.io/syzychat/demo-easyeda.html",
+      "status": "loaded",
+      "title": "EasyEDA Integration Demo - SyzyChat",
+      "loaded": true,
+      "hasContent": true
+    },
+    "demo-ai-python-chat.html": {
+      "url": "https://syzygyx.github.io/syzychat/demo-ai-python-chat.html",
+      "status": "loaded",
+      "title": "AI-Powered Python Chat - SyzyChat + Pyodide",
+      "loaded": true,
+      "hasContent": true
+    }
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "warnings": [
+    "Warning: openRouterApiKey appears to be a placeholder value"
+  ]
+}

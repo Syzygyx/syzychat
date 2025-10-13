@@ -82,6 +82,14 @@ class SyzyChat {
     // Always save theme to localStorage to ensure persistence
     localStorage.setItem('syzychat-theme', this.currentTheme);
     
+    // AI Status tracking
+    this.aiStatus = {
+      available: false,
+      lastCheck: null,
+      errorCount: 0,
+      maxErrors: 3
+    };
+    
     this.options = {
       // Core features
       enableEmoji: true,
@@ -319,6 +327,12 @@ class SyzyChat {
     this.updatePanelToggleButtons();
     this.applyTheme();
     this.updateThemeButton();
+    this.updateAIStatusLight();
+    
+    // Check AI status after a short delay
+    setTimeout(() => {
+      this.checkAIStatus();
+    }, 1000);
   }
 
   /**
@@ -2086,6 +2100,97 @@ Conversation Details:
   }
 
   /**
+   * Check AI service availability
+   */
+  async checkAIStatus() {
+    try {
+      // Try to make a simple request to the AI backend
+      const response = await fetch('https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: 'test',
+          type: 'health_check'
+        })
+      });
+      
+      if (response.ok) {
+        this.aiStatus.available = true;
+        this.aiStatus.errorCount = 0;
+        this.aiStatus.lastCheck = new Date();
+      } else {
+        this.aiStatus.available = false;
+        this.aiStatus.errorCount++;
+      }
+    } catch (error) {
+      this.aiStatus.available = false;
+      this.aiStatus.errorCount++;
+      this.aiStatus.lastCheck = new Date();
+    }
+    
+    this.updateAIStatusLight();
+    return this.aiStatus.available;
+  }
+
+  /**
+   * Update AI status light
+   */
+  updateAIStatusLight() {
+    let statusLight = document.getElementById('ai-status-light');
+    
+    if (!statusLight) {
+      // Create status light if it doesn't exist
+      statusLight = document.createElement('div');
+      statusLight.id = 'ai-status-light';
+      statusLight.className = 'ai-status-light';
+      
+      // Add to the center panel header
+      const centerPanel = document.getElementById('center-panel');
+      if (centerPanel) {
+        const header = centerPanel.querySelector('.panel-header');
+        if (header) {
+          header.appendChild(statusLight);
+        }
+      }
+    }
+    
+    // Update status based on availability
+    if (this.aiStatus.available) {
+      statusLight.className = 'ai-status-light ai-status-online';
+      statusLight.title = 'AI Service Online';
+      statusLight.innerHTML = '🟢';
+    } else if (this.aiStatus.errorCount >= this.aiStatus.maxErrors) {
+      statusLight.className = 'ai-status-light ai-status-offline';
+      statusLight.title = 'AI Service Offline';
+      statusLight.innerHTML = '🔴';
+    } else {
+      statusLight.className = 'ai-status-light ai-status-checking';
+      statusLight.title = 'Checking AI Service...';
+      statusLight.innerHTML = '🟡';
+    }
+  }
+
+  /**
+   * Record AI error and update status
+   */
+  recordAIError() {
+    this.aiStatus.errorCount++;
+    this.aiStatus.available = false;
+    this.updateAIStatusLight();
+  }
+
+  /**
+   * Record AI success and update status
+   */
+  recordAISuccess() {
+    this.aiStatus.available = true;
+    this.aiStatus.errorCount = 0;
+    this.updateAIStatusLight();
+  }
+
+  /**
    * Switch to a project
    */
   switchProject(projectId) {
@@ -2247,9 +2352,11 @@ Conversation Details:
       }
 
       const data = await response.json();
+      this.recordAISuccess();
       return data.reply ? data.reply.trim() : null;
     } catch (error) {
       console.error('AI title generation failed:', error);
+      this.recordAIError();
       return null;
     }
   }
