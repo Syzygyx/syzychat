@@ -246,7 +246,11 @@ All test cases passed successfully. No bugs, layout issues, or accessibility con
 ## Recommendations
 
 ### Future Enhancements
-1. **Swipe Gestures:** Add touch swipe to open/close panels on mobile
+1. ✅ **Swipe Gestures:** ~~Add touch swipe to open/close panels on mobile~~ **IMPLEMENTED** (October 13, 2025)
+   - Swipe right opens left panel
+   - Swipe left opens right panel
+   - Tap to close panels
+   - See `SWIPE_GESTURES.md` for details
 2. **Preference Storage:** Remember user's panel preferences in localStorage
 3. **Keyboard Shortcuts:** Add shortcuts like `Ctrl+B` for left panel toggle
 4. **Animation Speed:** Make animation duration configurable

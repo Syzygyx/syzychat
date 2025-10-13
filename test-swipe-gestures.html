@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat Swipe Gesture Test</title>
+    
+    <!-- SyzyChat CSS -->
+    <link rel="stylesheet" href="syzychat-panel.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        .test-header {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 2px solid #ff8800;
+            z-index: 10000;
+            text-align: center;
+            max-width: 90%;
+        }
+        
+        .test-header h2 {
+            margin: 0 0 10px 0;
+            color: #ff8800;
+            font-size: 20px;
+        }
+        
+        .test-instructions {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #ccc;
+            text-align: left;
+        }
+        
+        .test-instructions h3 {
+            margin: 0 0 10px 0;
+            color: #ff8800;
+            font-size: 16px;
+        }
+        
+        .test-instructions ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .test-instructions li {
+            margin: 5px 0;
+        }
+        
+        .test-status {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 10px 20px;
+            text-align: left;
+            margin-top: 10px;
+        }
+        
+        .test-status .label {
+            color: #888;
+            font-weight: 600;
+        }
+        
+        .test-status .value {
+            color: #4a9eff;
+            font-weight: bold;
+        }
+        
+        .mobile .test-status .value {
+            color: #00ff88;
+        }
+        
+        .gesture-log {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #4a9eff;
+            z-index: 10000;
+            color: #4a9eff;
+            font-weight: bold;
+            font-size: 14px;
+            min-width: 250px;
+            text-align: center;
+            display: none;
+        }
+        
+        .gesture-log.show {
+            display: block;
+        }
+        
+        #layout-container {
+            width: 100vw;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-header" id="test-header">
+        <h2>👆 Swipe Gesture Test</h2>
+        <div class="test-status">
+            <div class="label">Screen:</div>
+            <div class="value" id="screen-width">-</div>
+            <div class="label">Device:</div>
+            <div class="value" id="device-type">-</div>
+            <div class="label">Left Panel:</div>
+            <div class="value" id="left-panel-state">-</div>
+            <div class="label">Right Panel:</div>
+            <div class="value" id="right-panel-state">-</div>
+        </div>
+        <div class="test-instructions">
+            <h3>Test Instructions:</h3>
+            <ul>
+                <li>👉 <strong>Swipe Right</strong> on chat area to open left panel (Projects)</li>
+                <li>👈 <strong>Swipe Left</strong> on chat area to open right panel (Documents)</li>
+                <li>🖱️ <strong>Tap</strong> on chat messages area to close any open panel</li>
+                <li>🍔 <strong>Hamburger buttons</strong> still work for manual toggle</li>
+                <li>📱 Swipe gestures work best on mobile (≤768px)</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="gesture-log" id="gesture-log">Gesture detected!</div>
+    
+    <div id="layout-container"></div>
+
+    <script src="syzychat-simple.js"></script>
+    <script>
+        let logTimeout;
+        
+        function showGestureLog(message) {
+            const logDiv = document.getElementById('gesture-log');
+            logDiv.textContent = message;
+            logDiv.classList.add('show');
+            
+            clearTimeout(logTimeout);
+            logTimeout = setTimeout(() => {
+                logDiv.classList.remove('show');
+            }, 2000);
+        }
+        
+        function updateScreenInfo() {
+            const width = window.innerWidth;
+            const isMobile = width <= 768;
+            
+            document.getElementById('screen-width').textContent = width + 'px';
+            document.getElementById('device-type').textContent = isMobile ? '📱 Mobile' : '💻 Desktop';
+            
+            const headerDiv = document.getElementById('test-header');
+            if (isMobile) {
+                headerDiv.classList.add('mobile');
+            } else {
+                headerDiv.classList.remove('mobile');
+            }
+            
+            if (window.syzyChat) {
+                const leftState = window.syzyChat.panelSystem.leftPanelCollapsed ? '❌ Collapsed' : '✅ Visible';
+                const rightState = window.syzyChat.panelSystem.rightPanelCollapsed ? '❌ Collapsed' : '✅ Visible';
+                document.getElementById('left-panel-state').textContent = leftState;
+                document.getElementById('right-panel-state').textContent = rightState;
+            }
+        }
+        
+        updateScreenInfo();
+        window.addEventListener('resize', updateScreenInfo);
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                window.syzyChat = new SyzyChat({
+                    enableEmoji: true,
+                    enableMarkdown: true,
+                    enableMermaid: false,
+                    enableHTML: true,
+                    enableDarkMode: true,
+                    darkMode: true
+                });
+                
+                await window.syzyChat.initialize();
+                updateScreenInfo();
+                
+                // Override toggle methods to update UI and show gesture log
+                const originalToggleLeft = window.syzyChat.toggleLeftPanel.bind(window.syzyChat);
+                const originalToggleRight = window.syzyChat.toggleRightPanel.bind(window.syzyChat);
+                
+                window.syzyChat.toggleLeftPanel = function() {
+                    const wasCollapsed = this.panelSystem.leftPanelCollapsed;
+                    originalToggleLeft();
+                    updateScreenInfo();
+                    
+                    // Show gesture log for swipe actions
+                    if (wasCollapsed) {
+                        showGestureLog('👉 Swipe Right - Left Panel Opened');
+                    } else {
+                        showGestureLog('Left Panel Closed');
+                    }
+                };
+                
+                window.syzyChat.toggleRightPanel = function() {
+                    const wasCollapsed = this.panelSystem.rightPanelCollapsed;
+                    originalToggleRight();
+                    updateScreenInfo();
+                    
+                    // Show gesture log for swipe actions
+                    if (wasCollapsed) {
+                        showGestureLog('👈 Swipe Left - Right Panel Opened');
+                    } else {
+                        showGestureLog('Right Panel Closed');
+                    }
+                };
+                
+                // Add test messages to chat
+                setTimeout(() => {
+                    const chatMessages = document.getElementById('chat-messages');
+                    if (chatMessages) {
+                        chatMessages.innerHTML = `
+                            <div class="message assistant">
+                                <div class="message-content">
+                                    <strong>Welcome to Swipe Gesture Test!</strong><br><br>
+                                    Try swiping left or right on this area to toggle panels.<br><br>
+                                    • Swipe <strong>right</strong> → Opens left panel<br>
+                                    • Swipe <strong>left</strong> → Opens right panel<br>
+                                    • Tap here → Closes open panels
+                                </div>
+                            </div>
+                        `;
+                    }
+                }, 500);
+                
+            } catch (error) {
+                console.error('Failed to initialize SyzyChat:', error);
+            }
+        });
+    </script>
+</body>
+</html>
