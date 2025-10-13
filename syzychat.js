@@ -2139,6 +2139,7 @@ Conversation Details:
    */
   updateAIStatusLight() {
     let statusLight = document.getElementById('ai-status-light');
+    const centerPanel = document.getElementById('center-panel');
     
     if (!statusLight) {
       // Create status light if it doesn't exist
@@ -2147,7 +2148,6 @@ Conversation Details:
       statusLight.className = 'ai-status-light';
       
       // Add to the center panel header
-      const centerPanel = document.getElementById('center-panel');
       if (centerPanel) {
         const header = centerPanel.querySelector('.chat-header');
         if (header) {
@@ -2167,14 +2167,32 @@ Conversation Details:
       statusLight.className = 'ai-status-light ai-status-online';
       statusLight.title = 'AI Service Online';
       statusLight.innerHTML = '🟢';
+      
+      // Update center panel border
+      if (centerPanel) {
+        centerPanel.className = centerPanel.className.replace(/ai-status-\w+/g, '');
+        centerPanel.classList.add('ai-status-online');
+      }
     } else if (this.aiStatus.errorCount >= this.aiStatus.maxErrors) {
       statusLight.className = 'ai-status-light ai-status-offline';
       statusLight.title = 'AI Service Offline';
       statusLight.innerHTML = '🔴';
+      
+      // Update center panel border
+      if (centerPanel) {
+        centerPanel.className = centerPanel.className.replace(/ai-status-\w+/g, '');
+        centerPanel.classList.add('ai-status-offline');
+      }
     } else {
       statusLight.className = 'ai-status-light ai-status-checking';
       statusLight.title = 'Checking AI Service...';
       statusLight.innerHTML = '🟡';
+      
+      // Update center panel border
+      if (centerPanel) {
+        centerPanel.className = centerPanel.className.replace(/ai-status-\w+/g, '');
+        centerPanel.classList.add('ai-status-checking');
+      }
     }
   }
 
