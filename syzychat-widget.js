@@ -402,10 +402,12 @@
             .syzychat-messages {
                 flex: 1;
                 overflow-y: auto;
+                overflow-x: hidden;
                 padding: 16px;
                 display: flex;
                 flex-direction: column;
                 gap: 12px;
+                min-height: 0; /* Ensure flexbox properly constrains the messages area */
             }
             
             .syzychat-message {
@@ -438,6 +440,8 @@
                 gap: 8px;
                 align-items: flex-end;
                 flex-shrink: 0;
+                position: relative;
+                z-index: 10; /* Ensure input container stays on top of messages */
             }
             
             /* iOS-specific: Add extra padding to prevent address bar occlusion */
@@ -858,8 +862,22 @@
             });
         }
         
-        // Handle input blur to reset viewport
+        // Handle input focus to ensure visibility
         if (inputElement) {
+            inputElement.addEventListener('focus', () => {
+                if (isIOS || window.innerWidth <= 768) {
+                    // Delay to allow keyboard to appear
+                    setTimeout(() => {
+                        handleViewportResize();
+                        // Ensure input is scrolled into view
+                        if (inputElement && inputElement.scrollIntoView) {
+                            inputElement.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
+                        }
+                    }, 300); // Increased delay to 300ms to allow keyboard animation
+                }
+            });
+            
+            // Handle input blur to reset viewport
             inputElement.addEventListener('blur', () => {
                 if (isIOS || window.innerWidth <= 768) {
                     setTimeout(() => {
@@ -917,7 +935,8 @@
             const viewportOffsetTop = visualViewport.offsetTop;
             
             // Calculate available height (viewport height minus offsets)
-            const availableHeight = viewportHeight - 80; // Account for toggle button
+            // Account for toggle button (60px) + margins (20px) + extra safety margin (20px)
+            const availableHeight = viewportHeight - 100; // Increased from 80 to 100 for better clearance
             
             // Apply the height dynamically
             if (window.innerWidth <= 768) {
@@ -947,10 +966,10 @@
             // Delay focus slightly to allow panel to open
             setTimeout(() => {
                 inputElement.focus();
-                // Scroll input into view if needed
+                // Scroll input into view if needed - use 'end' to ensure full visibility
                 setTimeout(() => {
                     if (inputElement && inputElement.scrollIntoView) {
-                        inputElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        inputElement.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
                     }
                 }, 100);
             }, 100);
