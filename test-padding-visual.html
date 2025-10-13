@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Padding Enhancement Visual Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            color: #333;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            color: #555;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .enhancement-box {
+            background: #f1f8e9;
+            border-left: 4px solid #8bc34a;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .old-value {
+            color: #e91e63;
+            text-decoration: line-through;
+        }
+        
+        .new-value {
+            color: #4caf50;
+            font-weight: 600;
+        }
+        
+        .change {
+            color: #ff9800;
+            font-size: 0.9em;
+        }
+        
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #d32f2f;
+        }
+        
+        .button {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            margin: 10px 10px 10px 0;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .features-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .features-list li {
+            padding: 8px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        
+        .features-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Mobile Input Padding Enhancement</h1>
+        
+        <div class="info-box">
+            <strong>Test Page:</strong> This page demonstrates the enhanced mobile input padding changes.
+            Open the chat widget and test the input field visibility, especially on mobile devices.
+        </div>
+        
+        <button class="button" onclick="openWidget()">Open Chat Widget</button>
+        <button class="button" onclick="sendTestMessage()">Send Test Message</button>
+        
+        <h2>What Changed</h2>
+        
+        <div class="enhancement-box">
+            <strong>Enhancement Summary:</strong>
+            <ul class="features-list">
+                <li>Increased base mobile padding by 4px across all breakpoints</li>
+                <li>Increased iOS-specific padding by additional 4px</li>
+                <li>Added landscape orientation support with optimized spacing</li>
+                <li>Ensures input field never occluded by browser address bars</li>
+            </ul>
+        </div>
+        
+        <h2>Padding Value Changes</h2>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Screen Size</th>
+                    <th>Old Base Padding</th>
+                    <th>New Base Padding</th>
+                    <th>Change</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Desktop (> 768px)</td>
+                    <td>16px</td>
+                    <td>16px</td>
+                    <td><span class="change">No change</span></td>
+                </tr>
+                <tr>
+                    <td>Tablet (480-768px)</td>
+                    <td><span class="old-value">16px</span></td>
+                    <td><span class="new-value">20px</span></td>
+                    <td><span class="change">+4px</span></td>
+                </tr>
+                <tr>
+                    <td>Phone (< 480px)</td>
+                    <td><span class="old-value">14px</span></td>
+                    <td><span class="new-value">18px</span></td>
+                    <td><span class="change">+4px</span></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>iOS-Specific Padding Changes</h2>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Screen Size</th>
+                    <th>Old iOS Padding</th>
+                    <th>New iOS Padding</th>
+                    <th>Change</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Desktop/Tablet iOS</td>
+                    <td><span class="old-value">24px</span></td>
+                    <td><span class="new-value">28px</span></td>
+                    <td><span class="change">+4px</span></td>
+                </tr>
+                <tr>
+                    <td>Medium iOS (480-768px)</td>
+                    <td><span class="old-value">24px</span></td>
+                    <td><span class="new-value">28px</span></td>
+                    <td><span class="change">+4px</span></td>
+                </tr>
+                <tr>
+                    <td>Small iOS (< 480px)</td>
+                    <td><span class="old-value">22px</span></td>
+                    <td><span class="new-value">26px</span></td>
+                    <td><span class="change">+4px</span></td>
+                </tr>
+                <tr>
+                    <td>Landscape iOS (NEW)</td>
+                    <td><span class="old-value">N/A</span></td>
+                    <td><span class="new-value">20px</span></td>
+                    <td><span class="change">New feature</span></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>New Landscape Support</h2>
+        
+        <p>Added a new media query for landscape mode on mobile devices (when height < 500px):</p>
+        
+        <div class="enhancement-box">
+            <strong>Landscape Features:</strong>
+            <ul class="features-list">
+                <li>Optimized panel height for limited vertical space</li>
+                <li>Reduced padding to maximize usable area</li>
+                <li>iOS landscape gets 20px + safe-area-inset padding</li>
+                <li>Compact header and message padding</li>
+            </ul>
+        </div>
+        
+        <h2>Technical Details</h2>
+        
+        <p><strong>CSS Feature Detection:</strong> <code>@supports (-webkit-touch-callout: none)</code></p>
+        <p><strong>Safe Area Support:</strong> <code>env(safe-area-inset-bottom, 0px)</code></p>
+        <p><strong>Responsive Breakpoints:</strong> 768px, 480px, 360px, and landscape mode</p>
+        
+        <h2>Testing Instructions</h2>
+        
+        <ol>
+            <li>Open this page on a mobile device (iOS or Android)</li>
+            <li>Click "Open Chat Widget" to open the widget</li>
+            <li>Tap on the input field to bring up the keyboard</li>
+            <li>Verify the input field remains visible and not covered by the address bar</li>
+            <li>Rotate your device to landscape and test again</li>
+            <li>Try on different screen sizes if possible</li>
+        </ol>
+        
+        <h2>Sample Content</h2>
+        
+        <p>This is sample content you can use to test the context-aware features of the chat widget. 
+        Try highlighting some of this text and asking questions about it!</p>
+        
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt 
+        ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco 
+        laboris nisi ut aliquip ex ea commodo consequat.</p>
+    </div>
+    
+    <script>
+        function openWidget() {
+            if (window.SyzyChatWidget && window.SyzyChatWidget.open) {
+                window.SyzyChatWidget.open();
+            } else {
+                alert('Widget not loaded yet. Please wait a moment and try again.');
+            }
+        }
+        
+        function sendTestMessage() {
+            if (window.SyzyChatWidget && window.SyzyChatWidget.sendMessage) {
+                window.SyzyChatWidget.sendMessage('Hello! Testing the enhanced mobile padding. Can you see this message clearly?');
+            } else {
+                alert('Widget not loaded yet. Please wait a moment and try again.');
+            }
+        }
+        
+        // Log browser info
+        console.log('User Agent:', navigator.userAgent);
+        console.log('Window Size:', window.innerWidth, 'x', window.innerHeight);
+        console.log('Visual Viewport Support:', !!window.visualViewport);
+        
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                console.log('Visual Viewport Resize:', {
+                    width: window.visualViewport.width,
+                    height: window.visualViewport.height
+                });
+            });
+        }
+    </script>
+    
+    <!-- Load SyzyChat Widget -->
+    <script src="./syzychat-widget.js"></script>
+</body>
+</html>

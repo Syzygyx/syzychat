@@ -1,0 +1,221 @@
+{
+  "test_suite": "SyzyChat Comprehensive Feature Testing",
+  "version": "1.0.0",
+  "description": "Comprehensive test questions covering all SyzyChat features and capabilities",
+  "tests": [
+    {
+      "id": "basic_chat",
+      "category": "Basic Functionality",
+      "question": "Hello! Can you help me test the basic chat functionality?",
+      "expected_answer": "hello help test chat functionality",
+      "expected_features": ["basic_response", "emoji_support"],
+      "priority": "high"
+    },
+    {
+      "id": "emoji_test",
+      "category": "Emoji Support",
+      "question": "Please show me some emojis: :smile: :heart: :thumbsup: :rocket: :fire:",
+      "expected_answer": "emoji smile heart thumbsup rocket fire",
+      "expected_features": ["emoji_rendering"],
+      "priority": "high"
+    },
+    {
+      "id": "markdown_test",
+      "category": "Markdown Rendering",
+      "question": "Can you format this text with **bold**, *italic*, and `code`? Also create a list:\n\n1. First item\n2. Second item\n3. Third item\n\nAnd a [link](https://example.com)",
+      "expected_answer": "bold italic code first second third list",
+      "expected_features": ["markdown_rendering"],
+      "priority": "high"
+    },
+    {
+      "id": "html_test",
+      "category": "HTML Rendering",
+      "question": "Please render this HTML: <div style='color: blue; font-weight: bold;'>This is blue and bold</div>",
+      "expected_features": ["html_rendering"],
+      "priority": "medium"
+    },
+    {
+      "id": "mermaid_diagram",
+      "category": "Mermaid Diagrams",
+      "question": "Create a flowchart showing the process:\n\n```mermaid\nflowchart TD\n    A[Start] --> B{Decision}\n    B -->|Yes| C[Action 1]\n    B -->|No| D[Action 2]\n    C --> E[End]\n    D --> E\n```",
+      "expected_features": ["mermaid_rendering"],
+      "priority": "high"
+    },
+    {
+      "id": "electronic_schematic",
+      "category": "Electronic Schematics",
+      "question": "Draw a simple LED circuit with a resistor and battery",
+      "expected_features": ["schematic_rendering"],
+      "priority": "medium"
+    },
+    {
+      "id": "molecular_structure",
+      "category": "Molecular Visualization",
+      "question": "Show me the molecular structure of caffeine (C8H10N4O2)",
+      "expected_features": ["molecular_rendering"],
+      "priority": "medium"
+    },
+    {
+      "id": "file_upload_test",
+      "category": "File Upload",
+      "question": "I want to upload a text file. Can you help me with the file upload functionality?",
+      "expected_features": ["file_upload_ui"],
+      "priority": "high"
+    },
+    {
+      "id": "project_management",
+      "category": "Project Management",
+      "question": "Create a new project called 'Test Project' and add a conversation about testing features",
+      "expected_features": ["project_creation", "conversation_management"],
+      "priority": "high"
+    },
+    {
+      "id": "theme_toggle",
+      "category": "Theme System",
+      "question": "Can you switch between dark and light themes?",
+      "expected_features": ["theme_toggle"],
+      "priority": "medium"
+    },
+    {
+      "id": "panel_toggle",
+      "category": "Panel Management",
+      "question": "Can you toggle the left and right panels?",
+      "expected_features": ["panel_toggle"],
+      "priority": "medium"
+    },
+    {
+      "id": "search_functionality",
+      "category": "Search",
+      "question": "Test the search functionality by searching for 'test' in conversations",
+      "expected_features": ["search_functionality"],
+      "priority": "medium"
+    },
+    {
+      "id": "drag_drop",
+      "category": "Drag and Drop",
+      "question": "Test drag and drop functionality for files and conversations",
+      "expected_features": ["drag_drop"],
+      "priority": "low"
+    },
+    {
+      "id": "mobile_responsive",
+      "category": "Mobile Support",
+      "question": "Test the mobile hamburger menu and swipe gestures",
+      "expected_features": ["mobile_menu", "swipe_gestures"],
+      "priority": "medium"
+    },
+    {
+      "id": "python_execution",
+      "category": "Pyodide Integration",
+      "question": "Execute this Python code: print('Hello from Python!') and calculate 2+2",
+      "expected_features": ["python_execution"],
+      "priority": "high"
+    },
+    {
+      "id": "easyeda_integration",
+      "category": "EasyEDA Integration",
+      "question": "Create a simple circuit using EasyEDA integration",
+      "expected_features": ["easyeda_integration"],
+      "priority": "medium"
+    },
+    {
+      "id": "rag_functionality",
+      "category": "RAG Features",
+      "question": "Test the RAG (Retrieval-Augmented Generation) functionality with semantic search",
+      "expected_features": ["rag_search", "context_sharing"],
+      "priority": "high"
+    },
+    {
+      "id": "langchain_integration",
+      "category": "LangChain Integration",
+      "question": "Test LangChain integration for advanced language processing",
+      "expected_features": ["langchain_processing"],
+      "priority": "medium"
+    },
+    {
+      "id": "openrouter_ai",
+      "category": "OpenRouter AI",
+      "question": "Test OpenRouter AI integration for intelligent responses",
+      "expected_answer": "openrouter ai integration intelligent response",
+      "expected_features": ["ai_responses"],
+      "priority": "high"
+    },
+    {
+      "id": "google_docs",
+      "category": "Google Docs Integration",
+      "question": "Test Google Docs integration for document creation and editing",
+      "expected_features": ["google_docs_integration"],
+      "priority": "low"
+    },
+    {
+      "id": "error_handling",
+      "category": "Error Handling",
+      "question": "Test error handling by sending malformed requests",
+      "expected_features": ["error_handling"],
+      "priority": "medium"
+    },
+    {
+      "id": "performance_test",
+      "category": "Performance",
+      "question": "Send multiple messages quickly to test performance and responsiveness",
+      "expected_features": ["performance"],
+      "priority": "medium"
+    },
+    {
+      "id": "accessibility_test",
+      "category": "Accessibility",
+      "question": "Test accessibility features like screen reader support and keyboard navigation",
+      "expected_features": ["accessibility"],
+      "priority": "medium"
+    },
+    {
+      "id": "conversation_persistence",
+      "category": "Data Persistence",
+      "question": "Test that conversations are saved and persist across page refreshes",
+      "expected_features": ["data_persistence"],
+      "priority": "high"
+    },
+    {
+      "id": "multi_conversation",
+      "category": "Multi-Conversation",
+      "question": "Create multiple conversations and test switching between them",
+      "expected_features": ["multi_conversation"],
+      "priority": "high"
+    }
+  ],
+  "metadata": {
+    "total_tests": 25,
+    "categories": [
+      "Basic Functionality",
+      "Emoji Support", 
+      "Markdown Rendering",
+      "HTML Rendering",
+      "Mermaid Diagrams",
+      "Electronic Schematics",
+      "Molecular Visualization",
+      "File Upload",
+      "Project Management",
+      "Theme System",
+      "Panel Management",
+      "Search",
+      "Drag and Drop",
+      "Mobile Support",
+      "Pyodide Integration",
+      "EasyEDA Integration",
+      "RAG Features",
+      "LangChain Integration",
+      "OpenRouter AI",
+      "Google Docs Integration",
+      "Error Handling",
+      "Performance",
+      "Accessibility",
+      "Data Persistence",
+      "Multi-Conversation"
+    ],
+    "priority_levels": {
+      "high": 12,
+      "medium": 10,
+      "low": 3
+    }
+  }
+}

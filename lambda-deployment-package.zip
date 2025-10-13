@@ -1,0 +1,10 @@
+This is a placeholder for the Lambda deployment package. The actual package would contain:
+1. lambda-function.js (the main function)
+2. package.json (if needed)
+3. node_modules (if needed)
+
+To create the actual deployment package:
+1. Create a new directory
+2. Copy lambda-function.js into it
+3. Run: zip -r lambda-deployment-package.zip .
+4. Upload to AWS Lambda

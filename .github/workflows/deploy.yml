@@ -1,60 +1,60 @@
-name: Deploy SyzyChat to GitHub Pages
+name: Deploy SyzyChat with Secure API Key
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Replace API key in config.js
-        run: |
-          echo "Replacing API key placeholder..."
-          if [ -n "${{ secrets.OPENROUTER_API_KEY }}" ]; then
-            echo "API key found, replacing placeholder..."
-            # Escape special characters in the API key for sed
-            API_KEY="${{ secrets.OPENROUTER_API_KEY }}"
-            # Replace the placeholder with the actual API key
-            sed -i "s|OPENROUTER_API_KEY_PLACEHOLDER|${API_KEY}|g" config.js
-            echo "API key replacement completed"
-            # Verify the replacement worked
-            if grep -q "OPENROUTER_API_KEY_PLACEHOLDER" config.js; then
-              echo "Warning: Placeholder still found in config.js"
-            else
-              echo "Success: API key placeholder replaced"
-            fi
-            # Show first few characters to verify (for debugging)
-            head -c 100 config.js
-          else
-            echo "No API key found in secrets, keeping placeholder"
-            echo "Please add OPENROUTER_API_KEY to your repository secrets"
-          fi
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    - name: Checkout
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: Inject API Key
+      run: |
+        # Create a secure configuration file with the API key
+        cat > set-config.js << EOF
+        // Configuration script for SyzyChat
+        // API keys injected securely during deployment
+        
+        window.SYZYCHAT_CONFIG = {
+            // Backend URL for AI services
+            backendUrl: 'https://v57s4fpif5d6xm7cve3u7iywr40yggzp.lambda-url.us-east-1.on.aws/',
+            
+            // OpenRouter API Key - Injected from GitHub Secrets
+            openRouterApiKey: '${{ secrets.OPENROUTER_API_KEY }}',
+            
+            // Other configuration options
+            enableDebug: false,
+            maxTokens: 1000,
+            model: 'openai/gpt-3.5-turbo'
+        };
+        
+        // Log configuration status (without exposing sensitive data)
+        console.log('SyzyChat configuration loaded:', {
+            hasBackendUrl: !!window.SYZYCHAT_CONFIG.backendUrl,
+            hasApiKey: !!window.SYZYCHAT_CONFIG.openRouterApiKey,
+            apiKeyLength: window.SYZYCHAT_CONFIG.openRouterApiKey ? window.SYZYCHAT_CONFIG.openRouterApiKey.length : 0
+        });
+        EOF
+        
+    - name: Deploy to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./
+        exclude_assets: |
+          .github/
+          node_modules/
+          *.md
+          test-*.js
+          *.png
+          *.json

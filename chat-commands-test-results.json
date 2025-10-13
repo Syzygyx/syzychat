@@ -1,0 +1,149 @@
+{
+  "timestamp": "2025-10-13T02:26:18.478Z",
+  "commands": [
+    {
+      "id": "basic_chat",
+      "command": "Hello! I'm testing the SyzyChat application to verify that the basic chat functionality is working correctly. Can you help me understand what features are available and how to use them effectively?",
+      "expectedFeatures": [
+        "basic_response"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4040,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "emoji_test",
+      "command": "I'd like to test emoji support in the chat. Please show me various emojis including: :smile: :heart: :thumbsup: :rocket: :fire: :star: :check: :warning: :bulb: :gear: and any others you can display.",
+      "expectedFeatures": [
+        "emoji_rendering"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4325,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "markdown_test",
+      "command": "Please demonstrate markdown formatting capabilities by showing me:\n\n**Bold text** for emphasis\n\n*Italic text* for subtle emphasis\n\n`Inline code` for technical terms\n\n```\nCode blocks\nfor multi-line code\n```\n\n# Headers of different sizes\n\n## Subheaders\n\n### Smaller headers\n\n- Bullet points\n- Multiple items\n- Organized lists\n\n1. Numbered lists\n2. Sequential items\n3. Step-by-step instructions\n\n[Links to external resources](https://example.com)",
+      "expectedFeatures": [
+        "markdown_rendering"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 5208,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "html_test",
+      "command": "I want to test HTML rendering capabilities. Please render this HTML content with proper styling:\n\n<div style=\"color: blue; font-weight: bold; padding: 10px; border: 2px solid #ccc; border-radius: 5px;\">This is a styled blue div with bold text, padding, border, and rounded corners</div>\n\n<span style=\"background-color: yellow; color: red;\">This is a yellow background span with red text</span>\n\n<p style=\"font-size: 18px; text-align: center;\">This is a centered paragraph with larger font</p>",
+      "expectedFeatures": [
+        "html_rendering"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4244,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "mermaid_diagram",
+      "command": "Create a comprehensive flowchart showing a software development process:\n\n```mermaid\nflowchart TD\n    A[Project Start] --> B[Requirements Analysis]\n    B --> C{Requirements Clear?}\n    C -->|Yes| D[Design Phase]\n    C -->|No| E[Clarify Requirements]\n    E --> B\n    D --> F[Implementation]\n    F --> G[Testing]\n    G --> H{Tests Pass?}\n    H -->|Yes| I[Deployment]\n    H -->|No| J[Bug Fixes]\n    J --> F\n    I --> K[Project Complete]\n```",
+      "expectedFeatures": [
+        "mermaid_rendering"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 5317,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "theme_toggle",
+      "command": "I need to test the theme switching functionality. Can you help me understand how to switch between dark and light themes? Please explain the process and demonstrate the theme toggle feature if possible.",
+      "expectedFeatures": [
+        "theme_toggle"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3335,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "panel_toggle",
+      "command": "I want to test the panel management system. Can you show me how to toggle the left and right panels? Please explain what each panel contains and how to customize the layout for better productivity.",
+      "expectedFeatures": [
+        "panel_toggle"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3320,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "file_upload",
+      "command": "I need to test the file upload functionality. Can you help me understand how to upload different types of files like text documents, images, or code files? Please explain the supported file types and any size limitations.",
+      "expectedFeatures": [
+        "file_upload_ui"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4334,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "project_management",
+      "command": "I want to test the project management features. Can you help me create a new project called \"SyzyChat Testing Project\" and add a conversation about testing various features? Please explain how to organize multiple projects and conversations effectively.",
+      "expectedFeatures": [
+        "project_creation"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4221,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    },
+    {
+      "id": "search_test",
+      "command": "I need to test the search functionality across conversations. Can you help me search for messages containing \"test\" or \"feature\" in my conversations? Please explain how the search works and what search options are available.",
+      "expectedFeatures": [
+        "search_functionality"
+      ],
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3333,
+      "features_tested": [],
+      "errors": [
+        "No response received"
+      ]
+    }
+  ],
+  "passed": 0,
+  "failed": 10,
+  "errors": [],
+  "warnings": []
+}
