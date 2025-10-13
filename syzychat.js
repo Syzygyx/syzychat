@@ -2550,6 +2550,53 @@ Conversation Details:
   }
 
   /**
+   * Render messages in the chat area
+   */
+  renderMessages() {
+    const chatMessages = document.getElementById('chat-messages');
+    if (!chatMessages) return;
+
+    const conversation = this.panelSystem.conversations.get(this.panelSystem.currentConversation);
+    if (!conversation) {
+      chatMessages.innerHTML = '<div class="no-messages">No conversation selected</div>';
+      return;
+    }
+
+    if (conversation.messages.length === 0) {
+      chatMessages.innerHTML = '<div class="no-messages">Start a conversation by typing a message below</div>';
+      return;
+    }
+
+    // Render all messages
+    chatMessages.innerHTML = conversation.messages.map(message => {
+      const messageClass = message.role === 'user' ? 'user' : 'assistant';
+      const messageContent = this.formatMessageContent(message.content);
+      
+      return `
+        <div class="message ${messageClass}">
+          <div class="message-content">${messageContent}</div>
+          <div class="message-timestamp">${new Date(message.timestamp).toLocaleTimeString()}</div>
+        </div>
+      `;
+    }).join('');
+
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  /**
+   * Format message content for display
+   */
+  formatMessageContent(content) {
+    // Basic markdown-like formatting
+    return content
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  }
+
+  /**
    * Load conversation history from localStorage
    */
   loadConversationHistory() {
