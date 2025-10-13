@@ -76,16 +76,34 @@
         <div class="test-instructions">
             <h3>Testing Instructions:</h3>
             <ol>
-                <li>Click the blue chat button in the bottom-right corner</li>
-                <li>Try to click and type in the input field</li>
-                <li>Check if the input field is fully visible</li>
-                <li>Check if the send button (green arrow) is fully visible</li>
-                <li>Test on different screen sizes (resize your browser)</li>
-                <li>If on mobile, test in both portrait and landscape</li>
+                <li><strong>Open Widget:</strong> Click the blue chat button in the bottom-right corner</li>
+                <li><strong>Check Initial State:</strong> Verify the input field and send button are fully visible</li>
+                <li><strong>Test Input Focus:</strong> Click/tap on the input field - it should scroll into full view</li>
+                <li><strong>Type Message:</strong> Type a test message - the input should remain fully visible</li>
+                <li><strong>Multi-line Test:</strong> Press Shift+Enter to create multiple lines - verify visibility</li>
+                <li><strong>Send Message:</strong> Click send button - verify it's fully visible and clickable</li>
+                <li><strong>Screen Sizes:</strong> Resize browser window to test various widths (320px, 375px, 768px)</li>
+                <li><strong>Mobile Testing:</strong> If on mobile, test in both portrait and landscape orientations</li>
+                <li><strong>Keyboard Test:</strong> On mobile, ensure virtual keyboard doesn't hide the input</li>
+                <li><strong>Rotation Test:</strong> Rotate device while input is focused - verify input stays visible</li>
             </ol>
+            <h4>Expected Results:</h4>
+            <ul>
+                <li>✅ Input field is always fully visible (not cut off)</li>
+                <li>✅ Send button is fully visible and clickable</li>
+                <li>✅ Input scrolls into view automatically when focused</li>
+                <li>✅ Layout adjusts properly when keyboard appears/disappears</li>
+                <li>✅ No overlap between messages and input field</li>
+            </ul>
         </div>
         
         <button class="button" onclick="openWidget()">Open Widget</button>
+        <button class="button" onclick="showDebugInfo()" style="background: #ff9800;">Show Debug Info</button>
+        
+        <div id="debug-info" style="display: none; background: #f0f0f0; padding: 15px; margin: 20px 0; border-radius: 8px; font-family: monospace; font-size: 12px;">
+            <h3 style="margin-top: 0; color: #333;">Debug Information</h3>
+            <div id="debug-content"></div>
+        </div>
         
         <h2>Test Content</h2>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
@@ -109,6 +127,53 @@
             if (toggle) {
                 toggle.click();
             }
+        }
+        
+        function showDebugInfo() {
+            const debugDiv = document.getElementById('debug-info');
+            const debugContent = document.getElementById('debug-content');
+            
+            if (debugDiv.style.display === 'none') {
+                debugDiv.style.display = 'block';
+                
+                const info = {
+                    'Window Size': `${window.innerWidth}x${window.innerHeight}`,
+                    'Viewport Size': window.visualViewport ? `${window.visualViewport.width}x${window.visualViewport.height}` : 'Not supported',
+                    'Device Pixel Ratio': window.devicePixelRatio,
+                    'User Agent': navigator.userAgent,
+                    'Touch Support': 'ontouchstart' in window || navigator.maxTouchPoints > 0,
+                    'Platform': navigator.platform,
+                    'iOS Detection': /iPad|iPhone|iPod/.test(navigator.userAgent),
+                };
+                
+                debugContent.innerHTML = Object.entries(info)
+                    .map(([key, value]) => `<strong>${key}:</strong> ${value}`)
+                    .join('<br>');
+                
+                // Add input position info if widget is open
+                const input = document.getElementById('syzychat-input');
+                if (input) {
+                    const rect = input.getBoundingClientRect();
+                    debugContent.innerHTML += '<br><br><strong>Input Field Position:</strong><br>';
+                    debugContent.innerHTML += `Top: ${rect.top}px<br>`;
+                    debugContent.innerHTML += `Bottom: ${rect.bottom}px<br>`;
+                    debugContent.innerHTML += `Height: ${rect.height}px<br>`;
+                    debugContent.innerHTML += `Viewport Height: ${window.innerHeight}px<br>`;
+                    debugContent.innerHTML += `Fully Visible: ${rect.bottom <= window.innerHeight ? '✅ Yes' : '❌ No (cut off by ' + (rect.bottom - window.innerHeight) + 'px)'}`;
+                }
+            } else {
+                debugDiv.style.display = 'none';
+            }
+        }
+        
+        // Update debug info when viewport changes
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                if (document.getElementById('debug-info').style.display !== 'none') {
+                    showDebugInfo();
+                    showDebugInfo(); // Call twice to toggle back on
+                }
+            });
         }
     </script>
 </body>
