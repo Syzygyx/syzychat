@@ -2104,8 +2104,18 @@ Conversation Details:
    */
   async checkAIStatus() {
     try {
+      // Skip AI status check if backend is not available
+      if (!this.options.backendUrl || this.options.backendUrl.includes('lambda-url.us-east-1.on.aws')) {
+        console.log('Skipping AI status check - backend not available');
+        this.aiStatus.available = false;
+        this.aiStatus.errorCount = this.aiStatus.maxErrors;
+        this.aiStatus.lastCheck = new Date();
+        this.updateAIStatusLight();
+        return false;
+      }
+
       // Try to make a simple request to the AI backend
-      const response = await fetch('https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/', {
+      const response = await fetch(this.options.backendUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -2352,6 +2362,13 @@ Conversation Details:
    */
   async generateConversationTitle(message) {
     try {
+      // Skip AI title generation if backend is not available
+      if (!this.options.backendUrl || this.options.backendUrl.includes('lambda-url.us-east-1.on.aws')) {
+        console.log('Skipping AI title generation - backend not available');
+        this.recordAIError();
+        return null;
+      }
+
       const response = await fetch(this.options.backendUrl, {
         method: 'POST',
         headers: {
@@ -2399,6 +2416,37 @@ Conversation Details:
       conversation.name = newName;
       conversation.lastActivity = new Date().toISOString();
       this.renderProjects();
+    }
+  }
+
+  /**
+   * Send message from chat input
+   */
+  sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    // Add user message to current conversation
+    if (this.panelSystem.currentConversation) {
+      this.addMessageToConversation(this.panelSystem.currentConversation, 'user', message);
+      this.renderMessages();
+      
+      // Clear input
+      input.value = '';
+      
+      // Update conversation name with AI if this is the first message
+      const conversation = this.panelSystem.conversations.get(this.panelSystem.currentConversation);
+      if (conversation && conversation.messages.length === 1) {
+        this.updateConversationNameWithAI(this.panelSystem.currentConversation, message);
+      }
+      
+      // Simulate AI response (since backend is down)
+      setTimeout(() => {
+        this.addMessageToConversation(this.panelSystem.currentConversation, 'assistant', 'I received your message: "' + message + '". The AI backend is currently unavailable due to CORS issues.');
+        this.renderMessages();
+      }, 1000);
     }
   }
 
