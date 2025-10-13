@@ -2104,44 +2104,53 @@ Conversation Details:
    */
   async checkAIStatus() {
     try {
-      // Skip AI status check if backend is not available
-      if (!this.options.backendUrl || this.options.backendUrl.includes('lambda-url.us-east-1.on.aws')) {
-        console.log('Skipping AI status check - backend not available');
-        this.aiStatus.available = false;
-        this.aiStatus.errorCount = this.aiStatus.maxErrors;
-        this.aiStatus.lastCheck = new Date();
-        this.updateAIStatusLight();
-        return false;
+      // Check if we have a valid OpenRouter API key
+      if (this.options.openRouterApiKey && this.options.openRouterApiKey !== 'demo-key') {
+        // Test OpenRouter API
+        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${this.options.openRouterApiKey}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': window.location.origin,
+            'X-Title': 'SyzyChat'
+          },
+          body: JSON.stringify({
+            model: 'openai/gpt-3.5-turbo',
+            messages: [
+              {
+                role: 'user',
+                content: 'test'
+              }
+            ],
+            max_tokens: 10
+          })
+        });
+        
+        if (response.ok) {
+          this.aiStatus.available = true;
+          this.aiStatus.errorCount = 0;
+          this.aiStatus.lastCheck = new Date();
+          this.updateAIStatusLight();
+          return true;
+        }
       }
 
-      // Try to make a simple request to the AI backend
-      const response = await fetch(this.options.backendUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: 'test',
-          type: 'health_check'
-        })
-      });
+      // No valid API key or API failed
+      this.aiStatus.available = false;
+      this.aiStatus.errorCount = this.aiStatus.maxErrors;
+      this.aiStatus.lastCheck = new Date();
+      this.updateAIStatusLight();
+      return false;
       
-      if (response.ok) {
-        this.aiStatus.available = true;
-        this.aiStatus.errorCount = 0;
-        this.aiStatus.lastCheck = new Date();
-      } else {
-        this.aiStatus.available = false;
-        this.aiStatus.errorCount++;
-      }
     } catch (error) {
+      console.error('AI status check failed:', error);
       this.aiStatus.available = false;
       this.aiStatus.errorCount++;
       this.aiStatus.lastCheck = new Date();
+      this.updateAIStatusLight();
+      return false;
     }
-    
-    this.updateAIStatusLight();
-    return this.aiStatus.available;
   }
 
   /**
@@ -2362,44 +2371,100 @@ Conversation Details:
    */
   async generateConversationTitle(message) {
     try {
-      // Skip AI title generation if backend is not available
-      if (!this.options.backendUrl || this.options.backendUrl.includes('lambda-url.us-east-1.on.aws')) {
-        console.log('Skipping AI title generation - backend not available');
-        this.recordAIError();
-        return null;
+      // Try AI backend first
+      if (this.options.backendUrl && !this.options.backendUrl.includes('lambda-url.us-east-1.on.aws')) {
+        const response = await fetch(this.options.backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messages: [
+              {
+                role: 'system',
+                content: 'Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message. Return only the title, no quotes or extra text.'
+              },
+              {
+                role: 'user',
+                content: message
+              }
+            ]
+          })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          this.recordAISuccess();
+          return data.reply ? data.reply.trim() : null;
+        }
       }
 
-      const response = await fetch(this.options.backendUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: 'system',
-              content: 'Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message. Return only the title, no quotes or extra text.'
-            },
-            {
-              role: 'user',
-              content: message
-            }
-          ]
-        })
-      });
+      // Fallback: Use OpenRouter API directly
+      if (this.options.openRouterApiKey && this.options.openRouterApiKey !== 'demo-key') {
+        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${this.options.openRouterApiKey}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': window.location.origin,
+            'X-Title': 'SyzyChat'
+          },
+          body: JSON.stringify({
+            model: 'openai/gpt-3.5-turbo',
+            messages: [
+              {
+                role: 'system',
+                content: 'Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message. Return only the title, no quotes or extra text.'
+              },
+              {
+                role: 'user',
+                content: message
+              }
+            ],
+            max_tokens: 50,
+            temperature: 0.7
+          })
+        });
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        if (response.ok) {
+          const data = await response.json();
+          this.recordAISuccess();
+          return data.choices?.[0]?.message?.content?.trim() || null;
+        }
       }
 
-      const data = await response.json();
-      this.recordAISuccess();
-      return data.reply ? data.reply.trim() : null;
+      // Final fallback: Generate simple title from message
+      this.recordAIError();
+      return this.generateSimpleTitle(message);
+      
     } catch (error) {
       console.error('AI title generation failed:', error);
       this.recordAIError();
-      return null;
+      return this.generateSimpleTitle(message);
     }
+  }
+
+  /**
+   * Generate simple title from message content
+   */
+  generateSimpleTitle(message) {
+    // Remove common prefixes and clean up
+    let title = message
+      .replace(/^(hello|hi|hey|test|can you|please|help|how|what|when|where|why|who)\s*/i, '')
+      .replace(/[.!?]+$/, '')
+      .trim();
+    
+    // Truncate to 50 characters
+    if (title.length > 50) {
+      title = title.substring(0, 47) + '...';
+    }
+    
+    // If empty, use default
+    if (!title) {
+      title = 'New Conversation';
+    }
+    
+    return title;
   }
 
   /**
@@ -2422,7 +2487,7 @@ Conversation Details:
   /**
    * Send message from chat input
    */
-  sendMessage() {
+  async sendMessage() {
     const input = document.getElementById('chat-input');
     const message = input.value.trim();
 
@@ -2442,12 +2507,73 @@ Conversation Details:
         this.updateConversationNameWithAI(this.panelSystem.currentConversation, message);
       }
       
-      // Simulate AI response (since backend is down)
-      setTimeout(() => {
-        this.addMessageToConversation(this.panelSystem.currentConversation, 'assistant', 'I received your message: "' + message + '". The AI backend is currently unavailable due to CORS issues.');
+      // Get AI response
+      try {
+        const aiResponse = await this.getAIResponse(message);
+        this.addMessageToConversation(this.panelSystem.currentConversation, 'assistant', aiResponse);
         this.renderMessages();
-      }, 1000);
+        this.recordAISuccess();
+      } catch (error) {
+        console.error('AI response failed:', error);
+        this.addMessageToConversation(this.panelSystem.currentConversation, 'assistant', 'I apologize, but I\'m having trouble connecting to the AI service right now. Please try again later.');
+        this.renderMessages();
+        this.recordAIError();
+      }
     }
+  }
+
+  /**
+   * Get AI response for a message
+   */
+  async getAIResponse(message) {
+    // Try OpenRouter API directly
+    if (this.options.openRouterApiKey && this.options.openRouterApiKey !== 'demo-key') {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.options.openRouterApiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': window.location.origin,
+          'X-Title': 'SyzyChat'
+        },
+        body: JSON.stringify({
+          model: 'openai/gpt-3.5-turbo',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a helpful AI assistant integrated into SyzyChat. Provide helpful, concise responses. You can help with coding, general questions, and creative tasks.'
+            },
+            {
+              role: 'user',
+              content: message
+            }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || 'Sorry, I couldn\'t generate a response.';
+      }
+    }
+
+    // Fallback: Use a simple response generator
+    return this.generateSimpleResponse(message);
+  }
+
+  /**
+   * Generate simple response when AI is not available
+   */
+  generateSimpleResponse(message) {
+    const responses = [
+      `I understand you said: "${message}". I'm a simple AI assistant. For full AI capabilities, please configure an OpenRouter API key.`,
+      `Thanks for your message: "${message}". I'm currently running in demo mode. To get AI responses, please add your OpenRouter API key in the settings.`,
+      `I received: "${message}". I'm a basic assistant right now. For advanced AI features, please set up your API credentials.`
+    ];
+    
+    return responses[Math.floor(Math.random() * responses.length)];
   }
 
   /**
