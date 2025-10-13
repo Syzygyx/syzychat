@@ -23,6 +23,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
 - **Electronic Schematics** - Generate and view circuit diagrams from text descriptions
+- **EasyEDA Integration** - Create and edit electronic schematics with OpenRouter AI assistance (NEW!)
 - **Molecular Visualization** - Render molecular structures from SMILES, InChI, and molecular formulas
 - **HTML Rendering** - Safely render HTML content
 - **Raw Response Viewer** - Long-press on LLM responses to view raw API response data (including usage stats, model info, etc.)
@@ -54,7 +55,8 @@ const chat = new SyzyChat({
     enableHTML: true,
     enableRAG: true,  // Enable RAG features
     enableSchematic: true,
-    enableMolecular: true  // Enable molecular visualization
+    enableMolecular: true,  // Enable molecular visualization
+    enableEasyEDA: true  // Enable EasyEDA schematic creation and editing
 });
 
 // Initialize the library
@@ -194,6 +196,76 @@ const response = await chat.sendToOpenRouter('What is AI?', {
     model: 'openai/gpt-3.5-turbo'
 });
 ```
+
+### EasyEDA Integration Methods
+
+#### `createEasyEDASchematic(name, description)`
+Create a new empty schematic.
+
+```javascript
+const schematic = chat.createEasyEDASchematic('LED Circuit', 'Simple LED circuit');
+```
+
+#### `createEasyEDASchematicFromText(name, description)`
+Create a schematic from text description.
+
+```javascript
+const circuit = `
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`;
+const schematic = chat.createEasyEDASchematicFromText('LED Circuit', circuit);
+```
+
+#### `addEasyEDAComponent(schematicId, component)`
+Add a component to a schematic.
+
+```javascript
+chat.addEasyEDAComponent(schematic.id, {
+    type: 'RESISTOR',
+    value: '1kΩ',
+    position: { x: 100, y: 100 }
+});
+```
+
+#### `getEasyEDAAIAssistance(prompt, options)`
+Get AI assistance for circuit design.
+
+```javascript
+const help = await chat.getEasyEDAAIAssistance(
+    'How do I calculate resistor value for an LED?'
+);
+console.log(help.response);
+```
+
+#### `exportEasyEDASchematic(schematicId)`
+Export schematic to EasyEDA JSON format.
+
+```javascript
+const json = chat.exportEasyEDASchematic(schematic.id);
+```
+
+#### `listEasyEDASchematics()`
+List all schematics.
+
+```javascript
+const schematics = chat.listEasyEDASchematics();
+schematics.forEach(s => console.log(s.name));
+```
+
+#### `validateEasyEDASchematic(schematicId)`
+Validate a schematic.
+
+```javascript
+const validation = chat.validateEasyEDASchematic(schematic.id);
+if (validation.valid) {
+    console.log('✅ Circuit is valid');
+}
+```
+
+For complete documentation, see [EASYEDA_INTEGRATION.md](EASYEDA_INTEGRATION.md).
 
 ### LangChain.js Methods
 
@@ -834,7 +906,52 @@ await chat.sendMessage(circuit, { type: 'schematic' });
 >>>>>>> origin/copilot/add-schematic-editing-rendering
 ```
 
-### Example 6: Molecular Visualization
+### Example 6: EasyEDA Integration - Create and Edit Schematics
+
+SyzyChat integrates with EasyEDA for electronic schematic creation and editing, with OpenRouter AI assistance:
+
+```javascript
+const chat = new SyzyChat({
+    openRouterApiKey: 'your-api-key',
+    enableEasyEDA: true
+});
+await chat.init();
+
+// Create a schematic from text description
+const circuit = `
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`;
+
+const schematic = chat.createEasyEDASchematicFromText('LED Circuit', circuit);
+console.log(`Created schematic: ${schematic.name} with ${schematic.components.length} components`);
+
+// Get AI assistance for circuit design
+const help = await chat.getEasyEDAAIAssistance(
+    'How do I calculate the resistor value for an LED with a 12V supply?'
+);
+console.log(help.response);
+
+// Validate the circuit
+const validation = chat.validateEasyEDASchematic(schematic.id);
+if (validation.valid) {
+    console.log('✅ Circuit is valid!');
+}
+
+// Export to EasyEDA format
+const easyedaJson = chat.exportEasyEDASchematic(schematic.id);
+// Use this JSON to import into EasyEDA
+
+// List all schematics
+const allSchematics = chat.listEasyEDASchematics();
+console.log(`Total schematics: ${allSchematics.length}`);
+```
+
+For detailed documentation, see [EASYEDA_INTEGRATION.md](EASYEDA_INTEGRATION.md).
+
+### Example 7: Molecular Visualization
 
 SyzyChat supports rendering molecular structures from SMILES notation, InChI identifiers, and molecular formulas:
 
@@ -889,7 +1006,7 @@ const invalid = await chat.sendMessage('Not a valid molecule!', { type: 'molecul
 // Displays: Error message explaining unsupported format
 ```
 
-### Example 7: File Uploads for Projects
+### Example 8: File Uploads for Projects
 
 ```javascript
 const chat = new SyzyChat({ 
