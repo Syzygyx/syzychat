@@ -1,5 +1,5 @@
 {
-  "timestamp": "2025-10-13T01:49:51.141Z",
+  "timestamp": "2025-10-13T02:09:16.273Z",
   "commands": [
     {
       "id": "basic_chat",
@@ -9,7 +9,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4038,
+      "response_time": 4024,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -23,7 +23,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4217,
+      "response_time": 4018,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -37,7 +37,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 5210,
+      "response_time": 5314,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -51,7 +51,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4220,
+      "response_time": 4332,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -65,7 +65,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 5362,
+      "response_time": 5308,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -79,7 +79,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3227,
+      "response_time": 3339,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -93,7 +93,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3504,
+      "response_time": 3315,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -107,7 +107,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4231,
+      "response_time": 4326,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -121,7 +121,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4333,
+      "response_time": 4315,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -135,7 +135,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3333,
+      "response_time": 3317,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -145,6 +145,5 @@
   "passed": 0,
   "failed": 10,
   "errors": [],
-  "warnings": [],
-  "error": "page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+  "warnings": []
 }

@@ -1416,7 +1416,7 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                 if (chat.options.backendUrl) {
                     console.log('Backend URL available, sending to backend...');
                     try {
-                        const response = await fetch(`${chat.options.backendUrl}/api/chat`, {
+                        const response = await fetch(chat.options.backendUrl, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',

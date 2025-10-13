@@ -151,10 +151,14 @@ async function testChatCommands() {
         
         // Send the command
         const startTime = Date.now();
-        const sendButton = await page.$('.btn-send, #send-button');
+        
+        // Try to find and click send button first
+        const sendButton = await page.$('.btn-send, #send-button, button[type="submit"]');
         if (sendButton) {
+          console.log(`   📤 Clicking send button`);
           await sendButton.click();
         } else {
+          console.log(`   📤 Pressing Enter key`);
           await chatInput.press('Enter');
         }
         
