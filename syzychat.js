@@ -2365,7 +2365,7 @@ Conversation Details:
    */
   async generateConversationTitle(message) {
     try {
-      // Use the Lambda backend with proper CORS handling
+      // Use f8.syzygyx.com chat endpoint
       if (this.options.backendUrl) {
         const response = await fetch(this.options.backendUrl, {
           method: 'POST',
@@ -2373,23 +2373,16 @@ Conversation Details:
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            messages: [
-              {
-                role: 'system',
-                content: 'Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message. Return only the title, no quotes or extra text.'
-              },
-              {
-                role: 'user',
-                content: message
-              }
-            ]
+            message: `Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message: "${message}". Return only the title, no quotes or extra text.`
           })
         });
 
         if (response.ok) {
           const data = await response.json();
-          this.recordAISuccess();
-          return data.reply ? data.reply.trim() : null;
+          if (data.success && data.response) {
+            this.recordAISuccess();
+            return data.response.trim();
+          }
         }
       }
 
@@ -2486,7 +2479,7 @@ Conversation Details:
    * Get AI response for a message
    */
   async getAIResponse(message) {
-    // Use the Lambda backend
+    // Use f8.syzygyx.com chat endpoint
     if (this.options.backendUrl) {
       try {
         const response = await fetch(this.options.backendUrl, {
@@ -2495,30 +2488,29 @@ Conversation Details:
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            messages: [
-              {
-                role: 'system',
-                content: 'You are a helpful AI assistant integrated into SyzyChat. Provide helpful, concise responses. You can help with coding, general questions, and creative tasks.'
-              },
-              {
-                role: 'user',
-                content: message
-              }
-            ]
+            message: message
           })
         });
 
         if (response.ok) {
           const data = await response.json();
-          return data.reply || 'Sorry, I couldn\'t generate a response.';
+          if (data.success && data.response) {
+            this.recordAISuccess();
+            return data.response;
+          } else {
+            console.warn('Chat endpoint returned unsuccessful response:', data);
+          }
+        } else {
+          console.warn(`Chat endpoint returned status ${response.status}: ${response.statusText}`);
         }
       } catch (error) {
-        console.error('Lambda backend request failed:', error);
+        console.error('Chat endpoint request failed:', error);
       }
     }
 
-    // Fallback: Use a simple response generator
-    return this.generateSimpleResponse(message);
+    // If chat endpoint fails, record error and throw
+    this.recordAIError();
+    throw new Error('AI service unavailable');
   }
 
   /**

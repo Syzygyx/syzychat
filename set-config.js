@@ -2,8 +2,8 @@
 // API keys are handled securely by the Lambda backend
 
 window.SYZYCHAT_CONFIG = {
-    // Backend URL for AI services (Lambda function with API key configured)
-    backendUrl: 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws',
+    // Backend URL for AI services (f8.syzygyx.com chat endpoint)
+    backendUrl: 'https://f8.syzygyx.com/api/chat',
     
     // Other configuration options
     enableDebug: false,
