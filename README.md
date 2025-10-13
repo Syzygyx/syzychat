@@ -26,6 +26,7 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **Molecular Visualization** - Render molecular structures from SMILES, InChI, and molecular formulas
 - **HTML Rendering** - Safely render HTML content
 - **Raw Response Viewer** - Long-press on LLM responses to view raw API response data (including usage stats, model info, etc.)
+- **Swipe Gestures** - Intuitive swipe gestures on mobile devices to open/close side panels (swipe right for Projects, swipe left for Documents)
 
 ## Installation
 
@@ -1087,6 +1088,63 @@ The feature uses a combination of:
 - Mouse events (`mousedown`, `mouseup`, `mouseleave`) for desktop
 - A 750ms timer to distinguish between regular taps/clicks and long presses
 - Context menu prevention during long press to avoid interference
+
+---
+
+## Swipe Gestures
+
+SyzyChat supports intuitive swipe gestures on mobile devices (screen width ≤768px) to open and close side panels, providing a modern touch-based user experience.
+
+### How to Use
+
+**Swipe Right:**
+- Swipe right on the chat area to open the left panel (Projects & Conversations)
+- If the right panel is open, it will automatically close
+
+**Swipe Left:**
+- Swipe left on the chat area to open the right panel (Documents)
+- If the left panel is open, it will automatically close
+
+**Tap to Close:**
+- Tap anywhere on the chat messages area to close any open panels
+- Provides quick access back to the full chat view
+
+**Hamburger Buttons:**
+- Traditional hamburger menu buttons (☰) remain available
+- Located at the top-right corner of the chat interface
+- Work on both mobile and desktop devices
+
+### Features
+
+- **Minimum Swipe Distance**: 50 pixels to prevent accidental triggers
+- **Horizontal Swipe Detection**: Distinguishes horizontal swipes from vertical scrolling
+- **Smooth Animations**: CSS transitions provide fluid panel movements (0.3s ease)
+- **Mobile-First**: Optimized for touch devices but maintains desktop compatibility
+- **Auto-Close Behavior**: Opposite panel automatically closes when opening a new panel
+- **Accessibility**: Maintains WCAG 2.1 compliance with 44×44px minimum touch targets
+
+### Testing
+
+Test the swipe functionality with:
+- `test-swipe-gestures.html` - Interactive test page with visual feedback
+- Works on mobile devices, tablets, and desktop (with mouse drag simulation)
+- Includes test instructions and real-time panel state indicators
+
+### Implementation Details
+
+The swipe gesture detection system:
+- Uses touch events (`touchstart`, `touchmove`, `touchend`) with passive listeners for performance
+- Calculates swipe direction and distance in real-time
+- Prevents interference with vertical scrolling
+- Maintains event handler references for proper cleanup
+- Works alongside existing hamburger menu functionality without conflicts
+
+### Browser Compatibility
+
+Swipe gestures work on:
+- **Mobile**: iOS Safari, Android Chrome, Firefox Mobile, and all touch-enabled browsers
+- **Tablets**: iPad, Android tablets with full touch support
+- **Desktop**: Mouse drag can simulate swipes for testing purposes
 
 ## Demo
 
