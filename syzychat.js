@@ -2365,7 +2365,7 @@ Conversation Details:
    */
   async generateConversationTitle(message) {
     try {
-      // Use f8.syzygyx.com chat endpoint
+      // Use Lambda backend (API key stored securely in Lambda environment)
       if (this.options.backendUrl) {
         const response = await fetch(this.options.backendUrl, {
           method: 'POST',
@@ -2479,7 +2479,7 @@ Conversation Details:
    * Get AI response for a message
    */
   async getAIResponse(message) {
-    // Use f8.syzygyx.com chat endpoint
+    // Use Lambda backend (API key stored securely in Lambda environment)
     if (this.options.backendUrl) {
       try {
         const response = await fetch(this.options.backendUrl, {
@@ -2498,17 +2498,17 @@ Conversation Details:
             this.recordAISuccess();
             return data.response;
           } else {
-            console.warn('Chat endpoint returned unsuccessful response:', data);
+            console.warn('Lambda backend returned unsuccessful response:', data);
           }
         } else {
-          console.warn(`Chat endpoint returned status ${response.status}: ${response.statusText}`);
+          console.warn(`Lambda backend returned status ${response.status}: ${response.statusText}`);
         }
       } catch (error) {
-        console.error('Chat endpoint request failed:', error);
+        console.error('Lambda backend request failed:', error);
       }
     }
 
-    // If chat endpoint fails, record error and throw
+    // If Lambda backend fails, record error and throw
     this.recordAIError();
     throw new Error('AI service unavailable');
   }
