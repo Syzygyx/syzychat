@@ -1,15 +1,15 @@
 {
-  "timestamp": "2025-10-13T00:58:34.926Z",
+  "timestamp": "2025-10-13T01:16:24.988Z",
   "commands": [
     {
       "id": "basic_chat",
-      "command": "Hello! Can you help me test the basic chat functionality?",
+      "command": "Hello! I'm testing the SyzyChat application to verify that the basic chat functionality is working correctly. Can you help me understand what features are available and how to use them effectively?",
       "expectedFeatures": [
         "basic_response"
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3028,
+      "response_time": 4027,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -17,13 +17,13 @@
     },
     {
       "id": "emoji_test",
-      "command": "Please show me some emojis: :smile: :heart: :thumbsup: :rocket: :fire:",
+      "command": "I'd like to test emoji support in the chat. Please show me various emojis including: :smile: :heart: :thumbsup: :rocket: :fire: :star: :check: :warning: :bulb: :gear: and any others you can display.",
       "expectedFeatures": [
         "emoji_rendering"
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3188,
+      "response_time": 4018,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -31,137 +31,122 @@
     },
     {
       "id": "markdown_test",
-      "command": "Can you format this text with **bold**, *italic*, and `code`? Also create a list:\n\n1. First item\n2. Second item\n3. Third item",
+      "command": "Please demonstrate markdown formatting capabilities by showing me:\n\n**Bold text** for emphasis\n\n*Italic text* for subtle emphasis\n\n`Inline code` for technical terms\n\n```\nCode blocks\nfor multi-line code\n```\n\n# Headers of different sizes\n\n## Subheaders\n\n### Smaller headers\n\n- Bullet points\n- Multiple items\n- Organized lists\n\n1. Numbered lists\n2. Sequential items\n3. Step-by-step instructions\n\n[Links to external resources](https://example.com)",
       "expectedFeatures": [
         "markdown_rendering"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 3178,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 5304,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     },
     {
       "id": "html_test",
-      "command": "Please render this HTML: <div style=\"color: blue; font-weight: bold;\">This is blue and bold</div>",
+      "command": "I want to test HTML rendering capabilities. Please render this HTML content with proper styling:\n\n<div style=\"color: blue; font-weight: bold; padding: 10px; border: 2px solid #ccc; border-radius: 5px;\">This is a styled blue div with bold text, padding, border, and rounded corners</div>\n\n<span style=\"background-color: yellow; color: red;\">This is a yellow background span with red text</span>\n\n<p style=\"font-size: 18px; text-align: center;\">This is a centered paragraph with larger font</p>",
       "expectedFeatures": [
         "html_rendering"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 3181,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4017,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     },
     {
       "id": "mermaid_diagram",
-      "command": "Create a flowchart:\n\n```mermaid\nflowchart TD\n    A[Start] --> B{Decision}\n    B -->|Yes| C[Action 1]\n    B -->|No| D[Action 2]\n    C --> E[End]\n    D --> E\n```",
+      "command": "Create a comprehensive flowchart showing a software development process:\n\n```mermaid\nflowchart TD\n    A[Project Start] --> B[Requirements Analysis]\n    B --> C{Requirements Clear?}\n    C -->|Yes| D[Design Phase]\n    C -->|No| E[Clarify Requirements]\n    E --> B\n    D --> F[Implementation]\n    F --> G[Testing]\n    G --> H{Tests Pass?}\n    H -->|Yes| I[Deployment]\n    H -->|No| J[Bug Fixes]\n    J --> F\n    I --> K[Project Complete]\n```",
       "expectedFeatures": [
         "mermaid_rendering"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 4182,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 5024,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     },
     {
       "id": "theme_toggle",
-      "command": "Can you switch between dark and light themes?",
+      "command": "I need to test the theme switching functionality. Can you help me understand how to switch between dark and light themes? Please explain the process and demonstrate the theme toggle feature if possible.",
       "expectedFeatures": [
         "theme_toggle"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 2296,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3020,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     },
     {
       "id": "panel_toggle",
-      "command": "Can you toggle the left and right panels?",
+      "command": "I want to test the panel management system. Can you show me how to toggle the left and right panels? Please explain what each panel contains and how to customize the layout for better productivity.",
       "expectedFeatures": [
         "panel_toggle"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 2191,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3026,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     },
     {
       "id": "file_upload",
-      "command": "I want to upload a text file. Can you help me with the file upload functionality?",
+      "command": "I need to test the file upload functionality. Can you help me understand how to upload different types of files like text documents, images, or code files? Please explain the supported file types and any size limitations.",
       "expectedFeatures": [
         "file_upload_ui"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 3211,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4020,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     },
     {
       "id": "project_management",
-      "command": "Create a new project called \"Test Project\" and add a conversation about testing features",
+      "command": "I want to test the project management features. Can you help me create a new project called \"SyzyChat Testing Project\" and add a conversation about testing various features? Please explain how to organize multiple projects and conversations effectively.",
       "expectedFeatures": [
         "project_creation"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 3190,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 4024,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     },
     {
       "id": "search_test",
-      "command": "Test the search functionality by searching for \"test\" in conversations",
+      "command": "I need to test the search functionality across conversations. Can you help me search for messages containing \"test\" or \"feature\" in my conversations? Please explain how the search works and what search options are available.",
       "expectedFeatures": [
         "search_functionality"
       ],
-      "status": "passed",
-      "response_received": true,
-      "response_time": 2183,
+      "status": "failed",
+      "response_received": false,
+      "response_time": 3020,
       "features_tested": [],
-      "errors": []
+      "errors": [
+        "No response received"
+      ]
     }
   ],
-  "passed": 8,
-  "failed": 2,
+  "passed": 0,
+  "failed": 10,
   "errors": [
     "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)",
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED",
-    "AI title generation failed: TypeError: Failed to fetch\n    at SyzyChat.generateConversationTitle (https://syzygyx.github.io/syzychat/syzychat.js:2226:30)\n    at SyzyChat.updateConversationNameWithAI (https://syzygyx.github.io/syzychat/syzychat.js:2207:32)\n    at window.addMessage (https://syzygyx.github.io/syzychat/chat.html:1129:28)\n    at sendMessage (https://syzygyx.github.io/syzychat/chat.html:1401:13)\n    at HTMLTextAreaElement.<anonymous> (https://syzygyx.github.io/syzychat/chat.html:1353:29)"
+    "Failed to load resource: net::ERR_FAILED"
   ],
   "warnings": []
 }

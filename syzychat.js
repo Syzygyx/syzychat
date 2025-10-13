@@ -113,7 +113,7 @@ class SyzyChat {
       
       // Panel system
       panelSystem: {
-        leftPanelCollapsed: false,
+        leftPanelCollapsed: true,
         rightPanelCollapsed: false
       },
       
@@ -140,7 +140,7 @@ class SyzyChat {
       documents: new Map(),
       currentProject: null,
       currentConversation: null,
-      leftPanelCollapsed: false,
+      leftPanelCollapsed: true, // Projects panel starts collapsed
       rightPanelCollapsed: true, // Documents panel starts collapsed
       leftPanelWidth: 300,
       rightPanelWidth: 300,
