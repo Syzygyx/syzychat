@@ -443,7 +443,7 @@
             /* iOS-specific: Add extra padding to prevent address bar occlusion */
             @supports (-webkit-touch-callout: none) {
                 .syzychat-input-container {
-                    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+                    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
                 }
             }
             
@@ -554,13 +554,13 @@
                 
                 .syzychat-input-container {
                     padding: 12px;
-                    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+                    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
                 }
                 
                 /* iOS-specific: Additional padding for address bar */
                 @supports (-webkit-touch-callout: none) {
                     .syzychat-input-container {
-                        padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+                        padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
                     }
                 }
                 
@@ -609,14 +609,14 @@
                 
                 .syzychat-input-container {
                     padding: 10px;
-                    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+                    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
                     gap: 6px;
                 }
                 
                 /* iOS-specific: Additional padding for address bar */
                 @supports (-webkit-touch-callout: none) {
                     .syzychat-input-container {
-                        padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+                        padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
                     }
                 }
             }
@@ -634,6 +634,33 @@
                 
                 .syzychat-message {
                     font-size: 13px;
+                }
+            }
+            
+            /* Landscape orientation on mobile devices */
+            @media (max-height: 500px) and (orientation: landscape) {
+                .syzychat-panel {
+                    height: calc(100vh - 70px - env(safe-area-inset-bottom, 0px));
+                }
+                
+                .syzychat-input-container {
+                    padding: 8px;
+                    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+                }
+                
+                /* iOS-specific: Additional padding for address bar in landscape */
+                @supports (-webkit-touch-callout: none) {
+                    .syzychat-input-container {
+                        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+                    }
+                }
+                
+                .syzychat-messages {
+                    padding: 8px;
+                }
+                
+                .syzychat-header {
+                    padding: 8px 12px;
                 }
             }
             
