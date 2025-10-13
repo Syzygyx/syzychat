@@ -117,6 +117,23 @@ class SyzyChat {
         rightPanelCollapsed: false
       },
       
+      // HTML page viewer configuration
+      htmlPageViewer: {
+        enabled: true,
+        allowedPages: [
+          'test-page.html',
+          'example.html',
+          'index.html',
+          'widget.html',
+          'demo-pyodide-integration.html'
+        ],
+        allowedDomains: [
+          'syzygyx.github.io',
+          'localhost',
+          '127.0.0.1'
+        ]
+      },
+      
       // Event handlers
       onConversationSwitch: null,
       onProjectSwitch: null,
@@ -150,6 +167,12 @@ class SyzyChat {
         enabled: true,
         knowledgeBase: new Map(), // Store knowledge chunks
         embeddings: new Map() // Store embeddings for similarity search
+      },
+      // HTML page viewer state
+      htmlPageViewer: {
+        active: false,
+        currentPage: null,
+        currentUrl: null
       }
     };
 
@@ -300,18 +323,24 @@ class SyzyChat {
   }
 
   /**
-   * Create right panel HTML (Documents)
+   * Create right panel HTML (Documents and HTML Page Viewer)
    */
   createRightPanelHTML() {
     return `
-      <div class="documents-panel">
+      <div class="documents-panel" id="documents-panel">
         <div class="documents-header">
-          <h3>Documents</h3>
-          <button class="btn-add-document" onclick="window.syzyChat.addDocument()" title="Add Document">+</button>
+          <h3 id="right-panel-title">Documents</h3>
+          <div class="documents-header-actions">
+            <button class="btn-add-document" onclick="window.syzyChat.addDocument()" title="Add Document">+</button>
+            <button class="btn-html-viewer" onclick="window.syzyChat.showHtmlPageSelector()" title="Open HTML Page">🌐</button>
+          </div>
         </div>
         <div class="documents-content">
           <div class="documents-list" id="documents-list">
             <!-- Documents will be rendered here -->
+          </div>
+          <div class="html-page-viewer" id="html-page-viewer" style="display: none;">
+            <!-- HTML pages will be loaded here -->
           </div>
         </div>
       </div>
@@ -2308,6 +2337,210 @@ Conversation Details:
       }
       console.log('Opening document:', document.name);
     }
+  }
+
+  /**
+   * Show HTML page selector
+   */
+  showHtmlPageSelector() {
+    if (!this.options.htmlPageViewer.enabled) {
+      alert('HTML page viewer is not enabled.');
+      return;
+    }
+
+    const allowedPages = this.options.htmlPageViewer.allowedPages;
+    
+    if (allowedPages.length === 0) {
+      alert('No HTML pages are configured for viewing.');
+      return;
+    }
+
+    // Create selection dialog
+    let message = 'Select an HTML page to open:\n\n';
+    allowedPages.forEach((page, index) => {
+      message += `${index + 1}. ${page}\n`;
+    });
+    message += '\nEnter the number or URL of the page to open:';
+
+    const selection = prompt(message);
+    
+    if (selection) {
+      const index = parseInt(selection) - 1;
+      
+      // Check if it's a number selection
+      if (!isNaN(index) && index >= 0 && index < allowedPages.length) {
+        this.loadHtmlPage(allowedPages[index]);
+      } else {
+        // Treat as URL
+        this.loadHtmlPage(selection);
+      }
+    }
+  }
+
+  /**
+   * Validate HTML page URL
+   */
+  isValidHtmlPageUrl(url) {
+    try {
+      // Check if it's in the allowed pages list
+      if (this.options.htmlPageViewer.allowedPages.includes(url)) {
+        return true;
+      }
+
+      // Parse URL
+      const urlObj = new URL(url, window.location.href);
+      const hostname = urlObj.hostname;
+
+      // Check if domain is allowed
+      if (this.options.htmlPageViewer.allowedDomains.includes(hostname)) {
+        return true;
+      }
+
+      // Check if it's a relative URL to an allowed page
+      const pathname = urlObj.pathname.split('/').pop();
+      if (this.options.htmlPageViewer.allowedPages.includes(pathname)) {
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Invalid URL:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Load HTML page in right panel
+   */
+  async loadHtmlPage(pageUrl) {
+    try {
+      // Validate URL
+      if (!this.isValidHtmlPageUrl(pageUrl)) {
+        this.showHtmlPageError('Invalid or unauthorized page. Only configured pages can be loaded.');
+        return;
+      }
+
+      // Show loading state
+      this.showHtmlPageLoading();
+
+      // Ensure right panel is visible
+      if (this.panelSystem.rightPanelCollapsed) {
+        this.toggleRightPanel();
+      }
+
+      // Construct full URL if it's a relative path
+      let fullUrl = pageUrl;
+      if (!pageUrl.startsWith('http://') && !pageUrl.startsWith('https://')) {
+        fullUrl = new URL(pageUrl, window.location.href).href;
+      }
+
+      // Fetch the HTML content
+      const response = await fetch(fullUrl);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to load page: ${response.status} ${response.statusText}`);
+      }
+
+      const html = await response.text();
+
+      // Update panel state
+      this.panelSystem.htmlPageViewer.active = true;
+      this.panelSystem.htmlPageViewer.currentPage = pageUrl;
+      this.panelSystem.htmlPageViewer.currentUrl = fullUrl;
+
+      // Display the HTML content
+      this.showHtmlPageContent(html, pageUrl);
+
+      console.log('HTML page loaded successfully:', pageUrl);
+    } catch (error) {
+      console.error('Error loading HTML page:', error);
+      this.showHtmlPageError(`Failed to load page: ${error.message}`);
+    }
+  }
+
+  /**
+   * Show loading state in HTML page viewer
+   */
+  showHtmlPageLoading() {
+    const documentsList = document.getElementById('documents-list');
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (documentsList) documentsList.style.display = 'none';
+    if (htmlPageViewer) {
+      htmlPageViewer.style.display = 'block';
+      htmlPageViewer.innerHTML = '<div class="loading-message">Loading HTML page...</div>';
+    }
+    if (rightPanelTitle) rightPanelTitle.textContent = 'HTML Viewer';
+  }
+
+  /**
+   * Show HTML content in viewer
+   */
+  showHtmlPageContent(html, pageUrl) {
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (htmlPageViewer) {
+      htmlPageViewer.innerHTML = `
+        <div class="html-viewer-header">
+          <div class="html-viewer-title">${pageUrl}</div>
+          <button class="btn-close-viewer" onclick="window.syzyChat.closeHtmlViewer()" title="Close">✕</button>
+        </div>
+        <div class="html-viewer-content">
+          <iframe 
+            srcdoc="${html.replace(/"/g, '&quot;')}" 
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            style="width: 100%; height: 100%; border: none;"
+            title="HTML Page Viewer">
+          </iframe>
+        </div>
+      `;
+    }
+    if (rightPanelTitle) rightPanelTitle.textContent = 'HTML Viewer';
+  }
+
+  /**
+   * Show error in HTML page viewer
+   */
+  showHtmlPageError(message) {
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const documentsList = document.getElementById('documents-list');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (htmlPageViewer) {
+      htmlPageViewer.style.display = 'block';
+      htmlPageViewer.innerHTML = `
+        <div class="html-viewer-error">
+          <div class="error-icon">⚠️</div>
+          <div class="error-message">${message}</div>
+          <button class="btn-close-viewer" onclick="window.syzyChat.closeHtmlViewer()">Close</button>
+        </div>
+      `;
+    }
+    if (documentsList) documentsList.style.display = 'none';
+    if (rightPanelTitle) rightPanelTitle.textContent = 'HTML Viewer';
+  }
+
+  /**
+   * Close HTML page viewer
+   */
+  closeHtmlViewer() {
+    const documentsList = document.getElementById('documents-list');
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (documentsList) documentsList.style.display = 'block';
+    if (htmlPageViewer) {
+      htmlPageViewer.style.display = 'none';
+      htmlPageViewer.innerHTML = '';
+    }
+    if (rightPanelTitle) rightPanelTitle.textContent = 'Documents';
+
+    // Reset state
+    this.panelSystem.htmlPageViewer.active = false;
+    this.panelSystem.htmlPageViewer.currentPage = null;
+    this.panelSystem.htmlPageViewer.currentUrl = null;
   }
 
   /**

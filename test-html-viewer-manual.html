@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Viewer Test - SyzyChat</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #4a9eff;
+        }
+        .test-section {
+            background: #2d2d2d;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #404040;
+        }
+        .test-button {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .test-button:hover {
+            background: #6bb6ff;
+        }
+        .test-button.secondary {
+            background: #555;
+        }
+        .test-button.secondary:hover {
+            background: #666;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .success {
+            color: #2ecc71;
+        }
+        .error {
+            color: #e74c3c;
+        }
+        .info {
+            color: #3498db;
+        }
+        .instructions {
+            background: #404040;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 HTML Page Viewer - Manual Test</h1>
+        
+        <div class="instructions">
+            <h3>📋 Test Instructions</h3>
+            <ol>
+                <li>Open <code>chat.html</code> in your browser</li>
+                <li>Look for the 🌐 button in the right panel header (next to the + button)</li>
+                <li>Click the 🌐 button to open the HTML page selector</li>
+                <li>Try the different test scenarios below</li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 1: Basic Functionality</h2>
+            <p>Test that the HTML viewer opens and displays pages correctly.</p>
+            <div class="instructions">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click the 🌐 button in the right panel</li>
+                    <li>Select option "1" (test-page.html) from the dialog</li>
+                    <li>Verify the HTML page loads in the right panel</li>
+                    <li>Check that the close button (✕) appears</li>
+                </ol>
+                <strong>Expected Result:</strong>
+                <p>✅ Test page displays with gradient background and feature list</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 2: Invalid Page Handling</h2>
+            <p>Test that invalid pages are rejected with proper error messages.</p>
+            <div class="instructions">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Click the 🌐 button</li>
+                    <li>Enter an invalid URL: <code>http://invalid-domain.com/page.html</code></li>
+                    <li>Click OK</li>
+                </ol>
+                <strong>Expected Result:</strong>
+                <p>❌ Error message displays: "Invalid or unauthorized page. Only configured pages can be loaded."</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 3: Close Viewer</h2>
+            <p>Test that closing the viewer returns to the documents list.</p>
+            <div class="instructions">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Load any HTML page</li>
+                    <li>Click the close button (✕) in the HTML viewer header</li>
+                </ol>
+                <strong>Expected Result:</strong>
+                <p>✅ Documents list is restored, HTML viewer is hidden</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 4: Multiple Pages</h2>
+            <p>Test loading different pages in sequence.</p>
+            <div class="instructions">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Load test-page.html</li>
+                    <li>Close the viewer</li>
+                    <li>Open viewer again and load example.html</li>
+                    <li>Verify different content displays</li>
+                </ol>
+                <strong>Expected Result:</strong>
+                <p>✅ Each page loads correctly with its own content</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 5: Panel Toggle</h2>
+            <p>Test that the right panel can be toggled while HTML viewer is active.</p>
+            <div class="instructions">
+                <strong>Steps:</strong>
+                <ol>
+                    <li>Load an HTML page</li>
+                    <li>Click the right panel toggle button (☰)</li>
+                    <li>Panel should collapse</li>
+                    <li>Click toggle again to expand</li>
+                </ol>
+                <strong>Expected Result:</strong>
+                <p>✅ Panel collapses and expands correctly with HTML content preserved</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 6: Programmatic API</h2>
+            <p>Test the JavaScript API for loading pages programmatically.</p>
+            <button class="test-button" onclick="testLoadPage()">Load Test Page</button>
+            <button class="test-button" onclick="testLoadExample()">Load Example Page</button>
+            <button class="test-button secondary" onclick="testCloseViewer()">Close Viewer</button>
+            <button class="test-button secondary" onclick="testValidation()">Test Validation</button>
+            <div id="api-test-result" class="test-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>✅ Test Checklist</h2>
+            <p>Mark off each test as you complete it:</p>
+            <ul>
+                <li>☐ Basic functionality - loads HTML pages</li>
+                <li>☐ Invalid page rejection - shows error</li>
+                <li>☐ Close viewer - returns to documents</li>
+                <li>☐ Multiple pages - switches correctly</li>
+                <li>☐ Panel toggle - works with HTML viewer</li>
+                <li>☐ Programmatic API - all methods work</li>
+                <li>☐ UI consistency - styles match application</li>
+                <li>☐ Mobile responsive - works on small screens</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h2>📱 Mobile Testing</h2>
+            <p>Test on mobile devices or browser mobile mode:</p>
+            <ul>
+                <li>☐ Button is accessible on mobile</li>
+                <li>☐ Dialog works on touch devices</li>
+                <li>☐ HTML content is responsive</li>
+                <li>☐ Close button is easily clickable</li>
+                <li>☐ Performance is acceptable</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        function log(message, type = 'info') {
+            const result = document.getElementById('api-test-result');
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            result.innerHTML += `<div class="${className}">${message}</div>`;
+        }
+        
+        function clearLog() {
+            document.getElementById('api-test-result').innerHTML = '';
+        }
+        
+        function testLoadPage() {
+            clearLog();
+            log('Testing: window.syzyChat.loadHtmlPage("test-page.html")');
+            
+            if (window.opener && window.opener.syzyChat) {
+                window.opener.syzyChat.loadHtmlPage('test-page.html');
+                log('✅ Success: Page load command sent', 'success');
+            } else {
+                log('❌ Error: Please open this test from chat.html', 'error');
+                log('Tip: Right-click chat.html > Open in new tab, then run this test', 'info');
+            }
+        }
+        
+        function testLoadExample() {
+            clearLog();
+            log('Testing: window.syzyChat.loadHtmlPage("example.html")');
+            
+            if (window.opener && window.opener.syzyChat) {
+                window.opener.syzyChat.loadHtmlPage('example.html');
+                log('✅ Success: Page load command sent', 'success');
+            } else {
+                log('❌ Error: Please open this test from chat.html', 'error');
+            }
+        }
+        
+        function testCloseViewer() {
+            clearLog();
+            log('Testing: window.syzyChat.closeHtmlViewer()');
+            
+            if (window.opener && window.opener.syzyChat) {
+                window.opener.syzyChat.closeHtmlViewer();
+                log('✅ Success: Close command sent', 'success');
+            } else {
+                log('❌ Error: Please open this test from chat.html', 'error');
+            }
+        }
+        
+        function testValidation() {
+            clearLog();
+            log('Testing URL validation...');
+            
+            if (window.opener && window.opener.syzyChat) {
+                const tests = [
+                    { url: 'test-page.html', expected: true },
+                    { url: 'example.html', expected: true },
+                    { url: 'invalid.html', expected: false },
+                    { url: 'http://evil.com/page.html', expected: false }
+                ];
+                
+                tests.forEach(test => {
+                    const result = window.opener.syzyChat.isValidHtmlPageUrl(test.url);
+                    const status = result === test.expected ? '✅' : '❌';
+                    const type = result === test.expected ? 'success' : 'error';
+                    log(`${status} ${test.url}: ${result} (expected: ${test.expected})`, type);
+                });
+            } else {
+                log('❌ Error: Please open this test from chat.html', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
