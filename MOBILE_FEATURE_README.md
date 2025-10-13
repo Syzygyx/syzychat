@@ -43,7 +43,7 @@ On mobile devices (screen width ≤ 768px), both left and right panels automatic
 
 ### Code Changes
 
-**Modified Files:** `syzychat.js`, `syzychat-simple.js`, `syzychat-panel.css`
+**Modified Files:** `syzychat.js`, `syzychat-panel.css`
 
 **New Methods:**
 - `isMobileDevice()` - Detects if screen width ≤ 768px
@@ -62,7 +62,7 @@ On mobile devices (screen width ≤ 768px), both left and right panels automatic
 
 ### Integration
 
-No integration steps needed! The feature works automatically when you include `syzychat.js` or `syzychat-simple.js` along with `syzychat-panel.css`.
+No integration steps needed! The feature works automatically when you include `syzychat.js` along with `syzychat-panel.css`.
 
 ### Customization
 
