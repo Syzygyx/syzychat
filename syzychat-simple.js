@@ -117,6 +117,7 @@ class SyzyChat {
       rightPanelWidth: 300,
       searchQuery: '', // For conversation search
       collapsibles: new Map(), // Store collapsible instances
+      activeTab: 'chats', // Active tab in left panel (chats or files)
       rag: {
         enabled: true,
         knowledgeBase: new Map(), // Store knowledge chunks
@@ -222,12 +223,43 @@ class SyzyChat {
   createLeftPanelHTML() {
     return `
       <div class="syzychat-panel">
+        <div class="tabs-container" role="tablist" aria-label="Main Navigation">
+          <button class="tab" 
+                  id="chats-tab" 
+                  role="tab" 
+                  aria-selected="true" 
+                  aria-controls="chats-panel"
+                  tabindex="0"
+                  onclick="window.syzyChat.switchTab('chats')">
+            <span class="tab-icon">💬</span>
+            <span class="tab-label">Chats</span>
+          </button>
+          <button class="tab" 
+                  id="files-tab" 
+                  role="tab" 
+                  aria-selected="false" 
+                  aria-controls="files-panel"
+                  tabindex="-1"
+                  onclick="window.syzyChat.switchTab('files')">
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">Files</span>
+          </button>
+        </div>
         <div class="search-bar">
           <input type="text" id="conversation-search" placeholder="Search conversations..." oninput="window.syzyChat.searchConversations(this.value)" />
           <button class="btn-clear-search" onclick="window.syzyChat.clearSearch()" title="Clear Search">✕</button>
         </div>
-        <div class="file-browser" id="file-browser">
-          <!-- File browser will be rendered here -->
+        <div class="tab-content-container">
+          <div class="tab-panel" id="chats-panel" role="tabpanel" aria-labelledby="chats-tab">
+            <div class="file-browser" id="file-browser">
+              <!-- File browser will be rendered here -->
+            </div>
+          </div>
+          <div class="tab-panel hidden" id="files-panel" role="tabpanel" aria-labelledby="files-tab">
+            <div class="files-list" id="files-list">
+              <!-- Files will be rendered here -->
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -711,6 +743,135 @@ class SyzyChat {
   }
 
   /**
+   * Switch between tabs in left panel
+   */
+  switchTab(tabName) {
+    // Update state
+    this.panelSystem.activeTab = tabName;
+    
+    // Update tab buttons
+    const chatsTab = document.getElementById('chats-tab');
+    const filesTab = document.getElementById('files-tab');
+    
+    if (chatsTab && filesTab) {
+      if (tabName === 'chats') {
+        chatsTab.setAttribute('aria-selected', 'true');
+        chatsTab.setAttribute('tabindex', '0');
+        filesTab.setAttribute('aria-selected', 'false');
+        filesTab.setAttribute('tabindex', '-1');
+      } else {
+        chatsTab.setAttribute('aria-selected', 'false');
+        chatsTab.setAttribute('tabindex', '-1');
+        filesTab.setAttribute('aria-selected', 'true');
+        filesTab.setAttribute('tabindex', '0');
+      }
+    }
+    
+    // Update tab panels
+    const chatsPanel = document.getElementById('chats-panel');
+    const filesPanel = document.getElementById('files-panel');
+    
+    if (chatsPanel && filesPanel) {
+      if (tabName === 'chats') {
+        chatsPanel.classList.remove('hidden');
+        filesPanel.classList.add('hidden');
+      } else {
+        chatsPanel.classList.add('hidden');
+        filesPanel.classList.remove('hidden');
+        // Render files when switching to files tab
+        this.renderFilesList();
+      }
+    }
+    
+    console.log('Switched to tab:', tabName);
+  }
+  
+  /**
+   * Render files list in Files tab
+   */
+  renderFilesList() {
+    const filesList = document.getElementById('files-list');
+    if (!filesList) return;
+    
+    // Get all files from all projects
+    const allFiles = [];
+    for (const [projectId, project] of this.panelSystem.projects) {
+      const projectFiles = (project.files || [])
+        .map(id => this.panelSystem.files.get(id))
+        .filter(file => file);
+      
+      for (const file of projectFiles) {
+        allFiles.push({
+          ...file,
+          projectName: project.name,
+          projectId: projectId
+        });
+      }
+    }
+    
+    if (allFiles.length === 0) {
+      filesList.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-icon">📄</span>
+          <span class="empty-text">No files yet</span>
+          <span class="empty-meta">Upload files to your projects</span>
+        </div>
+      `;
+      return;
+    }
+    
+    let html = '<div class="files-list-container">';
+    
+    // Group files by project
+    const filesByProject = new Map();
+    for (const file of allFiles) {
+      if (!filesByProject.has(file.projectId)) {
+        filesByProject.set(file.projectId, []);
+      }
+      filesByProject.get(file.projectId).push(file);
+    }
+    
+    // Render grouped files
+    for (const [projectId, files] of filesByProject) {
+      const project = this.panelSystem.projects.get(projectId);
+      if (!project) continue;
+      
+      html += `
+        <div class="files-project-group">
+          <div class="files-project-header">
+            <span class="folder-icon">📁</span>
+            <span class="project-name">${project.name}</span>
+            <span class="file-count">${files.length}</span>
+          </div>
+          <div class="files-project-files">
+      `;
+      
+      for (const file of files) {
+        html += `
+          <div class="file-item" 
+               data-file-id="${file.id}"
+               oncontextmenu="window.syzyChat.showFileContextMenu(event, '${file.id}')">
+            <span class="file-icon">📄</span>
+            <div class="file-info">
+              <span class="file-name">${file.name}</span>
+              <span class="file-meta">${this.formatFileSize(file.size)}</span>
+            </div>
+          </div>
+        `;
+      }
+      
+      html += `
+          </div>
+        </div>
+      `;
+    }
+    
+    html += '</div>';
+    filesList.innerHTML = html;
+    console.log('Files list rendered:', allFiles.length, 'files');
+  }
+
+  /**
    * Setup panel event listeners
    */
   setupPanelEventListeners() {
@@ -726,8 +887,51 @@ class SyzyChat {
       rightToggle.addEventListener('click', () => this.toggleRightPanel());
     }
     
+    // Setup keyboard navigation for tabs
+    this.setupTabKeyboardNavigation();
+    
     // Setup resizers
     this.setupResizers();
+  }
+  
+  /**
+   * Setup keyboard navigation for tabs (WCAG 2.1 compliance)
+   */
+  setupTabKeyboardNavigation() {
+    const tabsContainer = document.querySelector('.tabs-container');
+    if (!tabsContainer) return;
+    
+    const tabs = tabsContainer.querySelectorAll('[role="tab"]');
+    
+    // Add keyboard event listeners to each tab
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('keydown', (e) => {
+        let newIndex = -1;
+        
+        // Arrow key navigation
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          newIndex = index === 0 ? tabs.length - 1 : index - 1;
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          newIndex = index === tabs.length - 1 ? 0 : index + 1;
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          newIndex = 0;
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          newIndex = tabs.length - 1;
+        }
+        
+        // Switch to new tab if arrow key was pressed
+        if (newIndex !== -1) {
+          const newTab = tabs[newIndex];
+          const tabName = newTab.id.replace('-tab', '');
+          this.switchTab(tabName);
+          newTab.focus();
+        }
+      });
+    });
   }
 
   /**
