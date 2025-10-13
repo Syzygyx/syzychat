@@ -3,7 +3,7 @@
 
 window.SYZYCHAT_CONFIG = {
     // Backend URL for AI services
-    backendUrl: 'https://sz3rg2p4o6iwft6ruk3icxvoma0uymtw.lambda-url.us-east-1.on.aws',
+    backendUrl: 'https://v57s4fpif5d6xm7cve3u7iywr40yggzp.lambda-url.us-east-1.on.aws/',
     
     // OpenRouter API Key - Injected from GitHub Secrets
     openRouterApiKey: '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',
