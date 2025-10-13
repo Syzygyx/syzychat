@@ -7,6 +7,7 @@
       "id": "basic_chat",
       "category": "Basic Functionality",
       "question": "Hello! Can you help me test the basic chat functionality?",
+      "expected_answer": "hello help test chat functionality",
       "expected_features": ["basic_response", "emoji_support"],
       "priority": "high"
     },
@@ -14,6 +15,7 @@
       "id": "emoji_test",
       "category": "Emoji Support",
       "question": "Please show me some emojis: :smile: :heart: :thumbsup: :rocket: :fire:",
+      "expected_answer": "emoji smile heart thumbsup rocket fire",
       "expected_features": ["emoji_rendering"],
       "priority": "high"
     },
@@ -21,6 +23,7 @@
       "id": "markdown_test",
       "category": "Markdown Rendering",
       "question": "Can you format this text with **bold**, *italic*, and `code`? Also create a list:\n\n1. First item\n2. Second item\n3. Third item\n\nAnd a [link](https://example.com)",
+      "expected_answer": "bold italic code first second third list",
       "expected_features": ["markdown_rendering"],
       "priority": "high"
     },
@@ -133,6 +136,7 @@
       "id": "openrouter_ai",
       "category": "OpenRouter AI",
       "question": "Test OpenRouter AI integration for intelligent responses",
+      "expected_answer": "openrouter ai integration intelligent response",
       "expected_features": ["ai_responses"],
       "priority": "high"
     },

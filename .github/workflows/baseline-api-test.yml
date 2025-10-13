@@ -1,0 +1,179 @@
+name: Baseline API Testing
+
+on:
+  # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      api_endpoint:
+        description: 'API endpoint to test (default: https://f8.syzygyx.com/api/chat)'
+        required: false
+        default: 'https://f8.syzygyx.com/api/chat'
+  
+  # Run on schedule (daily at 2 AM UTC)
+  schedule:
+    - cron: '0 2 * * *'
+  
+  # Run when baseline.json or test script changes
+  push:
+    branches: [ main ]
+    paths:
+      - 'baseline.json'
+      - 'test-baseline-api.js'
+      - '.github/workflows/baseline-api-test.yml'
+
+jobs:
+  test-baseline-api:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: Display test configuration
+      run: |
+        echo "🧪 Baseline API Testing Configuration"
+        echo "======================================"
+        echo "API Endpoint: ${{ github.event.inputs.api_endpoint || 'https://f8.syzygyx.com/api/chat' }}"
+        echo "Timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+        echo ""
+        
+    - name: Verify baseline.json exists
+      run: |
+        if [ ! -f baseline.json ]; then
+          echo "❌ baseline.json not found!"
+          exit 1
+        fi
+        echo "✅ baseline.json found"
+        echo ""
+        echo "Baseline file summary:"
+        node -e "
+          const data = require('./baseline.json');
+          console.log('Test Suite:', data.test_suite);
+          console.log('Version:', data.version);
+          console.log('Total Tests:', data.tests.length);
+          console.log('Categories:', data.metadata.categories.length);
+        "
+        
+    - name: Run baseline tests against API
+      id: run-tests
+      env:
+        API_ENDPOINT: ${{ github.event.inputs.api_endpoint || 'https://f8.syzygyx.com/api/chat' }}
+      run: |
+        echo "🚀 Starting baseline API tests..."
+        node test-baseline-api.js || echo "test_status=failed" >> $GITHUB_OUTPUT
+        
+    - name: Display test results summary
+      if: always()
+      run: |
+        if [ -f baseline-results.json ]; then
+          echo ""
+          echo "📊 Test Results Summary"
+          echo "======================="
+          node -e "
+            const results = require('./baseline-results.json');
+            console.log('Total Tests:', results.total_tests);
+            console.log('Passed:', results.passed, '✅');
+            console.log('Failed:', results.failed, '❌');
+            console.log('Skipped:', results.skipped, '⏭️');
+            console.log('Success Rate:', ((results.passed / results.total_tests) * 100).toFixed(1) + '%');
+            console.log('Average Score:', Math.round(results.total_score / results.total_tests) + '/100');
+            console.log('');
+            console.log('Failed Tests:');
+            results.results
+              .filter(r => r.status === 'failed')
+              .forEach(r => {
+                console.log('  -', r.id, '(' + r.category + ')');
+                if (r.error) console.log('    Error:', r.error);
+                if (r.feedback) console.log('    Feedback:', r.feedback);
+              });
+          "
+        else
+          echo "❌ No results file generated"
+        fi
+        
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: baseline-results-${{ github.run_number }}
+        path: |
+          baseline-results.json
+        retention-days: 30
+        
+    - name: Create test summary
+      if: always()
+      run: |
+        if [ -f baseline-results.json ]; then
+          echo "## 🧪 Baseline API Test Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**API Endpoint:** \`${{ github.event.inputs.api_endpoint || 'https://f8.syzygyx.com/api/chat' }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp:** $(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          node -e "
+            const results = require('./baseline-results.json');
+            const passed = results.passed;
+            const failed = results.failed;
+            const total = results.total_tests;
+            const successRate = ((passed / total) * 100).toFixed(1);
+            const avgScore = Math.round(results.total_score / total);
+            
+            console.log('### Summary');
+            console.log('');
+            console.log('| Metric | Value |');
+            console.log('|--------|-------|');
+            console.log('| Total Tests | ' + total + ' |');
+            console.log('| Passed | ' + passed + ' ✅ |');
+            console.log('| Failed | ' + failed + ' ❌ |');
+            console.log('| Success Rate | ' + successRate + '% |');
+            console.log('| Average Score | ' + avgScore + '/100 |');
+            console.log('');
+            
+            if (failed > 0) {
+              console.log('### ❌ Failed Tests');
+              console.log('');
+              results.results
+                .filter(r => r.status === 'failed')
+                .forEach(r => {
+                  console.log('- **' + r.id + '** (' + r.category + ')');
+                  console.log('  - Score: ' + r.score + '/100');
+                  if (r.error) console.log('  - Error: \`' + r.error + '\`');
+                  if (r.feedback) console.log('  - Feedback: ' + r.feedback);
+                });
+              console.log('');
+            }
+            
+            if (passed > 0) {
+              console.log('### ✅ Passed Tests');
+              console.log('');
+              const passedTests = results.results.filter(r => r.status === 'passed');
+              passedTests.slice(0, 5).forEach(r => {
+                console.log('- **' + r.id + '** (' + r.category + ') - Score: ' + r.score + '/100');
+              });
+              if (passedTests.length > 5) {
+                console.log('- ... and ' + (passedTests.length - 5) + ' more');
+              }
+            }
+          " >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ No results file generated" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+    - name: Check test status
+      if: always()
+      run: |
+        if [ -f baseline-results.json ]; then
+          FAILED=$(node -e "console.log(require('./baseline-results.json').failed)")
+          if [ "$FAILED" -gt 0 ]; then
+            echo "⚠️  $FAILED test(s) failed"
+            exit 1
+          fi
+        else
+          echo "❌ No results file - tests did not complete"
+          exit 1
+        fi
