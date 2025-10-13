@@ -402,10 +402,12 @@
             .syzychat-messages {
                 flex: 1;
                 overflow-y: auto;
+                overflow-x: hidden;
                 padding: 16px;
                 display: flex;
                 flex-direction: column;
                 gap: 12px;
+                min-height: 0; /* Ensure flexbox properly constrains the messages area */
             }
             
             .syzychat-message {
@@ -438,6 +440,8 @@
                 gap: 8px;
                 align-items: flex-end;
                 flex-shrink: 0;
+                position: relative;
+                z-index: 10; /* Ensure input container stays on top of messages */
             }
             
             /* iOS-specific: Add extra padding to prevent address bar occlusion */
@@ -858,8 +862,28 @@
             });
         }
         
-        // Handle input blur to reset viewport
+        // Handle input focus to ensure visibility
+        // Critical for preventing input occlusion on mobile devices
         if (inputElement) {
+            inputElement.addEventListener('focus', () => {
+                if (isIOS || window.innerWidth <= 768) {
+                    // Delay to allow keyboard to appear and browser to adjust viewport
+                    setTimeout(() => {
+                        handleViewportResize();
+                        // Scroll input into view using 'end' to ensure it's fully visible
+                        // 'end' aligns the input at the bottom of the viewport, preventing occlusion
+                        if (inputElement && inputElement.scrollIntoView) {
+                            inputElement.scrollIntoView({ 
+                                behavior: 'smooth', 
+                                block: 'end',  // Changed from 'nearest' to guarantee full visibility
+                                inline: 'nearest' 
+                            });
+                        }
+                    }, 300); // 300ms delay accommodates keyboard animation on most devices
+                }
+            });
+            
+            // Handle input blur to reset viewport when keyboard dismisses
             inputElement.addEventListener('blur', () => {
                 if (isIOS || window.innerWidth <= 768) {
                     setTimeout(() => {
@@ -907,7 +931,8 @@
         window.addEventListener('resize', handleWindowResize);
     }
     
-    // Handle visual viewport changes
+    // Handle visual viewport changes (e.g., when mobile keyboard appears/disappears)
+    // This ensures the chat panel resizes appropriately and the input field remains visible
     function handleViewportResize() {
         if (!isOpen || !chatContainer) return;
         
@@ -917,9 +942,14 @@
             const viewportOffsetTop = visualViewport.offsetTop;
             
             // Calculate available height (viewport height minus offsets)
-            const availableHeight = viewportHeight - 80; // Account for toggle button
+            // Account for: toggle button (60px) + margins (20px) + extra safety margin (20px)
+            // The extra safety margin prevents the input from being occluded by:
+            // - Mobile browser toolbars (address bar, navigation bar)
+            // - System UI elements (iOS safe areas, Android navigation)
+            // - Keyboard overlays on some browsers
+            const availableHeight = viewportHeight - 100; // Increased from 80 to 100 for better clearance
             
-            // Apply the height dynamically
+            // Apply the height dynamically on mobile/tablet screens
             if (window.innerWidth <= 768) {
                 chatContainer.style.height = `${Math.max(availableHeight, 300)}px`;
             }
@@ -943,14 +973,20 @@
         document.getElementById('syzychat-close').style.display = 'flex';
         
         // On iOS, we need to be careful about when to focus
+        // Auto-focusing immediately can cause layout issues with the virtual keyboard
         if (isIOS) {
-            // Delay focus slightly to allow panel to open
+            // Delay focus slightly to allow panel to open and render
             setTimeout(() => {
                 inputElement.focus();
-                // Scroll input into view if needed
+                // Scroll input into view after focus - use 'end' to ensure full visibility
+                // This prevents the input from being hidden behind the virtual keyboard
                 setTimeout(() => {
                     if (inputElement && inputElement.scrollIntoView) {
-                        inputElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        inputElement.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'end',  // Aligns input at bottom, preventing keyboard occlusion
+                            inline: 'nearest' 
+                        });
                     }
                 }, 100);
             }, 100);

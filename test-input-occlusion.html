@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Input Occlusion Test - SyzyChat Widget</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        
+        .test-instructions {
+            background: #fff3cd;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .button {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            margin: 10px 10px 10px 0;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        
+        .button:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Input Occlusion Test</h1>
+        
+        <p>This page tests the SyzyChat widget's input field visibility and accessibility. The input field should be fully visible and not obscured by any browser UI elements.</p>
+        
+        <div class="test-instructions">
+            <h3>Testing Instructions:</h3>
+            <ol>
+                <li><strong>Open Widget:</strong> Click the blue chat button in the bottom-right corner</li>
+                <li><strong>Check Initial State:</strong> Verify the input field and send button are fully visible</li>
+                <li><strong>Test Input Focus:</strong> Click/tap on the input field - it should scroll into full view</li>
+                <li><strong>Type Message:</strong> Type a test message - the input should remain fully visible</li>
+                <li><strong>Multi-line Test:</strong> Press Shift+Enter to create multiple lines - verify visibility</li>
+                <li><strong>Send Message:</strong> Click send button - verify it's fully visible and clickable</li>
+                <li><strong>Screen Sizes:</strong> Resize browser window to test various widths (320px, 375px, 768px)</li>
+                <li><strong>Mobile Testing:</strong> If on mobile, test in both portrait and landscape orientations</li>
+                <li><strong>Keyboard Test:</strong> On mobile, ensure virtual keyboard doesn't hide the input</li>
+                <li><strong>Rotation Test:</strong> Rotate device while input is focused - verify input stays visible</li>
+            </ol>
+            <h4>Expected Results:</h4>
+            <ul>
+                <li>✅ Input field is always fully visible (not cut off)</li>
+                <li>✅ Send button is fully visible and clickable</li>
+                <li>✅ Input scrolls into view automatically when focused</li>
+                <li>✅ Layout adjusts properly when keyboard appears/disappears</li>
+                <li>✅ No overlap between messages and input field</li>
+            </ul>
+        </div>
+        
+        <button class="button" onclick="openWidget()">Open Widget</button>
+        <button class="button" onclick="showDebugInfo()" style="background: #ff9800;">Show Debug Info</button>
+        
+        <div id="debug-info" style="display: none; background: #f0f0f0; padding: 15px; margin: 20px 0; border-radius: 8px; font-family: monospace; font-size: 12px;">
+            <h3 style="margin-top: 0; color: #333;">Debug Information</h3>
+            <div id="debug-content"></div>
+        </div>
+        
+        <h2>Test Content</h2>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+        <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    </div>
+    
+    <script src="syzychat-widget.js"></script>
+    <script>
+        // Initialize the widget
+        SyzyChat.init({
+            theme: 'dark',
+            position: 'bottom-right',
+            title: 'Test Chat',
+            contextAware: false
+        });
+        
+        function openWidget() {
+            const toggle = document.getElementById('syzychat-toggle');
+            if (toggle) {
+                toggle.click();
+            }
+        }
+        
+        function showDebugInfo() {
+            const debugDiv = document.getElementById('debug-info');
+            const debugContent = document.getElementById('debug-content');
+            
+            if (debugDiv.style.display === 'none') {
+                debugDiv.style.display = 'block';
+                
+                const info = {
+                    'Window Size': `${window.innerWidth}x${window.innerHeight}`,
+                    'Viewport Size': window.visualViewport ? `${window.visualViewport.width}x${window.visualViewport.height}` : 'Not supported',
+                    'Device Pixel Ratio': window.devicePixelRatio,
+                    'User Agent': navigator.userAgent,
+                    'Touch Support': 'ontouchstart' in window || navigator.maxTouchPoints > 0,
+                    'Platform': navigator.platform,
+                    'iOS Detection': /iPad|iPhone|iPod/.test(navigator.userAgent),
+                };
+                
+                debugContent.innerHTML = Object.entries(info)
+                    .map(([key, value]) => `<strong>${key}:</strong> ${value}`)
+                    .join('<br>');
+                
+                // Add input position info if widget is open
+                const input = document.getElementById('syzychat-input');
+                if (input) {
+                    const rect = input.getBoundingClientRect();
+                    debugContent.innerHTML += '<br><br><strong>Input Field Position:</strong><br>';
+                    debugContent.innerHTML += `Top: ${rect.top}px<br>`;
+                    debugContent.innerHTML += `Bottom: ${rect.bottom}px<br>`;
+                    debugContent.innerHTML += `Height: ${rect.height}px<br>`;
+                    debugContent.innerHTML += `Viewport Height: ${window.innerHeight}px<br>`;
+                    debugContent.innerHTML += `Fully Visible: ${rect.bottom <= window.innerHeight ? '✅ Yes' : '❌ No (cut off by ' + (rect.bottom - window.innerHeight) + 'px)'}`;
+                }
+            } else {
+                debugDiv.style.display = 'none';
+            }
+        }
+        
+        // Update debug info when viewport changes
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                if (document.getElementById('debug-info').style.display !== 'none') {
+                    showDebugInfo();
+                    showDebugInfo(); // Call twice to toggle back on
+                }
+            });
+        }
+    </script>
+</body>
+</html>
