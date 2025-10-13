@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SyzyChat - Comprehensive Demo</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+    <link rel="stylesheet" href="syzychat-panel.css">
+    <link rel="stylesheet" href="libs/mermaid.min.css">
     <style>
         * {
             box-sizing: border-box;
@@ -711,7 +714,6 @@
             </div>
         </div>
 
-<<<<<<< HEAD
         <!-- Advanced Message Handling -->
         <div class="panel">
             <h2>⚡ Advanced Message Handling</h2>
@@ -720,7 +722,6 @@
                 <button onclick="demoSendMessage()">Send Mixed Content</button>
                 <button onclick="demoMessageHandlers()">Test Message Handlers</button>
             </div>
-=======
         <div class="demo-section">
             <h2>LangChain.js Support</h2>
             <p>Process messages with LangChain.js:</p>
@@ -741,7 +742,6 @@
             <h2>Message Handling</h2>
             <p>Send and process messages:</p>
             <button onclick="demoSendMessage()">Send Message</button>
->>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
             <div id="messageOutput" class="output"></div>
         </div>
 
@@ -819,31 +819,16 @@
             enableEmoji: true,
             enableMarkdown: true,
             enableMermaid: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
             enableHTML: true,
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
             goldenLayoutConfig: {
                 container: '#layout-container'
             }
-=======
             enableRAG: true
->>>>>>> 6c90828 (Changes before error encountered)
-=======
             enableRAG: true
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
-=======
             enableHTML: true
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
             enableHTML: true,
             enableSchematic: true
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
-=======
             enableSchematic: true
->>>>>>> origin/copilot/add-schematic-editing-rendering
         });
 
         // Initialize and display status
@@ -872,9 +857,6 @@
             }
             
             statusDiv.innerHTML = `
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
                 <div class="status-grid">
                     <div class="status-item">
                         <strong>🚀 Rocket.Chat</strong>
@@ -900,9 +882,6 @@
                             ${status.openRouter}
                         </span>
                     </div>
-=======
-=======
->>>>>>> origin/copilot/add-schematic-editing-rendering
                 <div class="status-item"><strong>Rocket.Chat:</strong> ${status.rocketChat}</div>
                 <div class="status-item"><strong>GoldenLayout:</strong> ${status.goldenLayout}</div>
                 <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
@@ -913,12 +892,7 @@
                     <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> 9b9c985 (Add electronic schematic editing and rendering feature)
-=======
                     <div>• Schematic: ${status.features.schematic ? '✅' : '❌'}</div>
->>>>>>> origin/copilot/add-schematic-editing-rendering
                 </div>
                 <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px;">
                     <strong>Enabled Features:</strong><br>
@@ -936,38 +910,22 @@
                             🌐 HTML ${status.features.html ? '✅' : '❌'}
                         </span>
                     </div>
-=======
                 <div class="status-item"><strong>Rocket.Chat:</strong> ${status.rocketChat}</div>
                 <div class="status-item"><strong>GoldenLayout:</strong> ${status.goldenLayout}</div>
                 <div class="status-item"><strong>LangChain:</strong> ${status.langChain}</div>
                 <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
-<<<<<<< HEAD
-<<<<<<< HEAD
                 <div class="status-item"><strong>Google Docs:</strong> ${status.googleDocs}</div>
-=======
                 ${ragHTML}
->>>>>>> 6c90828 (Changes before error encountered)
-=======
                 ${ragHTML}
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
                 <div class="status-item"><strong>Features:</strong></div>
                 <div style="margin-left: 20px;">
                     <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
                     <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
                     <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
                     <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
-=======
                     <div>• RAG: ${status.features.rag ? '✅' : '❌'}</div>
->>>>>>> 6c90828 (Changes before error encountered)
-=======
                     <div>• RAG: ${status.features.rag ? '✅' : '❌'}</div>
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
-=======
                     <div>• Schematic: ${status.features.schematic ? '✅' : '❌'}</div>
->>>>>>> 6556314 (Add electronic schematic editing and rendering feature)
                 </div>
             `;
         }
@@ -1258,9 +1216,7 @@ GROUND GND`;
             }
         }
 
-<<<<<<< HEAD
         // Advanced Message Handling
-=======
         async function demoGoogleDocsCreate() {
             try {
                 const result = await chat.createGoogleDoc('Demo Document', 'This is initial content for the demo.');
@@ -1278,8 +1234,6 @@ GROUND GND`;
             }
         }
 
-<<<<<<< HEAD
-=======
         async function demoGoogleDocsCreate() {
             try {
                 const result = await chat.createGoogleDoc('Demo Document', 'This is initial content for the demo.');
@@ -1297,7 +1251,6 @@ GROUND GND`;
             }
         }
 
->>>>>>> origin/copilot/add-google-docs-integration-2
         async function demoGoogleDocsUpdate() {
             try {
                 // First create a document
@@ -1325,8 +1278,6 @@ GROUND GND`;
                 `;
             }
         }
-<<<<<<< HEAD
-=======
 
         async function demoGoogleDocsNaturalLanguage() {
             try {
@@ -1380,7 +1331,6 @@ GROUND GND`;
             chat.onMessage((msg, opts) => {
                 console.log('Message received:', msg, opts);
             });
->>>>>>> origin/copilot/add-google-docs-integration-2
 
         async function demoGoogleDocsNaturalLanguage() {
             try {
@@ -1427,7 +1377,6 @@ GROUND GND`;
             }
         }
 
->>>>>>> 74aad20 (Add Google Docs integration with natural language interface)
         async function demoSendMessage() {
             const message = "Hello :rocket: This is a **markdown** message with *formatting*!";
             const output = document.getElementById('messageOutput');
@@ -1467,7 +1416,6 @@ GROUND GND`;
             }
         }
 
-<<<<<<< HEAD
         // Message Handlers Demo
         function demoMessageHandlers() {
             const output = document.getElementById('messageOutput');
@@ -1501,7 +1449,6 @@ ${handlerLog.map(log => `<div style="margin: 5px 0; padding: 8px; background: wh
         // Utility function for delays
         function sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
-=======
         async function demoRAGConversations() {
             try {
                 // Create multiple conversations
@@ -1525,8 +1472,6 @@ ${handlerLog.map(log => `<div style="margin: 5px 0; padding: 8px; background: wh
             }
         }
 
-<<<<<<< HEAD
-=======
         async function demoRAGConversations() {
             try {
                 // Create multiple conversations
@@ -1550,7 +1495,6 @@ ${handlerLog.map(log => `<div style="margin: 5px 0; padding: 8px; background: wh
             }
         }
 
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
         async function demoSemanticSearch() {
             try {
                 // Add some documents to the knowledge base
@@ -1664,10 +1608,6 @@ ${handlerLog.map(log => `<div style="margin: 5px 0; padding: 8px; background: wh
                     <strong>Error:</strong> ${error.message}
                 `;
             }
-<<<<<<< HEAD
->>>>>>> 6c90828 (Changes before error encountered)
-=======
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
         }
 
         // File Upload Functions
