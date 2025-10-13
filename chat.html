@@ -1742,6 +1742,8 @@ The application supports Retrieval-Augmented Generation with context sharing acr
         }
 
         // Project and Conversation Management with Google Drive persistence
+        let projects = {}; // Store all projects
+        let conversations = {}; // Store all conversations
         let currentProject = 'default';
         let currentConversation = 'conv-1';
         let googleDriveEnabled = false;
