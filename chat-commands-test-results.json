@@ -1,5 +1,5 @@
 {
-  "timestamp": "2025-10-13T02:09:16.273Z",
+  "timestamp": "2025-10-13T02:12:20.031Z",
   "commands": [
     {
       "id": "basic_chat",
@@ -9,7 +9,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4024,
+      "response_time": 4032,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -23,7 +23,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4018,
+      "response_time": 4319,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -37,7 +37,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 5314,
+      "response_time": 5306,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -51,7 +51,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4332,
+      "response_time": 4355,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -65,7 +65,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 5308,
+      "response_time": 5032,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -79,7 +79,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3339,
+      "response_time": 3340,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -93,7 +93,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3315,
+      "response_time": 3040,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -107,7 +107,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4326,
+      "response_time": 4029,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -121,7 +121,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4315,
+      "response_time": 4337,
       "features_tested": [],
       "errors": [
         "No response received"
