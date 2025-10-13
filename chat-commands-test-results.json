@@ -1,5 +1,5 @@
 {
-  "timestamp": "2025-10-13T01:18:32.488Z",
+  "timestamp": "2025-10-13T01:25:02.806Z",
   "commands": [
     {
       "id": "basic_chat",
@@ -9,7 +9,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4036,
+      "response_time": 4024,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -23,7 +23,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4320,
+      "response_time": 4027,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -37,7 +37,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 5340,
+      "response_time": 5354,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -51,7 +51,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4035,
+      "response_time": 4029,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -65,7 +65,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 5367,
+      "response_time": 5304,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -79,7 +79,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3028,
+      "response_time": 3297,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -93,7 +93,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3304,
+      "response_time": 3301,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -107,7 +107,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4326,
+      "response_time": 4026,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -121,7 +121,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 4313,
+      "response_time": 4026,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -135,7 +135,7 @@
       ],
       "status": "failed",
       "response_received": false,
-      "response_time": 3123,
+      "response_time": 3018,
       "features_tested": [],
       "errors": [
         "No response received"
@@ -144,10 +144,6 @@
   ],
   "passed": 0,
   "failed": 10,
-  "errors": [
-    "Access to fetch at 'https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws/' from origin 'https://syzygyx.github.io' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "Failed to load resource: net::ERR_FAILED"
-  ],
-  "warnings": [],
-  "error": "page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+  "errors": [],
+  "warnings": []
 }
