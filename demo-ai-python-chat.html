@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Python Chat - SyzyChat + Pyodide</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #0f0f0f;
+            color: #ffffff;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .panel h2 {
+            margin: 0 0 15px 0;
+            color: #4a9eff;
+            border-bottom: 2px solid #4a9eff;
+            padding-bottom: 10px;
+        }
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 280px);
+            min-height: 400px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #0f0f0f;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+        .message.user {
+            background: #2d5aa6;
+            margin-left: auto;
+        }
+        .message.assistant {
+            background: #2d2d2d;
+        }
+        .message.system {
+            background: #1a4a1a;
+            max-width: 100%;
+            font-size: 0.9em;
+        }
+        .message .role {
+            font-weight: bold;
+            margin-bottom: 5px;
+            opacity: 0.8;
+            font-size: 0.85em;
+        }
+        .code-block {
+            background: #0d0d0d;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+        .execution-result {
+            background: #1a1a1a;
+            border-left: 3px solid #4caf50;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+        }
+        .execution-result.error {
+            border-left-color: #f44336;
+        }
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 50px;
+        }
+        .chat-input:focus {
+            outline: none;
+            border-color: #4a9eff;
+        }
+        .btn {
+            padding: 12px 24px;
+            background: #4a9eff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn:hover:not(:disabled) {
+            background: #3a8eef;
+            transform: translateY(-1px);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #444;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #555;
+        }
+        .api-key-setup {
+            background: #1a1a1a;
+            border: 2px dashed #444;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .api-key-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        .quick-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .quick-prompt-btn {
+            padding: 6px 12px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quick-prompt-btn:hover {
+            background: #3d3d3d;
+            border-color: #4a9eff;
+        }
+        .status {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+        .status.ready {
+            background: #1a4a1a;
+            color: #4caf50;
+        }
+        .status.loading {
+            background: #4a3a1a;
+            color: #ff9800;
+        }
+        .status.error {
+            background: #4a1a1a;
+            color: #f44336;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #444;
+            border-top-color: #4a9eff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖🐍 AI-Powered Python Chat</h1>
+        <p>Generate and execute Python code using AI assistance</p>
+    </div>
+
+    <div class="container">
+        <!-- Chat Panel -->
+        <div class="panel">
+            <h2>💬 AI Assistant</h2>
+            
+            <div id="api-key-setup" class="api-key-setup">
+                <h3>Setup OpenRouter API Key</h3>
+                <p>Enter your OpenRouter API key to enable AI features:</p>
+                <input type="password" id="api-key-input" class="api-key-input" placeholder="sk-or-...">
+                <br>
+                <button class="btn" onclick="setupApiKey()">Connect</button>
+                <p style="font-size: 12px; opacity: 0.7; margin-top: 10px;">
+                    Get your API key at <a href="https://openrouter.ai" target="_blank" style="color: #4a9eff;">openrouter.ai</a>
+                </p>
+            </div>
+
+            <div id="chat-interface" style="display: none;">
+                <div class="status ready" id="status">
+                    ✓ Connected - Ready to generate Python code
+                </div>
+
+                <div class="quick-prompts">
+                    <button class="quick-prompt-btn" onclick="sendQuickPrompt('fibonacci')">
+                        Fibonacci sequence
+                    </button>
+                    <button class="quick-prompt-btn" onclick="sendQuickPrompt('prime')">
+                        Prime numbers
+                    </button>
+                    <button class="quick-prompt-btn" onclick="sendQuickPrompt('sort')">
+                        Sorting algorithm
+                    </button>
+                    <button class="quick-prompt-btn" onclick="sendQuickPrompt('stats')">
+                        Statistics
+                    </button>
+                    <button class="quick-prompt-btn" onclick="sendQuickPrompt('numpy')">
+                        NumPy example
+                    </button>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages"></div>
+                    
+                    <div class="chat-input-container">
+                        <textarea 
+                            id="chat-input" 
+                            class="chat-input" 
+                            placeholder="Ask AI to generate Python code... (e.g., 'Write a function to calculate factorial')"
+                        ></textarea>
+                        <button class="btn" id="send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Python Executor Panel -->
+        <div class="panel">
+            <h2>🐍 Python Executor</h2>
+            <div id="pyodide-container"></div>
+        </div>
+    </div>
+
+    <!-- Load scripts -->
+    <script src="pyodide-tool.js"></script>
+    <script src="pyodide-ui.js"></script>
+    <script src="pyodide-openrouter-integration.js"></script>
+
+    <script>
+        let pyodideTool;
+        let pyodideUI;
+        let integration;
+        let apiKey = localStorage.getItem('openrouter_api_key') || '';
+
+        // Initialize Pyodide
+        async function initPyodide() {
+            try {
+                console.log('Initializing Pyodide...');
+                
+                pyodideTool = new PyodideTool({
+                    timeout: 30000,
+                    allowPackageInstall: true
+                });
+
+                pyodideUI = new PyodideUI(pyodideTool, {
+                    containerId: 'pyodide-container',
+                    theme: 'dark',
+                    showPackageManager: true,
+                    showHistory: false
+                });
+
+                pyodideUI.render();
+                await pyodideTool.initialize();
+                pyodideUI.updateStatus();
+
+                console.log('Pyodide initialized successfully');
+
+                // If API key exists, setup integration
+                if (apiKey) {
+                    document.getElementById('api-key-input').value = apiKey;
+                    setupApiKey();
+                }
+            } catch (error) {
+                console.error('Failed to initialize Pyodide:', error);
+            }
+        }
+
+        // Setup API key
+        function setupApiKey() {
+            apiKey = document.getElementById('api-key-input').value.trim();
+            
+            if (!apiKey) {
+                alert('Please enter your OpenRouter API key');
+                return;
+            }
+
+            localStorage.setItem('openrouter_api_key', apiKey);
+
+            // Initialize integration
+            integration = new PyodideOpenRouterIntegration(pyodideTool, apiKey, {
+                model: 'openai/gpt-3.5-turbo',
+                autoExecute: false
+            });
+
+            // Show chat interface
+            document.getElementById('api-key-setup').style.display = 'none';
+            document.getElementById('chat-interface').style.display = 'block';
+
+            addMessage('system', 'Connected to OpenRouter. Ask me to generate Python code!');
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message || !integration) return;
+
+            input.value = '';
+            addMessage('user', message);
+
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="loading-spinner"></span> Thinking...';
+
+            try {
+                // Generate code
+                const result = await integration.generateAndExecute(message, {
+                    execute: true
+                });
+
+                if (result.generation) {
+                    // Show generated code
+                    addMessage('assistant', result.generation.rawResponse, result.generation.code);
+
+                    // Load code into editor
+                    if (pyodideUI && result.generation.code) {
+                        pyodideUI.setCode(result.generation.code);
+                    }
+
+                    // Show execution result if available
+                    if (result.execution) {
+                        addExecutionResult(result.execution);
+                    }
+                } else {
+                    addMessage('assistant', `Error: ${result.error}`);
+                }
+            } catch (error) {
+                addMessage('assistant', `Error: ${error.message}`);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = 'Send';
+            }
+        }
+
+        // Quick prompt examples
+        const quickPrompts = {
+            fibonacci: 'Write a Python function to generate the first N Fibonacci numbers',
+            prime: 'Write a Python function to check if a number is prime and test it with several numbers',
+            sort: 'Implement the bubble sort algorithm in Python and demonstrate it with an example array',
+            stats: 'Write Python code to calculate mean, median, and standard deviation for a list of numbers',
+            numpy: 'Create a NumPy example that demonstrates array operations and basic statistics'
+        };
+
+        function sendQuickPrompt(type) {
+            const input = document.getElementById('chat-input');
+            input.value = quickPrompts[type] || '';
+            sendMessage();
+        }
+
+        // Add message to chat
+        function addMessage(role, content, code = null) {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            let html = `<div class="role">${role === 'user' ? '👤 You' : role === 'assistant' ? '🤖 AI' : '💻 System'}</div>`;
+            html += `<div class="content">${content.replace(/\n/g, '<br>')}</div>`;
+
+            if (code) {
+                html += `<div class="code-block">${code}</div>`;
+            }
+
+            messageDiv.innerHTML = html;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Add execution result
+        function addExecutionResult(result) {
+            const messagesDiv = document.getElementById('chat-messages');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `message system`;
+
+            const output = pyodideTool.formatResult(result);
+            const statusClass = result.success ? '' : 'error';
+
+            resultDiv.innerHTML = `
+                <div class="role">⚙️ Execution Result</div>
+                <div class="execution-result ${statusClass}">${output.replace(/\n/g, '<br>')}</div>
+            `;
+
+            messagesDiv.appendChild(resultDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Enter to send
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('chat-input');
+            if (input) {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', initPyodide);
+    </script>
+</body>
+</html>

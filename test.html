@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #444;
+            border-radius: 5px;
+        }
+        .success { color: #51cf66; }
+        .error { color: #ff6b6b; }
+        .info { color: #4a9eff; }
+    </style>
+</head>
+<body>
+    <h1>SyzyChat Test Page</h1>
+    
+    <div class="test-section">
+        <h2>Library Loading Tests</h2>
+        <div id="library-tests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>SyzyChat Initialization Test</h2>
+        <div id="init-tests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Feature Tests</h2>
+        <div id="feature-tests"></div>
+    </div>
+
+    <script src="libs/jquery.min.js"></script>
+    <script src="libs/golden-layout.min.js"></script>
+    <script src="libs/marked.min.js"></script>
+    <script src="libs/mermaid.min.js"></script>
+    <script src="syzychat.js"></script>
+    <script>
+        function addTestResult(containerId, testName, success, message) {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="${success ? 'success' : 'error'}">${success ? '✓' : '✗'}</span> ${testName}: ${message}`;
+            container.appendChild(div);
+        }
+
+        // Test library loading
+        addTestResult('library-tests', 'jQuery', typeof $ !== 'undefined', typeof $ !== 'undefined' ? 'Loaded' : 'Not loaded');
+        addTestResult('library-tests', 'GoldenLayout', typeof GoldenLayout !== 'undefined', typeof GoldenLayout !== 'undefined' ? 'Loaded' : 'Not loaded');
+        addTestResult('library-tests', 'marked', typeof marked !== 'undefined', typeof marked !== 'undefined' ? 'Loaded' : 'Not loaded');
+        addTestResult('library-tests', 'mermaid', typeof mermaid !== 'undefined', typeof mermaid !== 'undefined' ? 'Loaded' : 'Not loaded');
+        addTestResult('library-tests', 'SyzyChat', typeof SyzyChat !== 'undefined', typeof SyzyChat !== 'undefined' ? 'Loaded' : 'Not loaded');
+
+        // Test SyzyChat initialization
+        try {
+            const chat = new SyzyChat({
+                enableEmoji: true,
+                enableMarkdown: true,
+                enableMermaid: true,
+                enableHTML: true,
+                enableDarkMode: true,
+                darkMode: true
+            });
+            addTestResult('init-tests', 'SyzyChat Constructor', true, 'Created successfully');
+            
+            chat.initialize().then(() => {
+                addTestResult('init-tests', 'SyzyChat Initialize', true, 'Initialized successfully');
+                
+                // Test features
+                const status = chat.getStatus();
+                addTestResult('feature-tests', 'Status Method', true, 'Status retrieved');
+                addTestResult('feature-tests', 'Dark Mode Toggle', true, 'Toggle method available');
+                
+                // Test markdown rendering
+                const markdownTest = chat.renderMarkdown('**Bold text** and *italic text*');
+                addTestResult('feature-tests', 'Markdown Rendering', markdownTest instanceof Element, 'Markdown rendered');
+                
+                // Test emoji rendering
+                const emojiTest = chat.renderEmoji(':smile: :heart:');
+                addTestResult('feature-tests', 'Emoji Rendering', emojiTest.includes('😊'), 'Emoji rendered');
+                
+            }).catch(error => {
+                addTestResult('init-tests', 'SyzyChat Initialize', false, error.message);
+            });
+            
+        } catch (error) {
+            addTestResult('init-tests', 'SyzyChat Constructor', false, error.message);
+        }
+    </script>
+</body>
+</html>

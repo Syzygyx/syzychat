@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat - Pyodide Integration Test</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 2.5em;
+        }
+        .header p {
+            margin: 0;
+            color: #666;
+            font-size: 1.1em;
+        }
+        .content {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .examples {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .examples h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .example-btn {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #4a9eff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .example-btn:hover {
+            background: #3a8eef;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .example-section {
+            margin: 15px 0;
+        }
+        .example-section h3 {
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #4a9eff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .info-box h4 {
+            margin: 0 0 10px 0;
+            color: #0277bd;
+        }
+        .info-box ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+
+    <div class="container">
+        <div class="header">
+            <h1>🐍 SyzyChat Pyodide Integration</h1>
+            <p>Execute Python code directly in your browser with Pyodide</p>
+        </div>
+
+        <div class="content">
+            <div id="pyodide-container"></div>
+        </div>
+
+        <div class="examples">
+            <h2>📚 Example Code Snippets</h2>
+
+            <div class="info-box">
+                <h4>✨ Features</h4>
+                <ul>
+                    <li><strong>In-Browser Python:</strong> Run Python code without a server</li>
+                    <li><strong>Package Support:</strong> Install and use popular Python packages</li>
+                    <li><strong>Output Capture:</strong> View stdout, stderr, and return values</li>
+                    <li><strong>Error Handling:</strong> Clear error messages with execution details</li>
+                    <li><strong>Timeout Protection:</strong> Automatic timeout for long-running code</li>
+                    <li><strong>Execution History:</strong> Track your code execution history</li>
+                </ul>
+            </div>
+
+            <div class="example-section">
+                <h3>🎯 Basic Examples</h3>
+                <button class="example-btn" onclick="loadExample('hello')">Hello World</button>
+                <button class="example-btn" onclick="loadExample('math')">Math Operations</button>
+                <button class="example-btn" onclick="loadExample('loop')">Loops & Iterations</button>
+                <button class="example-btn" onclick="loadExample('function')">Functions</button>
+            </div>
+
+            <div class="example-section">
+                <h3>📊 Data & Algorithms</h3>
+                <button class="example-btn" onclick="loadExample('list')">List Operations</button>
+                <button class="example-btn" onclick="loadExample('dict')">Dictionary</button>
+                <button class="example-btn" onclick="loadExample('sort')">Sorting Algorithm</button>
+                <button class="example-btn" onclick="loadExample('fibonacci')">Fibonacci</button>
+            </div>
+
+            <div class="example-section">
+                <h3>🔬 Scientific Computing (requires package install)</h3>
+                <button class="example-btn" onclick="loadExample('numpy')">NumPy Arrays</button>
+                <button class="example-btn" onclick="loadExample('stats')">Statistics</button>
+            </div>
+
+            <div class="example-section">
+                <h3>❌ Error Handling Examples</h3>
+                <button class="example-btn" onclick="loadExample('error')">Error Handling</button>
+                <button class="example-btn" onclick="loadExample('timeout')">Long Running (Timeout)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Pyodide Tool and UI -->
+    <script src="pyodide-tool.js"></script>
+    <script src="pyodide-ui.js"></script>
+
+    <script>
+        // Initialize Pyodide Tool and UI
+        let pyodideTool;
+        let pyodideUI;
+        let currentTheme = 'dark';
+
+        async function initPyodide() {
+            try {
+                pyodideTool = new PyodideTool({
+                    timeout: 30000,
+                    allowPackageInstall: true
+                });
+
+                pyodideUI = new PyodideUI(pyodideTool, {
+                    containerId: 'pyodide-container',
+                    theme: currentTheme,
+                    showPackageManager: true,
+                    showHistory: true
+                });
+
+                pyodideUI.render();
+
+                // Initialize Pyodide in the background
+                await pyodideTool.initialize();
+                pyodideUI.updateStatus();
+
+                console.log('Pyodide initialized successfully');
+            } catch (error) {
+                console.error('Failed to initialize Pyodide:', error);
+                alert('Failed to initialize Pyodide. Please refresh the page.');
+            }
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            if (pyodideUI) {
+                pyodideUI.options.theme = currentTheme;
+                pyodideUI.render();
+            }
+
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+        }
+
+        // Example code snippets
+        const examples = {
+            hello: `# Hello World in Python
+print("Hello, World!")
+print("Welcome to Pyodide!")
+
+name = "SyzyChat"
+print(f"Running in {name}")`,
+
+            math: `# Math operations
+import math
+
+print("Math Operations:")
+print(f"Square root of 16: {math.sqrt(16)}")
+print(f"Pi value: {math.pi:.4f}")
+print(f"sin(30°): {math.sin(math.radians(30)):.4f}")
+print(f"2^10 = {2**10}")
+print(f"factorial(5) = {math.factorial(5)}")`,
+
+            loop: `# Loops and iterations
+print("Numbers 1-10:")
+for i in range(1, 11):
+    print(i, end=" ")
+print()
+
+print("\\nEven numbers 2-20:")
+for i in range(2, 21, 2):
+    print(i, end=" ")
+print()
+
+print("\\nWhile loop countdown:")
+count = 5
+while count > 0:
+    print(count, end=" ")
+    count -= 1
+print("Liftoff!")`,
+
+            function: `# Function examples
+def greet(name):
+    return f"Hello, {name}!"
+
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+print(greet("Python Developer"))
+print(f"Factorial of 6: {factorial(6)}")
+print(f"Is 17 prime? {is_prime(17)}")
+print(f"Is 18 prime? {is_prime(18)}")`,
+
+            list: `# List operations
+numbers = [1, 2, 3, 4, 5]
+print(f"Original list: {numbers}")
+
+# Add elements
+numbers.append(6)
+print(f"After append: {numbers}")
+
+# List comprehension
+squares = [x**2 for x in numbers]
+print(f"Squares: {squares}")
+
+# Filter
+evens = [x for x in numbers if x % 2 == 0]
+print(f"Even numbers: {evens}")
+
+# Sum and average
+total = sum(numbers)
+avg = total / len(numbers)
+print(f"Sum: {total}, Average: {avg:.2f}")`,
+
+            dict: `# Dictionary operations
+person = {
+    "name": "Alice",
+    "age": 30,
+    "city": "San Francisco",
+    "occupation": "Developer"
+}
+
+print("Person info:")
+for key, value in person.items():
+    print(f"  {key}: {value}")
+
+# Add new key
+person["language"] = "Python"
+
+# Dictionary comprehension
+squared = {x: x**2 for x in range(1, 6)}
+print(f"\\nSquares dict: {squared}")`,
+
+            sort: `# Sorting algorithms
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n-i-1):
+            if arr[j] > arr[j+1]:
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+    return arr
+
+data = [64, 34, 25, 12, 22, 11, 90]
+print(f"Original: {data}")
+sorted_data = bubble_sort(data.copy())
+print(f"Sorted: {sorted_data}")
+
+# Python's built-in sort
+import random
+random_list = random.sample(range(1, 100), 10)
+print(f"\\nRandom list: {random_list}")
+print(f"Sorted: {sorted(random_list)}")`,
+
+            fibonacci: `# Fibonacci sequence
+def fibonacci(n):
+    if n <= 0:
+        return []
+    elif n == 1:
+        return [0]
+    elif n == 2:
+        return [0, 1]
+    
+    fib = [0, 1]
+    for i in range(2, n):
+        fib.append(fib[i-1] + fib[i-2])
+    return fib
+
+print("First 15 Fibonacci numbers:")
+print(fibonacci(15))
+
+# Calculate specific Fibonacci number
+def fib_n(n):
+    if n <= 1:
+        return n
+    return fib_n(n-1) + fib_n(n-2)
+
+print(f"\\n10th Fibonacci number: {fib_n(10)}")`,
+
+            numpy: `# NumPy example (requires numpy package)
+# Click "Install" in Package Manager and type: numpy
+import numpy as np
+
+# Create arrays
+a = np.array([1, 2, 3, 4, 5])
+print(f"Array: {a}")
+print(f"Mean: {np.mean(a)}")
+print(f"Std: {np.std(a):.2f}")
+
+# 2D array operations
+matrix = np.array([[1, 2, 3], [4, 5, 6]])
+print(f"\\nMatrix:\\n{matrix}")
+print(f"Sum: {np.sum(matrix)}")
+print(f"Max: {np.max(matrix)}")`,
+
+            stats: `# Statistics example
+import statistics
+
+data = [10, 15, 20, 25, 30, 35, 40]
+print(f"Data: {data}")
+print(f"Mean: {statistics.mean(data):.2f}")
+print(f"Median: {statistics.median(data)}")
+print(f"Mode: {statistics.mode([1, 1, 2, 3, 3, 3, 4])}")
+print(f"Std Dev: {statistics.stdev(data):.2f}")
+print(f"Variance: {statistics.variance(data):.2f}")`,
+
+            error: `# Error handling example
+def safe_divide(a, b):
+    try:
+        result = a / b
+        return f"{a} / {b} = {result}"
+    except ZeroDivisionError:
+        return "Error: Cannot divide by zero!"
+    except Exception as e:
+        return f"Error: {str(e)}"
+
+print(safe_divide(10, 2))
+print(safe_divide(10, 0))
+print(safe_divide(10, "2"))
+
+# Try-except-finally
+try:
+    numbers = [1, 2, 3]
+    print(f"Valid index: {numbers[1]}")
+    print(f"Invalid index: {numbers[10]}")
+except IndexError as e:
+    print(f"Index error caught: {e}")
+finally:
+    print("Cleanup complete")`,
+
+            timeout: `# Long running code (will timeout)
+# This demonstrates the timeout protection
+print("Starting long computation...")
+total = 0
+for i in range(10000000):
+    total += i
+    if i % 1000000 == 0:
+        print(f"Progress: {i}")
+print(f"Final total: {total}")`
+        };
+
+        function loadExample(exampleName) {
+            if (examples[exampleName] && pyodideUI) {
+                pyodideUI.setCode(examples[exampleName]);
+                
+                // Scroll to editor
+                document.getElementById('pyodide-container').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', initPyodide);
+    </script>
+</body>
+</html>

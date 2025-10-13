@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build artifacts
+dist/
+build/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+# Sensitive files with API keys
+lambda-*.json
+add-permission.json
+lambda-permission.json
+lambda-env*.json
+
+# Uploads
+uploads/
+
+# Test files
+test-panel-toggles.html
+test-panel-toggle-buttons.js
+test-visual-demo.html

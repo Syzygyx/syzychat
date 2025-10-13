@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SyzyChat - iOS Input Field Fix Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        h2 {
+            color: #555;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .info-box {
+            background: #e8f4fd;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .test-section {
+            background: #fff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .test-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        
+        .test-label {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .test-value {
+            font-family: 'Courier New', monospace;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .button {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            margin: 10px 10px 10px 0;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        
+        .button:hover {
+            background: #5568d3;
+        }
+        
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .warning {
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            h2 {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 iOS Input Field Fix Test</h1>
+        
+        <div class="info-box">
+            <h3>What Was Fixed</h3>
+            <p>The input field in the SyzyChat widget was being cut off halfway through the green send button on iOS devices due to the address bar overlay. This test page verifies the fix.</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>Browser Detection</h3>
+            <div class="test-item">
+                <span class="test-label">User Agent:</span>
+                <span class="test-value" id="user-agent">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">Is iOS Device:</span>
+                <span class="test-value" id="is-ios">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">Screen Size:</span>
+                <span class="test-value" id="screen-size">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">Visual Viewport Support:</span>
+                <span class="test-value" id="viewport-support">Loading...</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">Safe Area Insets:</span>
+                <span class="test-value" id="safe-area">Loading...</span>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Applied CSS Fixes</h3>
+            <div class="test-item">
+                <span class="test-label">Base Input Padding-Bottom:</span>
+                <span class="test-value">calc(16px + env(safe-area-inset-bottom, 0px))</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">iOS Input Padding-Bottom:</span>
+                <span class="test-value success">calc(24px + env(safe-area-inset-bottom, 0px))</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">Panel Bottom Position (768px):</span>
+                <span class="test-value success">calc(85px + env(safe-area-inset-bottom, 0px))</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">Panel Bottom Position (480px):</span>
+                <span class="test-value success">calc(82px + env(safe-area-inset-bottom, 0px))</span>
+            </div>
+            <div class="test-item">
+                <span class="test-label">iOS Detection Method:</span>
+                <span class="test-value">@supports (-webkit-touch-callout: none)</span>
+            </div>
+        </div>
+        
+        <h2>Widget Test</h2>
+        <p>Click the button below to open the widget and test the input field positioning:</p>
+        <button class="button" onclick="SyzyChatWidget.open()">Open SyzyChat Widget</button>
+        <button class="button" onclick="SyzyChatWidget.close()">Close Widget</button>
+        
+        <h2>Testing Instructions</h2>
+        <div class="test-section">
+            <ol style="margin-left: 20px; line-height: 2;">
+                <li>Open the SyzyChat widget using the button above</li>
+                <li>Tap on the input field to bring up the keyboard</li>
+                <li>Verify that:
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>The input field is <strong>fully visible</strong></li>
+                        <li>The green send button is <strong>not cut off</strong></li>
+                        <li>There is adequate spacing between the input and bottom of screen</li>
+                        <li>The keyboard doesn't hide the input field</li>
+                    </ul>
+                </li>
+                <li>Try rotating the device (portrait/landscape)</li>
+                <li>Test scrolling in the chat messages</li>
+            </ol>
+        </div>
+        
+        <h2>Expected Results</h2>
+        <div class="info-box">
+            <p><strong>✅ Success Criteria:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>Input field is positioned <strong>8px higher</strong> than before</li>
+                <li>Green send button is <strong>completely visible</strong></li>
+                <li>No overlap with iOS address bar or safe area</li>
+                <li>Comfortable typing experience on iPhone/iPad</li>
+            </ul>
+        </div>
+        
+        <h2>Sample Content</h2>
+        <p>This is sample content to give you something to talk about with the chat widget. You can highlight this text and ask questions about it!</p>
+        
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    </div>
+    
+    <script>
+        // Display browser information
+        function updateBrowserInfo() {
+            // User agent
+            const ua = navigator.userAgent;
+            document.getElementById('user-agent').textContent = ua.length > 50 ? ua.substring(0, 50) + '...' : ua;
+            
+            // iOS detection
+            const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+            const iosElement = document.getElementById('is-ios');
+            iosElement.textContent = isIOS ? 'YES ✅' : 'NO';
+            iosElement.className = isIOS ? 'test-value success' : 'test-value';
+            
+            // Screen size
+            document.getElementById('screen-size').textContent = `${window.innerWidth}×${window.innerHeight}px`;
+            
+            // Visual viewport support
+            const vpSupported = !!window.visualViewport;
+            const vpElement = document.getElementById('viewport-support');
+            vpElement.textContent = vpSupported ? 'YES ✅' : 'NO ❌';
+            vpElement.className = vpSupported ? 'test-value success' : 'test-value warning';
+            
+            // Safe area insets
+            const style = getComputedStyle(document.documentElement);
+            const safeAreaBottom = style.getPropertyValue('padding-bottom');
+            document.getElementById('safe-area').textContent = safeAreaBottom || 'Not detected';
+        }
+        
+        // Update info on load and resize
+        window.addEventListener('load', updateBrowserInfo);
+        window.addEventListener('resize', updateBrowserInfo);
+        
+        // Log viewport changes
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                console.log('Visual viewport resize:', {
+                    height: window.visualViewport.height,
+                    width: window.visualViewport.width,
+                    offsetTop: window.visualViewport.offsetTop,
+                    offsetLeft: window.visualViewport.offsetLeft
+                });
+                updateBrowserInfo();
+            });
+        }
+    </script>
+    
+    <!-- Load SyzyChat Widget -->
+    <script 
+        src="./syzychat-widget.js"
+        data-theme="light"
+        data-position="bottom-right"
+        data-title="iOS Fix Test"
+        data-placeholder="Test the input field..."
+        data-welcome-message="👋 Hi! Tap the input field below to test if it's fully visible on iOS."
+        data-context-aware="true"
+        data-include-page-content="true"
+        data-include-highlighted-text="true">
+    </script>
+</body>
+</html>

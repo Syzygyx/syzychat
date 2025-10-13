@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SyzyChat Widget Example</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .demo-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #4a9eff;
+        }
+        .code {
+            background: #2d2d2d;
+            color: #e0e0e0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .button {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .button:hover {
+            background: #6bb6ff;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .feature-list li:before {
+            content: "✓";
+            color: #4a9eff;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .demo-section {
+                padding: 15px;
+                margin: 20px 0;
+            }
+            
+            .code {
+                padding: 12px;
+                font-size: 12px;
+            }
+            
+            .button {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                border-radius: 6px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 15px;
+            }
+            
+            h2 {
+                font-size: 1.2em;
+            }
+            
+            p, li {
+                font-size: 14px;
+            }
+            
+            .demo-section {
+                padding: 12px;
+                margin: 15px 0;
+            }
+            
+            .code {
+                padding: 10px;
+                font-size: 11px;
+                overflow-x: scroll;
+            }
+            
+            .button {
+                padding: 8px 14px;
+                font-size: 12px;
+                display: block;
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .feature-list li {
+                padding: 6px 0;
+                font-size: 14px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.3em;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            p, li {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 SyzyChat Widget Demo</h1>
+        
+        <p>This page demonstrates the SyzyChat popup widget. Look for the chat button in the bottom-right corner!</p>
+        
+        <div class="demo-section">
+            <h2>Features</h2>
+            <ul class="feature-list">
+                <li>Popup chat interface that doesn't interfere with your site</li>
+                <li>AI-powered responses using OpenRouter</li>
+                <li>Mermaid diagram support for visual content</li>
+                <li>Context awareness - understands page content and highlighted text</li>
+                <li>Dark and light themes</li>
+                <li>Responsive design for mobile and desktop</li>
+                <li>Easy integration with just one script tag</li>
+                <li>Customizable appearance and behavior</li>
+                <li>Conversation history tracking</li>
+            </ul>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Basic Integration</h2>
+            <p>Add the SyzyChat widget to your website with just one line:</p>
+            <div class="code">
+&lt;script src="https://syzygyx.github.io/syzychat/syzychat-widget.js"&gt;&lt;/script&gt;
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Context Awareness</h2>
+            <p>The widget can understand the current page content and highlighted text:</p>
+            <ul>
+                <li><strong>Page Context:</strong> Automatically reads page title, description, and main content</li>
+                <li><strong>Highlighted Text:</strong> Detects when users select text and includes it in context</li>
+                <li><strong>Smart Responses:</strong> AI can answer questions about the current page content</li>
+                <li><strong>Visual Indicators:</strong> Shows when context is active with status indicators</li>
+            </ul>
+            <p><strong>Try this:</strong> Highlight some text on this page, then ask the chat about it!</p>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Advanced Configuration</h2>
+            <p>Customize the widget with data attributes:</p>
+            <div class="code">
+&lt;script 
+    src="https://syzygyx.github.io/syzychat/syzychat-widget.js"
+    data-theme="dark"
+    data-position="bottom-left"
+    data-title="Support Chat"
+    data-placeholder="How can we help you?"
+    data-welcome-message="Welcome! We're here to help."
+    data-backend-url="https://your-backend-url.com"
+    data-context-aware="true"
+    data-include-page-content="true"
+    data-include-highlighted-text="true"
+    data-max-context-length="2000"&gt;
+&lt;/script&gt;
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>JavaScript API</h2>
+            <p>Control the widget programmatically:</p>
+            <div class="code">
+// Initialize with options
+SyzyChatWidget.init({
+    theme: 'dark',
+    position: 'bottom-right',
+    title: 'My Chat',
+    backendUrl: 'https://your-backend-url.com',
+    contextAware: true,
+    includePageContent: true,
+    includeHighlightedText: true,
+    maxContextLength: 2000
+});
+
+// Open/close the chat
+SyzyChatWidget.open();
+SyzyChatWidget.close();
+
+// Send a message programmatically
+SyzyChatWidget.sendMessage('Hello from JavaScript!');
+
+// Context awareness controls
+SyzyChatWidget.setContextAware(true);
+SyzyChatWidget.setIncludePageContent(true);
+SyzyChatWidget.setIncludeHighlightedText(true);
+
+// Get current page context
+const context = SyzyChatWidget.getContext();
+console.log('Page context:', context);
+
+// Update context indicator
+SyzyChatWidget.updateContext();
+
+// Get conversation history
+const history = SyzyChatWidget.getHistory();
+
+// Clear conversation
+SyzyChatWidget.clearHistory();
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Test the Widget</h2>
+            <p>Try these demo actions:</p>
+            <button class="button" onclick="SyzyChatWidget.open()">Open Chat</button>
+            <button class="button" onclick="SyzyChatWidget.close()">Close Chat</button>
+            <button class="button" onclick="SyzyChatWidget.sendMessage('Create a flowchart showing the process of making a sandwich')">Ask for Diagram</button>
+            <button class="button" onclick="SyzyChatWidget.sendMessage('What is this page about?')">Ask About Page</button>
+            <button class="button" onclick="SyzyChatWidget.clearHistory()">Clear History</button>
+            <br><br>
+            <p><strong>Context Awareness Test:</strong></p>
+            <p>1. Highlight some text below, then ask the chat about it</p>
+            <p>2. Ask "What did I highlight?" to see if the widget detected your selection</p>
+            <p>3. Ask "Summarize this page" to test page content understanding</p>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Sample Questions to Try</h2>
+            <ul>
+                <li>"Create a flowchart showing the process of making a cup of coffee"</li>
+                <li>"Draw a sequence diagram for user login"</li>
+                <li>"Make a class diagram for a simple e-commerce system"</li>
+                <li>"Create a Gantt chart for project planning"</li>
+                <li>"What's the weather like today?"</li>
+                <li>"Explain quantum computing in simple terms"</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Load Mermaid for diagram support -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'dark'
+        });
+    </script>
+    
+    <!-- Load SyzyChat Widget -->
+    <script 
+        src="https://syzygyx.github.io/syzychat/syzychat-widget.js"
+        data-theme="dark"
+        data-position="bottom-right"
+        data-title="SyzyChat Demo"
+        data-placeholder="Ask me anything or request a diagram..."
+        data-welcome-message="👋 Hi! I'm SyzyChat. I can help you with questions and create visual diagrams. Try asking me to create a flowchart or explain something!"
+        data-backend-url="https://2lurvblan5n56lvcltmojtzp4a0qvphu.lambda-url.us-east-1.on.aws"
+        data-context-aware="true"
+        data-include-page-content="true"
+        data-include-highlighted-text="true">
+    </script>
+</body>
+</html>

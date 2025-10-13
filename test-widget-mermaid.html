@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Mermaid Test - SyzyChat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+            color: #333;
+        }
+        h1 {
+            color: #4a9eff;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .code-block {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4a9eff;
+            overflow-x: auto;
+            font-family: monospace;
+            white-space: pre;
+        }
+        button {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #3a8edf;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Widget Mermaid Diagram Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Instructions</h2>
+        <p>This page tests Mermaid diagram rendering in the SyzyChat widget. The widget should be visible in the bottom-right corner.</p>
+        <ol>
+            <li>Click the chat button to open the widget</li>
+            <li>Use the buttons below to send test messages with Mermaid diagrams</li>
+            <li>Verify that the diagrams render correctly</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>Quick Tests</h2>
+        <p>Click these buttons to automatically send test messages to the widget:</p>
+        <button onclick="sendFlowchart()">Send Flowchart</button>
+        <button onclick="sendSequence()">Send Sequence Diagram</button>
+        <button onclick="sendClass()">Send Class Diagram</button>
+        <button onclick="sendMultiple()">Send Multiple Diagrams</button>
+        <button onclick="openWidget()">Open Widget</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Example Mermaid Code</h2>
+        <p>Copy and paste these examples into the widget chat:</p>
+        
+        <h3>Flowchart:</h3>
+        <div class="code-block">```mermaid
+graph TD
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Action 1]
+    B -->|No| D[Action 2]
+    C --> E[End]
+    D --> E
+```</div>
+        
+        <h3>Sequence Diagram:</h3>
+        <div class="code-block">```mermaid
+sequenceDiagram
+    User->>App: Request
+    App->>Server: API Call
+    Server-->>App: Response
+    App-->>User: Display
+```</div>
+        
+        <h3>Class Diagram:</h3>
+        <div class="code-block">```mermaid
+classDiagram
+    class User {
+        +String name
+        +login()
+    }
+    class Admin {
+        +deleteUser()
+    }
+    User <|-- Admin
+```</div>
+    </div>
+
+    <!-- Load Mermaid for diagram support -->
+    <script src="libs/mermaid.min.js"></script>
+    <script>
+        if (typeof mermaid !== 'undefined') {
+            mermaid.initialize({ 
+                startOnLoad: false,
+                theme: 'default'
+            });
+        }
+    </script>
+    
+    <!-- Load SyzyChat Widget -->
+    <script src="syzychat-widget.js"></script>
+    <script>
+        // Initialize widget
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof SyzyChatWidget !== 'undefined') {
+                SyzyChatWidget.init({
+                    theme: 'dark',
+                    position: 'bottom-right',
+                    title: 'Mermaid Test',
+                    placeholder: 'Try sending a Mermaid diagram...',
+                    welcomeMessage: '👋 Send me a message with a Mermaid diagram to test rendering!',
+                    showWelcomeMessage: true,
+                    contextAware: false
+                });
+            }
+        });
+        
+        // Helper functions to send test messages
+        function openWidget() {
+            if (typeof SyzyChatWidget !== 'undefined') {
+                SyzyChatWidget.open();
+            }
+        }
+        
+        function sendFlowchart() {
+            if (typeof SyzyChatWidget !== 'undefined') {
+                SyzyChatWidget.open();
+                setTimeout(() => {
+                    const message = `Here's a flowchart:
+
+\`\`\`mermaid
+graph TD
+    A[Start] --> B{Decision}
+    B -->|Yes| C[Action 1]
+    B -->|No| D[Action 2]
+    C --> E[End]
+    D --> E
+\`\`\`
+
+This shows a decision flow.`;
+                    
+                    // Simulate adding the message
+                    const input = document.getElementById('syzychat-input');
+                    if (input) {
+                        input.value = message;
+                        const event = new KeyboardEvent('keydown', {
+                            key: 'Enter',
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        input.dispatchEvent(event);
+                    }
+                }, 500);
+            }
+        }
+        
+        function sendSequence() {
+            if (typeof SyzyChatWidget !== 'undefined') {
+                SyzyChatWidget.open();
+                setTimeout(() => {
+                    const message = `Sequence diagram example:
+
+\`\`\`mermaid
+sequenceDiagram
+    User->>App: Click Button
+    App->>Server: API Request
+    Server-->>App: JSON Response
+    App-->>User: Update UI
+\`\`\`
+
+This shows communication flow.`;
+                    
+                    const input = document.getElementById('syzychat-input');
+                    if (input) {
+                        input.value = message;
+                        const event = new KeyboardEvent('keydown', {
+                            key: 'Enter',
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        input.dispatchEvent(event);
+                    }
+                }, 500);
+            }
+        }
+        
+        function sendClass() {
+            if (typeof SyzyChatWidget !== 'undefined') {
+                SyzyChatWidget.open();
+                setTimeout(() => {
+                    const message = `Class diagram:
+
+\`\`\`mermaid
+classDiagram
+    class Animal {
+        +String name
+        +makeSound()
+    }
+    class Dog {
+        +bark()
+    }
+    Animal <|-- Dog
+\`\`\`
+
+Object-oriented design.`;
+                    
+                    const input = document.getElementById('syzychat-input');
+                    if (input) {
+                        input.value = message;
+                        const event = new KeyboardEvent('keydown', {
+                            key: 'Enter',
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        input.dispatchEvent(event);
+                    }
+                }, 500);
+            }
+        }
+        
+        function sendMultiple() {
+            if (typeof SyzyChatWidget !== 'undefined') {
+                SyzyChatWidget.open();
+                setTimeout(() => {
+                    const message = `Multiple diagrams:
+
+\`\`\`mermaid
+graph LR
+    A --> B
+    B --> C
+\`\`\`
+
+And another:
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Active
+    Active --> [*]
+\`\`\`
+
+Two in one message!`;
+                    
+                    const input = document.getElementById('syzychat-input');
+                    if (input) {
+                        input.value = message;
+                        const event = new KeyboardEvent('keydown', {
+                            key: 'Enter',
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        input.dispatchEvent(event);
+                    }
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>

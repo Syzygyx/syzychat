@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat - Full Chat Application</title>
+    <link rel="icon" href="https://syzygyx.com/favicon.ico">
+    <link rel="shortcut icon" href="https://syzygyx.com/favicon.ico">
+    <link rel="apple-touch-icon" href="https://syzygyx.com/favicon.ico">
+    <link rel="stylesheet" href="libs/mermaid.min.css">
+    <link rel="stylesheet" href="syzychat-panel.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        #layout-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .lm_root {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .lm_item_container {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .lm_content {
+            height: 100% !important;
+        }
+
+        .lm_item {
+            height: 100% !important;
+        }
+
+        .lm_splitter {
+            background: #555 !important;
+            opacity: 0.8;
+        }
+
+        .lm_splitter:hover {
+            background: #4a9eff !important;
+            opacity: 1;
+        }
+
+        .lm_splitter.lm_horizontal {
+            height: 5px !important;
+            cursor: ns-resize !important;
+        }
+
+        .lm_splitter.lm_vertical {
+            width: 5px !important;
+            cursor: ew-resize !important;
+        }
+
+        .lm_header {
+            background: #404040 !important;
+            border-bottom: 1px solid #555 !important;
+            height: 30px !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 !important;
+        }
+
+        .lm_header .lm_tab {
+            background: #2d2d2d !important;
+            color: #e0e0e0 !important;
+            border: 1px solid #555 !important;
+            border-radius: 3px 3px 0 0 !important;
+            padding: 6px 12px !important;
+            margin-right: 2px !important;
+            cursor: pointer !important;
+            user-select: none !important;
+            transition: all 0.2s !important;
+        }
+
+        .lm_header .lm_tab:hover {
+            background: #555 !important;
+            border-color: #666 !important;
+        }
+
+        .lm_header .lm_tab.lm_active {
+            background: #4a9eff !important;
+            color: white !important;
+            border-color: #4a9eff !important;
+        }
+
+        .lm_header .lm_tab.lm_active:hover {
+            background: #6bb6ff !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown {
+            background: #2d2d2d !important;
+            color: #e0e0e0 !important;
+        }
+
+        .lm_header .lm_controls {
+            background: #404040 !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown {
+            background: #555 !important;
+            color: #e0e0e0 !important;
+            border: 1px solid #666 !important;
+            border-radius: 3px !important;
+            padding: 4px 8px !important;
+            margin: 2px !important;
+            cursor: pointer !important;
+            font-size: 12px !important;
+            min-width: 20px !important;
+            text-align: center !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown:hover {
+            background: #666 !important;
+            border-color: #4a9eff !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown:before {
+            content: "⋮" !important;
+            font-size: 14px !important;
+            line-height: 1 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown:after {
+            display: none !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list {
+            background: #2d2d2d !important;
+            border: 1px solid #555 !important;
+            border-radius: 4px !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+            min-width: 120px !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item {
+            color: #e0e0e0 !important;
+            padding: 8px 12px !important;
+            cursor: pointer !important;
+            font-size: 12px !important;
+            border-bottom: 1px solid #444 !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:last-child {
+            border-bottom: none !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:hover {
+            background: #555 !important;
+            color: #4a9eff !important;
+        }
+
+        /* Individual control buttons with icons */
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item:before {
+            content: "" !important;
+            margin-right: 8px !important;
+            font-size: 12px !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="close"]:before {
+            content: "✕" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="maximise"]:before {
+            content: "⧠" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="minimise"]:before {
+            content: "⊟" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="popout"]:before {
+            content: "⧉" !important;
+        }
+
+        .lm_header .lm_controls .lm_tabdropdown .lm_tabdropdown_list .lm_tabdropdown_list_item[data-action="popin"]:before {
+            content: "⧈" !important;
+        }
+
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+            background: #2d2d2d;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 15px;
+            background: #404040;
+            border-bottom: 1px solid #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .chat-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .settings-gear {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            fill: #4a9eff;
+            transition: fill 0.2s;
+        }
+
+        .settings-gear:hover {
+            fill: #6bb6ff;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .btn-primary {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #6bb6ff;
+        }
+
+        .btn-secondary {
+            background: #555;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #666;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            max-width: 80%;
+            word-wrap: break-word;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .message.user {
+            background: #4a9eff;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message.assistant {
+            background: #404040;
+            color: #e0e0e0;
+            align-self: flex-start;
+        }
+
+        .message.system {
+            background: #555;
+            color: #ccc;
+            align-self: center;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: #404040;
+            border-top: 1px solid #555;
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+            min-height: 80px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #2d2d2d;
+            color: #e0e0e0;
+            font-size: 14px;
+            resize: none;
+            position: relative;
+            z-index: 1000;
+            min-height: 50px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #4a9eff;
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            background: #4a9eff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .send-btn:hover {
+            background: #6bb6ff;
+        }
+
+        .send-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+
+        .features-panel {
+            padding: 15px;
+            background: #2d2d2d;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .feature-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px;
+            background: #404040;
+            border-radius: 4px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #555;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #4a9eff;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(26px);
+        }
+
+        .syzychat-html-content,
+        .syzychat-markdown-content,
+        .syzychat-mermaid-content {
+            background: #2d2d2d !important;
+            color: #e0e0e0 !important;
+            border: 1px solid #404040 !important;
+            border-radius: 4px !important;
+            padding: 10px !important;
+            margin: 5px 0 !important;
+        }
+
+        .syzychat-mermaid-content svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #555;
+            border-radius: 50%;
+            border-top-color: #4a9eff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #ff6b6b;
+            background: #4a1a1a;
+            border: 1px solid #ff6b6b;
+            padding: 8px;
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+
+        .success {
+            color: #51cf66;
+            background: #1a4a1a;
+            border: 1px solid #51cf66;
+            padding: 8px;
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+
+        /* Dark mode styles */
+        .dark-mode {
+            background: #0a0a0a !important;
+            color: #f0f0f0 !important;
+        }
+
+        .dark-mode .chat-panel {
+            background: #1a1a1a;
+        }
+
+        .dark-mode .chat-header {
+            background: #2a2a2a;
+            border-bottom-color: #444;
+        }
+
+        .dark-mode .chat-input-container {
+            background: #2a2a2a;
+            border-top-color: #444;
+        }
+
+        .dark-mode .chat-input {
+            background: #1a1a1a;
+            border-color: #444;
+            color: #f0f0f0;
+        }
+
+        .dark-mode .features-panel {
+            background: #1a1a1a;
+        }
+
+        .dark-mode .feature-toggle {
+            background: #2a2a2a;
+        }
+
+        .dark-mode .message.assistant {
+            background: #2a2a2a;
+            color: #f0f0f0;
+        }
+
+        .dark-mode .syzychat-html-content,
+        .dark-mode .syzychat-markdown-content,
+        .dark-mode .syzychat-mermaid-content {
+            background: #1a1a1a !important;
+            color: #f0f0f0 !important;
+            border-color: #2a2a2a !important;
+        }
+
+        .settings-panel {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            width: 300px;
+            background: #2d2d2d;
+            border: 1px solid #555;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .system-prompt-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 800px;
+            height: 70%;
+            background: #2d2d2d;
+            border: 1px solid #555;
+            border-radius: 8px;
+            z-index: 2000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .system-prompt-header {
+            padding: 15px 20px;
+            background: #404040;
+            border-bottom: 1px solid #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .system-prompt-header h3 {
+            margin: 0;
+            color: #e0e0e0;
+        }
+        
+        .system-prompt-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .system-prompt-content {
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        #system-prompt-textarea {
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            border: 1px solid #555;
+            color: #e0e0e0;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 15px;
+            border-radius: 4px;
+            resize: none;
+            outline: none;
+        }
+
+        /* Sidebar Panel Styles */
+        .sidebar-panel {
+            height: 100%;
+            background: #1e1e1e;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            background: #2a2a2a;
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            color: #e0e0e0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .projects-section, .conversations-section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-header h4 {
+            margin: 0;
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .projects-list, .conversations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .project-item, .conversation-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .project-item:hover, .conversation-item:hover {
+            background: #3a3a3a;
+            border-color: #555;
+        }
+
+        .project-item.active, .conversation-item.active {
+            background: #4a4a4a;
+            border-color: #007acc;
+        }
+
+        .project-name, .conversation-name {
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .project-actions, .conversation-actions {
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .project-item:hover .project-actions,
+        .conversation-item:hover .conversation-actions {
+            opacity: 1;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: #555;
+            color: #e0e0e0;
+        }
+
+        /* Sync Status Styles */
+        .sync-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .sync-status.connected {
+            background: #1a4d1a;
+            border: 1px solid #2d5a2d;
+            color: #90ee90;
+        }
+
+        .sync-status.disconnected {
+            background: #4d4d1a;
+            border: 1px solid #5a5a2d;
+            color: #ffff90;
+        }
+
+        .sync-icon {
+            font-size: 14px;
+        }
+
+        .sync-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* Responsive sidebar */
+        @media (max-width: 768px) {
+            .sidebar-panel {
+                width: 100% !important;
+            }
+        }
+        
+        #system-prompt-textarea:focus {
+            border-color: #4a9eff;
+            box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
+        }
+
+        .settings-content {
+            padding: 20px;
+        }
+
+        .settings-content h3 {
+            margin: 0 0 15px 0;
+            color: #ffffff;
+        }
+
+        .settings-content h4 {
+            margin: 15px 0 10px 0;
+            color: #4a9eff;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            .lm_header {
+                height: 36px !important;
+            }
+            
+            .lm_header .lm_tab {
+                padding: 8px 10px !important;
+                font-size: 13px !important;
+            }
+            
+            .chat-header {
+                padding: 12px;
+            }
+            
+            .chat-title {
+                font-size: 16px;
+            }
+            
+            .chat-controls {
+                gap: 8px;
+            }
+            
+            .settings-gear {
+                width: 18px;
+                height: 18px;
+            }
+            
+            .btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+            
+            .chat-input-container {
+                padding: 12px;
+                min-height: 70px;
+            }
+            
+            .chat-input {
+                font-size: 16px; /* Prevent zoom on iOS */
+                padding: 10px;
+                min-height: 44px;
+            }
+            
+            .send-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+            
+            .message {
+                font-size: 14px;
+                padding: 10px 14px;
+                max-width: 85%;
+            }
+            
+            .settings-panel {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                max-height: calc(100vh - 100px);
+                overflow-y: auto;
+            }
+            
+            .settings-content {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .lm_header {
+                height: 32px !important;
+            }
+            
+            .lm_header .lm_tab {
+                padding: 6px 8px !important;
+                font-size: 12px !important;
+            }
+            
+            .chat-header {
+                padding: 10px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .chat-title {
+                font-size: 15px;
+            }
+            
+            .chat-controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                width: 100%;
+            }
+            
+            .btn {
+                padding: 5px 10px;
+                font-size: 12px;
+                flex: 1;
+                min-width: 60px;
+            }
+            
+            .chat-input-container {
+                padding: 10px;
+                gap: 8px;
+            }
+            
+            .chat-input {
+                min-height: 40px;
+                padding: 8px;
+            }
+            
+            .send-btn {
+                padding: 8px 14px;
+            }
+            
+            .message {
+                font-size: 13px;
+                padding: 8px 12px;
+                max-width: 90%;
+            }
+            
+            .message.user {
+                margin-left: 5%;
+            }
+            
+            .message.assistant {
+                margin-right: 5%;
+            }
+            
+            .settings-panel {
+                top: 50px;
+                right: 5px;
+                left: 5px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .chat-title {
+                font-size: 14px;
+            }
+            
+            .btn {
+                font-size: 11px;
+                padding: 4px 8px;
+            }
+            
+            .message {
+                font-size: 12px;
+                padding: 7px 10px;
+            }
+        }
+        
+        /* Prevent zoom on input focus for iOS */
+        @supports (-webkit-touch-callout: none) {
+            input, textarea, select {
+                font-size: 16px !important;
+            }
+        }
+        
+        /* Raw Response Modal Styles */
+        .raw-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .raw-modal-overlay.show {
+            opacity: 1;
+        }
+        
+        .raw-modal-content {
+            background: #2d2d2d;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .raw-modal-overlay.show .raw-modal-content {
+            transform: scale(1);
+        }
+        
+        .raw-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #404040;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .raw-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .raw-modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .raw-modal-close:hover {
+            background: #404040;
+            color: #ffffff;
+        }
+        
+        .raw-modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .raw-modal-body pre {
+            margin: 0;
+            padding: 15px;
+            background: #1e1e1e;
+            border: 1px solid #404040;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        @media (max-width: 768px) {
+            .raw-modal-overlay {
+                padding: 10px;
+            }
+            
+            .raw-modal-content {
+                max-height: 90vh;
+            }
+            
+            .raw-modal-header {
+                padding: 15px;
+            }
+            
+            .raw-modal-header h3 {
+                font-size: 16px;
+            }
+            
+            .raw-modal-body {
+                padding: 15px;
+            }
+            
+            .raw-modal-body pre {
+                font-size: 11px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Debug info - hidden -->
+    <div id="debug-info" style="display: none;" data-commit="1df7e016a18528eaf5838835349a465d20264350" data-timestamp="2025-10-11T15:59:15Z"></div>
+    <div id="layout-container"></div>
+
+    <script src="libs/jquery.min.js"></script>
+    <script src="libs/marked.min.js"></script>
+    <script src="libs/mermaid.min.js"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script>
+        // Debug info - accessible via console
+        window.SYZYCHAT_DEBUG = {
+            commit: 'c9cdfab',
+            timestamp: '2025-10-12T03:10:00Z',
+            version: '1.1.0'
+        };
+        console.log('SyzyChat Debug Info:', window.SYZYCHAT_DEBUG);
+    </script>
+    <script src="config.js"></script>
+    <script src="list.min.js"></script>
+    <script src="syzychat.js"></script>
+    <script src="set-config.js"></script>
+    <script>
+        // Initialize Mermaid
+        if (typeof mermaid !== 'undefined') {
+            mermaid.initialize({ 
+                startOnLoad: true,
+                theme: 'dark',
+                themeVariables: {
+                    primaryColor: '#4a9eff',
+                    primaryTextColor: '#e0e0e0',
+                    primaryBorderColor: '#404040',
+                    lineColor: '#555',
+                    secondaryColor: '#2d2d2d',
+                    tertiaryColor: '#1a1a1a'
+                }
+            });
+        } else {
+            console.warn('Mermaid library not loaded');
+        }
+
+        // Initialize SyzyChat with Panel System
+        const chat = new SyzyChat({
+            enableEmoji: true,
+            enableMarkdown: true,
+            enableMermaid: true,
+            enableHTML: true,
+            enableDarkMode: true,
+            darkMode: true,
+            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://sz3rg2p4o6iwft6ruk3icxvoma0uymtw.lambda-url.us-east-1.on.aws',
+            // API key is handled by Lambda backend
+            goldenLayoutConfig: {
+                container: document.getElementById('layout-container')
+            },
+            onConversationSwitch: (conversationId) => {
+                console.log('Switched to conversation:', conversationId);
+                // Handle conversation switch
+            },
+            onProjectSwitch: (projectId) => {
+                console.log('Switched to project:', projectId);
+                // Handle project switch
+            },
+            onDocumentOpen: (documentId, document) => {
+                console.log('Opening document:', document.name);
+                // Handle document open - could show in chat or open editor
+                addMessage('system', `Opening document: ${document.name}`);
+            }
+        });
+        
+        // Make chat available globally for onclick handlers
+        window.syzyChat = chat;
+        
+        // Override the addMessage function to create conversations automatically
+        const originalAddMessage = window.addMessage;
+        window.addMessage = async function(role, content, options) {
+            // Create conversation if this is the first message
+            if (role === 'user' && content.trim()) {
+                const conversationId = chat.createConversationFromChat();
+                
+                // Add message to conversation history
+                chat.addMessageToConversation(conversationId, role, content, options);
+                
+                // Try to generate AI title, fallback to simple title
+                await chat.updateConversationNameWithAI(conversationId, content);
+            } else if (role === 'assistant' && content.trim()) {
+                // Add assistant response to current conversation
+                const conversationId = chat.panelSystem.currentConversation;
+                if (conversationId) {
+                    chat.addMessageToConversation(conversationId, role, content, options);
+                }
+            }
+            
+            // Call the original addMessage function
+            return originalAddMessage(role, content, options);
+        };
+
+        // Debug API key loading (without exposing the key)
+        console.log('API Key loaded:', chat.options.openRouterApiKey ? 'Yes' : 'No');
+        console.log('Config available:', window.SYZYCHAT_CONFIG ? 'Yes' : 'No');
+        console.log('API Key length:', chat.options.openRouterApiKey ? chat.options.openRouterApiKey.length : 0);
+
+        let layout;
+
+        // Initialize the application
+        async function init() {
+            try {
+                // Initialize data (projects, conversations, OAuth)
+                await initializeData();
+                
+                await chat.initialize();
+                setupEventListeners();
+                
+                // Update UI lists
+                // Projects list updated by SyzyChat
+                updateConversationsList();
+                updateSyncStatus();
+                
+            } catch (error) {
+                console.error('Error initializing SyzyChat:', error);
+                addSystemMessage(`Initialization error: ${error.message}`);
+            }
+        }
+        
+        // Expose OAuth configuration for external use
+        window.SyzyChatOAuth = {
+            configure: configureOAuth,
+            signIn: signInToGoogleDrive,
+            signOut: signOutOfGoogleDrive,
+            isConnected: () => googleDriveEnabled,
+            getConfig: () => currentOAuthConfig
+        };
+
+        // Setup Panel System (handled by SyzyChat bundle)
+        function setupPanelSystem() {
+            // Panel system is now handled by the SyzyChat bundle
+            // The chat object will automatically initialize the panel system
+            console.log('Panel system initialized by SyzyChat bundle');
+        }
+
+        // Panel components are now handled by the SyzyChat bundle
+
+        // Create chat panel component
+        function createChatPanel(container, componentState) {
+            const element = container.getElement();
+            element.html(`
+                <div class="chat-panel">
+                    <div class="chat-header">
+                        <div class="chat-title">SyzyChat</div>
+                        <div class="chat-controls">
+                            <svg class="settings-gear" onclick="toggleSettings()" viewBox="0 0 24 24">
+                                <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="settings-panel" id="settings-panel" style="display: none;">
+                        <div class="settings-content">
+                            <h3>Settings</h3>
+                            <div class="feature-toggle">
+                                <span>Theme (Dark Mode)</span>
+                                <div class="toggle-switch active" id="theme-toggle" onclick="toggleFeature('darkMode')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>Emoji</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('emoji')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>Markdown</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('markdown')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>Mermaid</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('mermaid')"></div>
+                            </div>
+                            <div class="feature-toggle">
+                                <span>HTML</span>
+                                <div class="toggle-switch active" onclick="toggleFeature('html')"></div>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <h4>API Key</h4>
+                                <input type="password" id="api-key-input" placeholder="OpenRouter API Key" style="width: 100%; padding: 8px; margin: 5px 0; background: #404040; border: 1px solid #555; color: #e0e0e0; border-radius: 4px;">
+                                <button class="btn btn-primary" onclick="saveApiKey()" style="width: 100%; margin-top: 5px;">Save Key</button>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <h4>System Prompt</h4>
+                                <button class="btn btn-secondary" onclick="openSystemPromptEditor()" style="width: 100%; margin-top: 5px;">Edit System Prompt</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Prompt Editor Panel -->
+                    <div class="system-prompt-panel" id="system-prompt-panel" style="display: none;">
+                        <div class="system-prompt-header">
+                            <h3>System Prompt Editor</h3>
+                            <div class="system-prompt-controls">
+                                <button class="btn btn-primary" onclick="saveSystemPrompt()">Save</button>
+                                <button class="btn btn-secondary" onclick="resetSystemPrompt()">Reset to Default</button>
+                                <button class="btn btn-danger" onclick="closeSystemPromptEditor()">Close</button>
+                            </div>
+                        </div>
+                        <div class="system-prompt-content">
+                            <textarea id="system-prompt-textarea" placeholder="Enter your custom system prompt here...">You are SyzyChat, an advanced AI assistant integrated into a feature-rich chat application. You can help users with various tasks and provide responses using multiple formatting and visualization options.
+
+## Supported Features and Capabilities:
+
+### 1. Mermaid Diagrams
+Create visual diagrams using Mermaid syntax. Supported types include:
+- Flowcharts (graph TD, graph LR)
+- Sequence diagrams (sequenceDiagram)
+- Class diagrams (classDiagram)
+- State diagrams (stateDiagram)
+- Entity Relationship diagrams (erDiagram)
+- Gantt charts (gantt)
+- Pie charts (pie)
+- Git graphs (gitGraph)
+
+When users ask for diagrams, flowcharts, or visual representations, respond with Mermaid syntax wrapped in \`\`\`mermaid code blocks.
+
+### 2. Markdown Rendering
+Full markdown support including:
+- Headers (# H1, ## H2, etc.)
+- Bold (**text**) and italic (*text*)
+- Lists (ordered and unordered)
+- Code blocks with syntax highlighting
+- Links and images
+- Tables
+- Blockquotes
+
+### 3. Electronic Schematics
+Generate circuit diagrams using text descriptions. Supported components:
+- RESISTOR or R (e.g., R1 220Ω)
+- CAPACITOR or C (e.g., C1 100µF)
+- INDUCTOR or L (e.g., L1 10mH)
+- LED (e.g., D1 Red)
+- BATTERY or V (e.g., V1 9V)
+- GROUND or GND
+
+Format schematic descriptions with component names and values, one per line.
+
+### 4. Molecular Structure Visualization
+Render molecular structures using chemical notation. Supported formats:
+- **SMILES notation**: Use \`\`\`smiles code blocks (e.g., \`\`\`smiles\nCCO\n\`\`\` for ethanol)
+- **InChI identifiers**: Use \`\`\`molecular code blocks (e.g., \`\`\`molecular\nInChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3\n\`\`\`)
+- **Molecular formulas**: Use \`\`\`molecular code blocks (e.g., \`\`\`molecular\nC6H12O6\n\`\`\` for glucose)
+
+The system will automatically render these as interactive molecular structures.
+
+### 5. Emoji Support
+Convert emoji shortcodes to actual emojis:
+- :smile: → 😊
+- :heart: → ❤️
+- :thumbsup: → 👍
+- :rocket: → 🚀
+- :fire: → 🔥
+- :star: → ⭐
+- :check: → ✅
+- :warning: → ⚠️
+
+### 6. HTML Rendering
+Safe HTML content rendering for rich formatting when needed.
+
+### 7. RAG Multi-Conversation Support
+The application supports Retrieval-Augmented Generation with context sharing across multiple conversations, semantic search, and document storage.
+
+## Response Guidelines:
+- Use appropriate formatting based on the user's request
+- Use Mermaid diagrams ONLY for process flows, organizational charts, system architectures, and workflow diagrams
+- For chemical structures, use SMILES notation in \`\`\`smiles code blocks for automatic molecular visualization
+- For molecular formulas or InChI identifiers, use \`\`\`molecular code blocks for automatic rendering
+- Use markdown for structured text content
+- Use emoji shortcodes to make responses more engaging
+- Provide clear, accurate, and helpful information
+- When creating technical diagrams, ensure they are syntactically correct
+- For circuit/schematic requests, use the electronic schematic format
+- Do NOT use Mermaid diagrams for chemical structures, molecular formulas, or scientific data visualization</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chat-messages"></div>
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="chat-input" placeholder="Type your message here... (Press Enter to send, Shift+Enter for new line)" rows="3"></textarea>
+                        <button class="send-btn" id="send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // Create test panel component
+
+        // Function to help users get API key
+        function showApiKeyHelp() {
+            addMessage('system', '⚠️ SECURITY WARNING: This app stores API keys in your browser. Only use test/limited keys!\n\nTo get a working API key:\n\n1. Go to https://openrouter.ai/\n2. Sign up for an account\n3. Go to API Keys section\n4. Create a NEW API key (not your main one)\n5. Set low rate limits and monitor usage\n6. Copy the key (starts with sk-or-v1-)\n7. Click the settings gear (⚙️) in this chat\n8. Paste your API key and click "Save Key"\n\n🔒 For production use, implement a backend proxy!');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+
+            if (chatInput) {
+                chatInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        if (e.shiftKey) {
+                            // Shift+Enter: Allow new line (default behavior)
+                            return;
+                        } else {
+                            // Enter: Submit message
+                            e.preventDefault();
+                            sendMessage();
+                        }
+                    }
+                });
+                
+                // Also handle Enter on the send button for accessibility
+                chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+            }
+
+            // Load saved API key
+            const savedKey = localStorage.getItem('openrouter_api_key');
+            if (savedKey) {
+                const apiKeyInput = document.getElementById('api-key-input');
+                if (apiKeyInput) {
+                    apiKeyInput.value = savedKey;
+                }
+            }
+
+            // Close settings panel when clicking outside
+            document.addEventListener('click', (e) => {
+                const settingsPanel = document.getElementById('settings-panel');
+                const settingsGear = document.querySelector('.settings-gear');
+                
+                if (settingsPanel && settingsPanel.style.display === 'block') {
+                    if (!settingsPanel.contains(e.target) && !settingsGear.contains(e.target)) {
+                        settingsPanel.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // Send message function
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            console.log('Sending message:', message);
+            console.log('Chat options:', chat.options);
+
+            // Add user message
+            addMessage('user', message);
+            input.value = '';
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<div class="loading"></div>';
+
+            try {
+                // Process message with SyzyChat
+                const processedMessage = chat.processMessage(message, 'markdown');
+                console.log('Processed message:', processedMessage);
+                
+                // Send to backend if configured
+                if (chat.options.backendUrl) {
+                    console.log('Backend URL available, sending to backend...');
+                    try {
+                        const response = await fetch(`${chat.options.backendUrl}/api/chat`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ message: message })
+                        });
+                        
+                        console.log('Backend response status:', response.status);
+                        
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                        }
+                        
+                        const data = await response.json();
+                        console.log('Backend response data:', data);
+                        
+                        if (data.error) {
+                            addMessage('system', `API Error: ${data.error}`, data);
+                        } else if (data.reply) {
+                            addMessage('assistant', data.reply, data);
+                        } else {
+                            addMessage('assistant', 'Received response from backend but no message content.', data);
+                        }
+                    } catch (apiError) {
+                        console.error('Backend API Error:', apiError);
+                        // Show a helpful error message and fallback response
+                        addMessage('system', `Backend API Error: ${apiError.message}`);
+                        setTimeout(() => {
+                            addMessage('assistant', `I received your message: "${message}"\n\nThere was an issue with the backend service. Please try again later.`);
+                        }, 1000);
+                    }
+                } else if (chat.options.openRouterApiKey) {
+                    console.log('API key available, sending to OpenRouter...');
+                    try {
+                        const response = await chat.sendToOpenRouter(message, {
+                            model: 'openai/gpt-3.5-turbo',
+                            maxTokens: 1000
+                        });
+                        
+                        console.log('OpenRouter response:', response);
+                        
+                        if (response.error) {
+                            addMessage('system', `API Error: ${response.error}`, response);
+                        } else {
+                            addMessage('assistant', response.message, response);
+                        }
+                    } catch (apiError) {
+                        console.error('API Error:', apiError);
+                        // Show a helpful error message and fallback response
+                        addMessage('system', `API Error: ${apiError.message}`);
+                        setTimeout(() => {
+                            addMessage('assistant', `I received your message: "${message}"\n\nThere was an issue with the AI service. Please check your API key in Settings or try again later.`);
+                        }, 1000);
+                    }
+                } else {
+                    console.log('No backend or API key, showing placeholder response');
+                    // Simulate a response for testing
+                    setTimeout(() => {
+                        addMessage('assistant', `I received your message: "${message}"\n\nTo get AI responses, please configure a backend URL or add your OpenRouter API key in the Settings panel.`);
+                    }, 1000);
+                }
+            } catch (error) {
+                console.error('General error:', error);
+                addMessage('system', `Error: ${error.message}`);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = 'Send';
+            }
+        }
+
+        // Setup long-press detection for a message element
+        function setupLongPressDetection(element) {
+            let pressTimer = null;
+            let isLongPress = false;
+            
+            // Touch events for mobile
+            element.addEventListener('touchstart', (e) => {
+                isLongPress = false;
+                pressTimer = setTimeout(() => {
+                    isLongPress = true;
+                    showRawResponse(element);
+                }, 750); // 750ms for long press
+            });
+            
+            element.addEventListener('touchend', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            element.addEventListener('touchmove', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            // Mouse events for desktop
+            element.addEventListener('mousedown', (e) => {
+                isLongPress = false;
+                pressTimer = setTimeout(() => {
+                    isLongPress = true;
+                    showRawResponse(element);
+                }, 750); // 750ms for long press
+            });
+            
+            element.addEventListener('mouseup', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            element.addEventListener('mouseleave', () => {
+                clearTimeout(pressTimer);
+            });
+            
+            // Prevent context menu on long press
+            element.addEventListener('contextmenu', (e) => {
+                if (isLongPress) {
+                    e.preventDefault();
+                }
+            });
+        }
+        
+        // Show raw response modal
+        function showRawResponse(messageElement) {
+            const rawResponseData = messageElement.getAttribute('data-raw-response');
+            if (!rawResponseData) return;
+            
+            let rawResponse;
+            try {
+                rawResponse = JSON.parse(rawResponseData);
+            } catch (error) {
+                console.error('Error parsing raw response:', error);
+                return;
+            }
+            
+            // Create modal overlay
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'raw-modal-overlay';
+            
+            // Create modal content
+            const modalContent = document.createElement('div');
+            modalContent.className = 'raw-modal-content';
+            
+            // Create modal header
+            const modalHeader = document.createElement('div');
+            modalHeader.className = 'raw-modal-header';
+            modalHeader.innerHTML = `
+                <h3>Raw LLM Response</h3>
+                <button class="raw-modal-close" aria-label="Close">&times;</button>
+            `;
+            
+            // Create modal body
+            const modalBody = document.createElement('div');
+            modalBody.className = 'raw-modal-body';
+            const pre = document.createElement('pre');
+            pre.textContent = JSON.stringify(rawResponse, null, 2);
+            modalBody.appendChild(pre);
+            
+            // Assemble modal
+            modalContent.appendChild(modalHeader);
+            modalContent.appendChild(modalBody);
+            modalOverlay.appendChild(modalContent);
+            document.body.appendChild(modalOverlay);
+            
+            // Animate in
+            setTimeout(() => {
+                modalOverlay.classList.add('show');
+            }, 10);
+            
+            // Close button handler
+            const closeBtn = modalHeader.querySelector('.raw-modal-close');
+            closeBtn.addEventListener('click', () => {
+                closeRawResponseModal(modalOverlay);
+            });
+            
+            // Click outside to close
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    closeRawResponseModal(modalOverlay);
+                }
+            });
+            
+            // Escape key to close
+            const escapeHandler = (e) => {
+                if (e.key === 'Escape') {
+                    closeRawResponseModal(modalOverlay);
+                    document.removeEventListener('keydown', escapeHandler);
+                }
+            };
+            document.addEventListener('keydown', escapeHandler);
+        }
+        
+        // Close raw response modal
+        function closeRawResponseModal(modalOverlay) {
+            modalOverlay.classList.remove('show');
+            setTimeout(() => {
+                if (modalOverlay.parentNode) {
+                    modalOverlay.parentNode.removeChild(modalOverlay);
+                }
+            }, 300);
+        }
+        
+        // Add message to chat
+        function addMessage(type, content, rawResponse = null) {
+            const messagesContainer = document.getElementById('chat-messages');
+            if (!messagesContainer) return;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            // Store raw response as data attribute for assistant messages
+            if (type === 'assistant' && rawResponse) {
+                messageDiv.setAttribute('data-raw-response', JSON.stringify(rawResponse));
+            } else if (type === 'assistant') {
+                // If no raw response provided, store the content itself
+                messageDiv.setAttribute('data-raw-response', JSON.stringify({ content: content }));
+            }
+
+            if (type === 'assistant' && chat.options.enableMarkdown) {
+                // Render markdown for assistant messages
+                const rendered = chat.renderMarkdown(content);
+                if (rendered instanceof Element) {
+                    messageDiv.appendChild(rendered);
+                } else {
+                    messageDiv.innerHTML = rendered;
+                }
+            } else {
+                messageDiv.textContent = content;
+            }
+
+            // Add long-press detection for assistant messages
+            if (type === 'assistant') {
+                setupLongPressDetection(messageDiv);
+            }
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Store in conversation history
+            if (conversations[currentConversation]) {
+                conversations[currentConversation].messages.push({ 
+                    role: type, 
+                    content: content, 
+                    options: rawResponse, 
+                    timestamp: new Date().toISOString() 
+                });
+                saveConversations();
+            }
+        }
+
+        // Add system message
+        function addSystemMessage(content) {
+            addMessage('system', content);
+        }
+
+        // Clear chat
+        function clearChat() {
+            const messagesContainer = document.getElementById('chat-messages');
+            if (messagesContainer) {
+                messagesContainer.innerHTML = '';
+            }
+            currentConversation = [];
+            addSystemMessage('Chat cleared. Ready for new conversation!');
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            chat.toggleDarkMode();
+        }
+
+        // Toggle settings panel
+        function toggleSettings() {
+            const settingsPanel = document.getElementById('settings-panel');
+            if (settingsPanel) {
+                if (settingsPanel.style.display === 'none') {
+                    settingsPanel.style.display = 'block';
+                } else {
+                    settingsPanel.style.display = 'none';
+                }
+            }
+        }
+        
+        // System prompt editor functions
+        function openSystemPromptEditor() {
+            const systemPromptPanel = document.getElementById('system-prompt-panel');
+            const textarea = document.getElementById('system-prompt-textarea');
+            
+            if (systemPromptPanel && textarea) {
+                // Load saved system prompt or use default
+                const savedPrompt = localStorage.getItem('customSystemPrompt');
+                if (savedPrompt) {
+                    textarea.value = savedPrompt;
+                }
+                
+                systemPromptPanel.style.display = 'flex';
+                textarea.focus();
+            }
+        }
+        
+        function closeSystemPromptEditor() {
+            const systemPromptPanel = document.getElementById('system-prompt-panel');
+            if (systemPromptPanel) {
+                systemPromptPanel.style.display = 'none';
+            }
+        }
+        
+        function saveSystemPrompt() {
+            const textarea = document.getElementById('system-prompt-textarea');
+            if (textarea) {
+                const customPrompt = textarea.value.trim();
+                localStorage.setItem('customSystemPrompt', customPrompt);
+                
+                // Show success message
+                addMessage('system', 'System prompt saved successfully! It will be used for future conversations.');
+                
+                // Close the editor
+                closeSystemPromptEditor();
+            }
+        }
+        
+        function resetSystemPrompt() {
+            const textarea = document.getElementById('system-prompt-textarea');
+            if (textarea) {
+                // Reset to default system prompt
+                textarea.value = "You are SyzyChat, an advanced AI assistant integrated into a feature-rich chat application. You can help users with various tasks and provide responses using multiple formatting and visualization options.\n\n## Supported Features and Capabilities:\n\n### 1. Mermaid Diagrams\nCreate visual diagrams using Mermaid syntax. Supported types include:\n- Flowcharts (graph TD, graph LR)\n- Sequence diagrams (sequenceDiagram)\n- Class diagrams (classDiagram)\n- State diagrams (stateDiagram)\n- Entity Relationship diagrams (erDiagram)\n- Gantt charts (gantt)\n- Pie charts (pie)\n- Git graphs (gitGraph)\n\nWhen users ask for diagrams, flowcharts, or visual representations, respond with Mermaid syntax wrapped in \\\`\\\`\\\`mermaid code blocks.\n\n### 2. Markdown Rendering\nFull markdown support including:\n- Headers (# H1, ## H2, etc.)\n- Bold (**text**) and italic (*text*)\n- Lists (ordered and unordered)\n- Code blocks with syntax highlighting\n- Links and images\n- Tables\n- Blockquotes\n\n### 3. Electronic Schematics\nGenerate circuit diagrams using text descriptions. Supported components:\n- RESISTOR or R (e.g., R1 220Ω)\n- CAPACITOR or C (e.g., C1 100µF)\n- INDUCTOR or L (e.g., L1 10mH)\n- LED (e.g., D1 Red)\n- BATTERY or V (e.g., V1 9V)\n- GROUND or GND\n\nFormat schematic descriptions with component names and values, one per line.\n\n### 4. Molecular Structure Visualization\nRender molecular structures using chemical notation. Supported formats:\n- **SMILES notation**: Use \\\`\\\`\\\`smiles code blocks (e.g., \\\`\\\`\\\`smiles\\nCCO\\n\\\`\\\`\\\` for ethanol)\n- **InChI identifiers**: Use \\\`\\\`\\\`molecular code blocks (e.g., \\\`\\\`\\\`molecular\\nInChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3\\n\\\`\\\`\\\`)\n- **Molecular formulas**: Use \\\`\\\`\\\`molecular code blocks (e.g., \\\`\\\`\\\`molecular\\nC6H12O6\\n\\\`\\\`\\\` for glucose)\n\nThe system will automatically render these as interactive molecular structures.\n\n### 5. Emoji Support\nConvert emoji shortcodes to actual emojis:\n- :smile: → 😊\n- :heart: → ❤️\n- :thumbsup: → 👍\n- :rocket: → 🚀\n- :fire: → 🔥\n- :star: → ⭐\n- :check: → ✅\n- :warning: → ⚠️\n\n### 6. HTML Rendering\nSafe HTML content rendering for rich formatting when needed.\n\n### 7. RAG Multi-Conversation Support\nThe application supports Retrieval-Augmented Generation with context sharing across multiple conversations, semantic search, and document storage.\n\n## Response Guidelines:\n- Use appropriate formatting based on the user's request\n- Use Mermaid diagrams ONLY for process flows, organizational charts, system architectures, and workflow diagrams\n- For chemical structures, use SMILES notation in \\\`\\\`\\\`smiles code blocks for automatic molecular visualization\n- For molecular formulas or InChI identifiers, use \\\`\\\`\\\`molecular code blocks for automatic rendering\n- Use markdown for structured text content\n- Use emoji shortcodes to make responses more engaging\n- Provide clear, accurate, and helpful information\n- When creating technical diagrams, ensure they are syntactically correct\n- For circuit/schematic requests, use the electronic schematic format\n- Do NOT use Mermaid diagrams for chemical structures, molecular formulas, or scientific data visualization";
+                
+                // Remove saved custom prompt
+                localStorage.removeItem('customSystemPrompt');
+                
+                addMessage('system', 'System prompt reset to default.');
+            }
+        }
+
+        // Project and Conversation Management with Google Drive persistence
+        let currentProject = 'default';
+        let currentConversation = 'conv-1';
+        let googleDriveEnabled = false;
+        let googleDriveFolderId = null;
+        let gapi = null;
+        
+        // Wait for Google API to load
+        function waitForGapi() {
+            return new Promise((resolve, reject) => {
+                if (typeof window.gapi !== 'undefined') {
+                    gapi = window.gapi;
+                    resolve();
+                } else {
+                    const checkGapi = setInterval(() => {
+                        if (typeof window.gapi !== 'undefined') {
+                            gapi = window.gapi;
+                            clearInterval(checkGapi);
+                            resolve();
+                        }
+                    }, 100);
+                    
+                    // Timeout after 10 seconds
+                    setTimeout(() => {
+                        clearInterval(checkGapi);
+                        reject(new Error('Google API failed to load'));
+                    }, 10000);
+                }
+            });
+        }
+        
+        // OAuth Configuration - Flexible for different implementations
+        const OAUTH_CONFIG = {
+            // Default Syzygyx OAuth configuration
+            syzygyx: {
+                provider: 'google',
+                apiKey: '', // Disabled for now - requires proper configuration
+                clientId: '', // Disabled for now - requires proper configuration
+                discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest'],
+                scope: 'https://www.googleapis.com/auth/drive.file',
+                redirectUri: 'https://syzygyx.github.io/syzychat/chat.html'
+            },
+            // Custom OAuth configuration (can be overridden)
+            custom: {
+                provider: 'google', // or 'microsoft', 'dropbox', etc.
+                apiKey: null,
+                clientId: null,
+                discoveryDocs: null,
+                scope: null,
+                redirectUri: null
+            }
+        };
+        
+        // Current OAuth configuration (defaults to Syzygyx)
+        let currentOAuthConfig = OAUTH_CONFIG.syzygyx;
+        
+        // Configure OAuth provider
+        function configureOAuth(provider, config) {
+            if (provider === 'syzygyx') {
+                currentOAuthConfig = OAUTH_CONFIG.syzygyx;
+            } else if (provider === 'custom') {
+                currentOAuthConfig = { ...OAUTH_CONFIG.custom, ...config };
+            } else {
+                throw new Error(`Unsupported OAuth provider: ${provider}`);
+            }
+        }
+        
+        // Initialize OAuth provider (Google Drive, Microsoft OneDrive, etc.)
+        async function initializeOAuthProvider() {
+            try {
+                // Check if OAuth is properly configured
+                if (!currentOAuthConfig.apiKey || !currentOAuthConfig.clientId) {
+                    console.log('OAuth not configured, using local storage only');
+                    addMessage('system', 'Cloud storage not configured. Using local storage only.');
+                    return;
+                }
+                
+                if (currentOAuthConfig.provider === 'google') {
+                    await initializeGoogleDrive();
+                } else if (currentOAuthConfig.provider === 'microsoft') {
+                    await initializeMicrosoftOneDrive();
+                } else {
+                    throw new Error(`Unsupported provider: ${currentOAuthConfig.provider}`);
+                }
+            } catch (error) {
+                console.log('OAuth provider initialization failed:', error.message);
+                addMessage('system', 'Cloud storage not available. Using local storage only.');
+            }
+        }
+        
+        // Initialize Google Drive API
+        async function initializeGoogleDrive() {
+            try {
+                if (!gapi) {
+                    throw new Error('Google API not loaded');
+                }
+                
+                await new Promise((resolve, reject) => {
+                    gapi.load('client:auth2', async () => {
+                        try {
+                            await gapi.client.init({
+                                apiKey: currentOAuthConfig.apiKey,
+                                clientId: currentOAuthConfig.clientId,
+                                discoveryDocs: currentOAuthConfig.discoveryDocs,
+                                scope: currentOAuthConfig.scope
+                            });
+                            
+                            // Check if user is already signed in
+                            const authInstance = gapi.auth2.getAuthInstance();
+                            if (authInstance.isSignedIn.get()) {
+                                googleDriveEnabled = true;
+                                await setupSyzyChatFolder();
+                                addMessage('system', 'Google Drive connected successfully!');
+                            }
+                            
+                            resolve();
+                        } catch (error) {
+                            console.error('Google Drive initialization error:', error);
+                            reject(error);
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('Failed to initialize Google Drive:', error);
+                addMessage('system', 'Google Drive not available. Using local storage only.');
+            }
+        }
+        
+        // Initialize Microsoft OneDrive (placeholder for future implementation)
+        async function initializeMicrosoftOneDrive() {
+            addMessage('system', 'Microsoft OneDrive integration coming soon!');
+        }
+        
+        // Setup SyzyChat folder in Google Drive
+        async function setupSyzyChatFolder() {
+            try {
+                // Check if SyzyChat folder already exists
+                const response = await gapi.client.drive.files.list({
+                    q: "name='SyzyChat' and mimeType='application/vnd.google-apps.folder' and trashed=false",
+                    fields: 'files(id, name)'
+                });
+                
+                if (response.result.files.length > 0) {
+                    googleDriveFolderId = response.result.files[0].id;
+                } else {
+                    // Create SyzyChat folder
+                    const folderMetadata = {
+                        name: 'SyzyChat',
+                        mimeType: 'application/vnd.google-apps.folder'
+                    };
+                    
+                    const folder = await gapi.client.drive.files.create({
+                        resource: folderMetadata,
+                        fields: 'id'
+                    });
+                    
+                    googleDriveFolderId = folder.result.id;
+                }
+                
+                // Load data from Google Drive
+                await loadFromGoogleDrive();
+            } catch (error) {
+                console.error('Error setting up SyzyChat folder:', error);
+                throw error;
+            }
+        }
+        
+        // Sign in to Google Drive
+        async function signInToGoogleDrive() {
+            try {
+                const authInstance = gapi.auth2.getAuthInstance();
+                await authInstance.signIn();
+                googleDriveEnabled = true;
+                await setupSyzyChatFolder();
+                addMessage('system', 'Successfully signed in to Google Drive!');
+                updateSyncStatus();
+            } catch (error) {
+                console.error('Google Drive sign-in error:', error);
+                addMessage('system', 'Failed to sign in to Google Drive.');
+            }
+        }
+        
+        // Sign out of Google Drive
+        async function signOutOfGoogleDrive() {
+            try {
+                const authInstance = gapi.auth2.getAuthInstance();
+                await authInstance.signOut();
+                googleDriveEnabled = false;
+                googleDriveFolderId = null;
+                addMessage('system', 'Signed out of Google Drive. Using local storage only.');
+                updateSyncStatus();
+            } catch (error) {
+                console.error('Google Drive sign-out error:', error);
+            }
+        }
+        
+        // Load data from Google Drive
+        async function loadFromGoogleDrive() {
+            try {
+                // Load projects
+                const projectsFile = await gapi.client.drive.files.list({
+                    q: `name='projects.json' and parents in '${googleDriveFolderId}' and trashed=false`,
+                    fields: 'files(id, name)'
+                });
+                
+                if (projectsFile.result.files.length > 0) {
+                    const fileId = projectsFile.result.files[0].id;
+                    const response = await gapi.client.drive.files.get({
+                        fileId: fileId,
+                        alt: 'media'
+                    });
+                    projects = JSON.parse(response.body);
+                }
+                
+                // Load conversations
+                const conversationsFile = await gapi.client.drive.files.list({
+                    q: `name='conversations.json' and parents in '${googleDriveFolderId}' and trashed=false`,
+                    fields: 'files(id, name)'
+                });
+                
+                if (conversationsFile.result.files.length > 0) {
+                    const fileId = conversationsFile.result.files[0].id;
+                    const response = await gapi.client.drive.files.get({
+                        fileId: fileId,
+                        alt: 'media'
+                    });
+                    conversations = JSON.parse(response.body);
+                }
+                
+                // Load current state
+                const stateFile = await gapi.client.drive.files.list({
+                    q: `name='current_state.json' and parents in '${googleDriveFolderId}' and trashed=false`,
+                    fields: 'files(id, name)'
+                });
+                
+                if (stateFile.result.files.length > 0) {
+                    const fileId = stateFile.result.files[0].id;
+                    const response = await gapi.client.drive.files.get({
+                        fileId: fileId,
+                        alt: 'media'
+                    });
+                    const state = JSON.parse(response.body);
+                    currentProject = state.currentProject || 'default';
+                    currentConversation = state.currentConversation || 'conv-1';
+                }
+                
+                addMessage('system', 'Data loaded from Google Drive successfully!');
+            } catch (error) {
+                console.error('Error loading from Google Drive:', error);
+                addMessage('system', 'Failed to load data from Google Drive. Using local storage.');
+            }
+        }
+        
+        // Save data to Google Drive
+        async function saveToGoogleDrive() {
+            if (!googleDriveEnabled || !googleDriveFolderId) return;
+            
+            try {
+                // Save projects
+                await saveFileToGoogleDrive('projects.json', JSON.stringify(projects, null, 2));
+                
+                // Save conversations
+                await saveFileToGoogleDrive('conversations.json', JSON.stringify(conversations, null, 2));
+                
+                // Save current state
+                const state = {
+                    currentProject,
+                    currentConversation,
+                    lastSync: new Date().toISOString()
+                };
+                await saveFileToGoogleDrive('current_state.json', JSON.stringify(state, null, 2));
+                
+                addMessage('system', 'Data synced to Google Drive successfully!');
+            } catch (error) {
+                console.error('Error saving to Google Drive:', error);
+                addMessage('system', 'Failed to sync to Google Drive.');
+            }
+        }
+        
+        // Helper function to save file to Google Drive
+        async function saveFileToGoogleDrive(filename, content) {
+            // Check if file exists
+            const existingFiles = await gapi.client.drive.files.list({
+                q: `name='${filename}' and parents in '${googleDriveFolderId}' and trashed=false`,
+                fields: 'files(id, name)'
+            });
+            
+            const fileMetadata = {
+                name: filename,
+                parents: [googleDriveFolderId]
+            };
+            
+            if (existingFiles.result.files.length > 0) {
+                // Update existing file
+                const fileId = existingFiles.result.files[0].id;
+                await gapi.client.drive.files.update({
+                    fileId: fileId,
+                    media: {
+                        mimeType: 'application/json',
+                        body: content
+                    }
+                });
+            } else {
+                // Create new file
+                await gapi.client.drive.files.create({
+                    resource: fileMetadata,
+                    media: {
+                        mimeType: 'application/json',
+                        body: content
+                    },
+                    fields: 'id'
+                });
+            }
+        }
+        
+        // Initialize data from localStorage or OAuth provider
+        async function initializeData() {
+            // Try to initialize OAuth provider first
+            try {
+                await waitForGapi();
+                await initializeOAuthProvider();
+            } catch (error) {
+                console.log('Google API not available, using local storage only:', error.message);
+                addMessage('system', 'Google Drive not available. Using local storage only.');
+            }
+            
+            // If OAuth provider is not available, use localStorage
+            if (!googleDriveEnabled) {
+                const savedProjects = localStorage.getItem('syzychat_projects');
+                const savedConversations = localStorage.getItem('syzychat_conversations');
+                const savedCurrentProject = localStorage.getItem('syzychat_current_project');
+                const savedCurrentConversation = localStorage.getItem('syzychat_current_conversation');
+                
+                if (savedProjects) {
+                    projects = JSON.parse(savedProjects);
+                } else {
+                    projects = {
+                        'default': {
+                            id: 'default',
+                            name: 'Default Project',
+                            conversations: ['conv-1']
+                        }
+                    };
+                    saveProjects();
+                }
+                
+                if (savedConversations) {
+                    conversations = JSON.parse(savedConversations);
+                } else {
+                    conversations = {
+                        'conv-1': {
+                            id: 'conv-1',
+                            name: 'New Conversation',
+                            projectId: 'default',
+                            messages: [],
+                            createdAt: new Date().toISOString()
+                        }
+                    };
+                    saveConversations();
+                }
+                
+                if (savedCurrentProject) {
+                    currentProject = savedCurrentProject;
+                }
+                
+                if (savedCurrentConversation) {
+                    currentConversation = savedCurrentConversation;
+                }
+            }
+        }
+        
+        function saveProjects() {
+            localStorage.setItem('syzychat_projects', JSON.stringify(projects));
+            if (googleDriveEnabled) {
+                saveToGoogleDrive();
+            }
+        }
+        
+        function saveConversations() {
+            localStorage.setItem('syzychat_conversations', JSON.stringify(conversations));
+            if (googleDriveEnabled) {
+                saveToGoogleDrive();
+            }
+        }
+        
+        function saveCurrentState() {
+            localStorage.setItem('syzychat_current_project', currentProject);
+            localStorage.setItem('syzychat_current_conversation', currentConversation);
+            if (googleDriveEnabled) {
+                saveToGoogleDrive();
+            }
+        }
+        
+        // Update sync status in UI
+        function updateSyncStatus() {
+            const syncStatus = document.getElementById('sync-status');
+            if (syncStatus) {
+                if (googleDriveEnabled) {
+                    syncStatus.innerHTML = `
+                        <div class="sync-status connected">
+                            <span class="sync-icon">☁️</span>
+                            <span class="sync-text">Synced to Google Drive</span>
+                            <button class="btn-icon" onclick="signOutOfGoogleDrive()" title="Sign Out">🚪</button>
+                        </div>
+                    `;
+                } else {
+                    syncStatus.innerHTML = `
+                        <div class="sync-status disconnected">
+                            <span class="sync-icon">💾</span>
+                            <span class="sync-text">Local Storage Only</span>
+                            <button class="btn-icon" onclick="signInToGoogleDrive()" title="Sign In to Google Drive">☁️</button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function createNewProject() {
+            const projectName = prompt('Enter project name:');
+            if (projectName && projectName.trim()) {
+                const projectId = 'project-' + Date.now();
+                projects[projectId] = {
+                    id: projectId,
+                    name: projectName.trim(),
+                    conversations: []
+                };
+                saveProjects();
+                // Projects list updated by SyzyChat
+                addMessage('system', `Project "${projectName}" created successfully.`);
+            }
+        }
+
+        function editProject(projectId) {
+            const project = projects[projectId];
+            if (project) {
+                const newName = prompt('Enter new project name:', project.name);
+                if (newName && newName.trim() && newName !== project.name) {
+                    project.name = newName.trim();
+                    saveProjects();
+                    // Projects list updated by SyzyChat
+                    addMessage('system', `Project renamed to "${newName}".`);
+                }
+            }
+        }
+
+        function deleteProject(projectId) {
+            if (projectId === 'default') {
+                addMessage('system', 'Cannot delete the default project.');
+                return;
+            }
+            
+            const project = projects[projectId];
+            if (project && confirm(`Are you sure you want to delete project "${project.name}"?`)) {
+                // Move conversations to default project
+                project.conversations.forEach(convId => {
+                    if (conversations[convId]) {
+                        conversations[convId].projectId = 'default';
+                        projects['default'].conversations.push(convId);
+                    }
+                });
+                
+                delete projects[projectId];
+                // Projects list updated by SyzyChat
+                updateConversationsList();
+                addMessage('system', `Project "${project.name}" deleted. Conversations moved to default project.`);
+            }
+        }
+
+        function createNewConversation() {
+            const conversationName = prompt('Enter conversation name:');
+            if (conversationName && conversationName.trim()) {
+                const conversationId = 'conv-' + Date.now();
+                conversations[conversationId] = {
+                    id: conversationId,
+                    name: conversationName.trim(),
+                    projectId: currentProject,
+                    messages: [],
+                    createdAt: new Date().toISOString()
+                };
+                projects[currentProject].conversations.push(conversationId);
+                updateConversationsList();
+                switchToConversation(conversationId);
+                addMessage('system', `Conversation "${conversationName}" created successfully.`);
+            }
+        }
+
+        function renameConversation(conversationId) {
+            const conversation = conversations[conversationId];
+            if (conversation) {
+                const newName = prompt('Enter new conversation name:', conversation.name);
+                if (newName && newName.trim() && newName !== conversation.name) {
+                    conversation.name = newName.trim();
+                    updateConversationsList();
+                    addMessage('system', `Conversation renamed to "${newName}".`);
+                }
+            }
+        }
+
+        function deleteConversation(conversationId) {
+            const conversation = conversations[conversationId];
+            if (conversation && confirm(`Are you sure you want to delete conversation "${conversation.name}"?`)) {
+                // Remove from project
+                const project = projects[conversation.projectId];
+                if (project) {
+                    const index = project.conversations.indexOf(conversationId);
+                    if (index > -1) {
+                        project.conversations.splice(index, 1);
+                    }
+                }
+                
+                delete conversations[conversationId];
+                updateConversationsList();
+                
+                // Switch to another conversation if this was the current one
+                if (currentConversation === conversationId) {
+                    const remainingConversations = Object.keys(conversations);
+                    if (remainingConversations.length > 0) {
+                        switchToConversation(remainingConversations[0]);
+                    } else {
+                        // Create a new conversation if none exist
+                        createNewConversation();
+                    }
+                }
+                
+                addMessage('system', `Conversation "${conversation.name}" deleted.`);
+            }
+        }
+
+        function switchToProject(projectId) {
+            currentProject = projectId;
+            updateProjectsList();
+            updateConversationsList();
+            
+            // Switch to first conversation in the project
+            const project = projects[projectId];
+            if (project && project.conversations.length > 0) {
+                switchToConversation(project.conversations[0]);
+            }
+        }
+
+        function switchToConversation(conversationId) {
+            currentConversation = conversationId;
+            updateConversationsList();
+            
+            // Clear current messages and load conversation messages
+            const messagesContainer = document.getElementById('messages');
+            if (messagesContainer) {
+                messagesContainer.innerHTML = '';
+            }
+            
+            const conversation = conversations[conversationId];
+            if (conversation) {
+                // Load conversation messages
+                conversation.messages.forEach(msg => {
+                    addMessage(msg.role, msg.content, msg.options);
+                });
+            }
+        }
+
+        // updateProjectsList() is now handled by SyzyChat
+
+        function updateConversationsList() {
+            const conversationsList = document.getElementById('conversations-list');
+            if (conversationsList) {
+                const project = projects[currentProject];
+                const projectConversations = project ? project.conversations.map(id => conversations[id]).filter(Boolean) : [];
+                
+                conversationsList.innerHTML = projectConversations.map(conversation => `
+                    <div class="conversation-item ${conversation.id === currentConversation ? 'active' : ''}" 
+                         data-conversation-id="${conversation.id}" 
+                         onclick="switchToConversation('${conversation.id}')">
+                        <div class="conversation-name">${conversation.name}</div>
+                        <div class="conversation-actions">
+                            <button class="btn-icon" onclick="event.stopPropagation(); renameConversation('${conversation.id}')" title="Rename">✏️</button>
+                            <button class="btn-icon" onclick="event.stopPropagation(); deleteConversation('${conversation.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Test message function
+        function testMessage() {
+            const testMessage = "Hello! This is a test message.";
+            document.getElementById('chat-input').value = testMessage;
+            sendMessage();
+        }
+
+        // Toggle feature
+        function toggleFeature(feature) {
+            const toggle = event.target;
+            const isActive = toggle.classList.contains('active');
+            
+            if (isActive) {
+                toggle.classList.remove('active');
+                chat.options[`enable${feature.charAt(0).toUpperCase() + feature.slice(1)}`] = false;
+            } else {
+                toggle.classList.add('active');
+                chat.options[`enable${feature.charAt(0).toUpperCase() + feature.slice(1)}`] = true;
+            }
+        }
+
+        // Save API key
+        function saveApiKey() {
+            const input = document.getElementById('api-key-input');
+            const key = input.value.trim();
+            
+            if (key) {
+                localStorage.setItem('openrouter_api_key', key);
+                chat.options.openRouterApiKey = key;
+                addSystemMessage('API key saved successfully!');
+            }
+        }
+
+        // Update status
+        function updateStatus() {
+            const statusContainer = document.getElementById('status-content');
+            if (!statusContainer) return;
+
+            const status = chat.getStatus();
+            statusContainer.innerHTML = `
+                <div class="status-item"><strong>OpenRouter:</strong> ${status.openRouter}</div>
+                <div class="status-item"><strong>Dark Mode:</strong> ${status.darkMode}</div>
+                <div class="status-item"><strong>Messages:</strong> ${currentConversation.length}</div>
+                <div class="status-item"><strong>Features:</strong></div>
+                <div style="margin-left: 10px;">
+                    <div>• Emoji: ${status.features.emoji ? '✅' : '❌'}</div>
+                    <div>• Markdown: ${status.features.markdown ? '✅' : '❌'}</div>
+                    <div>• Mermaid: ${status.features.mermaid ? '✅' : '❌'}</div>
+                    <div>• HTML: ${status.features.html ? '✅' : '❌'}</div>
+                    <div>• Dark Mode: ${status.features.darkMode ? '✅' : '❌'}</div>
+                </div>
+            `;
+        }
+
+        // Initialize the application
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyzyChat - Mobile Panel Test</title>
+    
+    <!-- SyzyChat CSS -->
+    <link rel="stylesheet" href="syzychat-panel.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        .test-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            z-index: 10000;
+            font-size: 12px;
+        }
+        
+        .test-info .label {
+            color: #888;
+            font-weight: 600;
+        }
+        
+        .test-info .value {
+            color: #4a9eff;
+            font-weight: bold;
+        }
+        
+        .mobile .value {
+            color: #51cf66;
+        }
+        
+        #layout-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        .instructions {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            max-width: 400px;
+            font-size: 13px;
+            z-index: 10000;
+        }
+        
+        .instructions h4 {
+            margin: 0 0 10px 0;
+            color: #4a9eff;
+            font-size: 14px;
+        }
+        
+        .instructions ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 5px 0;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-info" id="test-info">
+        <div>
+            <span class="label">Screen Width:</span>
+            <span class="value" id="screen-width">-</span>
+        </div>
+        <div>
+            <span class="label">Device Type:</span>
+            <span class="value" id="device-type">-</span>
+        </div>
+        <div>
+            <span class="label">Left Panel:</span>
+            <span class="value" id="left-panel-state">-</span>
+        </div>
+        <div>
+            <span class="label">Right Panel:</span>
+            <span class="value" id="right-panel-state">-</span>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h4>Mobile Panel Test Instructions</h4>
+        <ul>
+            <li>On mobile (≤768px): Both panels should be <strong>collapsed</strong> by default</li>
+            <li>On desktop (>768px): Left panel <strong>visible</strong>, right panel <strong>collapsed</strong></li>
+            <li>Use the hamburger menu (☰) buttons to toggle panels</li>
+            <li>Buttons should be larger and more touch-friendly on mobile</li>
+            <li>Resize your browser window to test responsive behavior</li>
+        </ul>
+    </div>
+    
+    <div id="layout-container"></div>
+
+    <script src="syzychat-simple.js"></script>
+    <script>
+        // Update screen info
+        function updateScreenInfo() {
+            const width = window.innerWidth;
+            const isMobile = width <= 768;
+            
+            document.getElementById('screen-width').textContent = width + 'px';
+            document.getElementById('device-type').textContent = isMobile ? 'Mobile' : 'Desktop';
+            
+            const infoDiv = document.getElementById('test-info');
+            if (isMobile) {
+                infoDiv.classList.add('mobile');
+            } else {
+                infoDiv.classList.remove('mobile');
+            }
+            
+            // Update panel state if chat is initialized
+            if (window.syzyChat) {
+                const leftPanelState = window.syzyChat.panelSystem.leftPanelCollapsed ? 'Collapsed' : 'Visible';
+                const rightPanelState = window.syzyChat.panelSystem.rightPanelCollapsed ? 'Collapsed' : 'Visible';
+                document.getElementById('left-panel-state').textContent = leftPanelState;
+                document.getElementById('right-panel-state').textContent = rightPanelState;
+            }
+        }
+        
+        // Initial update
+        updateScreenInfo();
+        
+        // Update on resize
+        window.addEventListener('resize', () => {
+            updateScreenInfo();
+        });
+        
+        // Initialize SyzyChat
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                window.syzyChat = new SyzyChat({
+                    enableEmoji: true,
+                    enableMarkdown: true,
+                    enableMermaid: false,
+                    enableHTML: true,
+                    enableDarkMode: true,
+                    darkMode: true
+                });
+                
+                await window.syzyChat.initialize();
+                
+                console.log('SyzyChat initialized successfully');
+                console.log('Is mobile device:', window.syzyChat.isMobileDevice());
+                console.log('Left panel collapsed:', window.syzyChat.panelSystem.leftPanelCollapsed);
+                console.log('Right panel collapsed:', window.syzyChat.panelSystem.rightPanelCollapsed);
+                
+                updateScreenInfo();
+                
+                // Add test project and conversation for demo
+                window.syzyChat.addProject();
+                
+            } catch (error) {
+                console.error('Failed to initialize SyzyChat:', error);
+            }
+        });
+    </script>
+</body>
+</html>
