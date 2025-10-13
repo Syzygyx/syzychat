@@ -27,7 +27,7 @@ jobs:
         
         window.SYZYCHAT_CONFIG = {
             // Backend URL for AI services
-            backendUrl: 'https://sz3rg2p4o6iwft6ruk3icxvoma0uymtw.lambda-url.us-east-1.on.aws',
+            backendUrl: 'https://v57s4fpif5d6xm7cve3u7iywr40yggzp.lambda-url.us-east-1.on.aws/',
             
             // OpenRouter API Key - Injected from GitHub Secrets
             openRouterApiKey: '${{ secrets.OPENROUTER_API_KEY }}',
