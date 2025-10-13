@@ -2104,26 +2104,20 @@ Conversation Details:
    */
   async checkAIStatus() {
     try {
-      // Check if we have a valid OpenRouter API key
-      if (this.options.openRouterApiKey && this.options.openRouterApiKey !== 'demo-key') {
-        // Test OpenRouter API
-        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      // Test the Lambda backend
+      if (this.options.backendUrl) {
+        const response = await fetch(this.options.backendUrl, {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${this.options.openRouterApiKey}`,
             'Content-Type': 'application/json',
-            'HTTP-Referer': window.location.origin,
-            'X-Title': 'SyzyChat'
           },
           body: JSON.stringify({
-            model: 'openai/gpt-3.5-turbo',
             messages: [
               {
                 role: 'user',
                 content: 'test'
               }
-            ],
-            max_tokens: 10
+            ]
           })
         });
         
@@ -2136,7 +2130,7 @@ Conversation Details:
         }
       }
 
-      // No valid API key or API failed
+      // Backend not available
       this.aiStatus.available = false;
       this.aiStatus.errorCount = this.aiStatus.maxErrors;
       this.aiStatus.lastCheck = new Date();
@@ -2371,8 +2365,8 @@ Conversation Details:
    */
   async generateConversationTitle(message) {
     try {
-      // Try AI backend first
-      if (this.options.backendUrl && !this.options.backendUrl.includes('lambda-url.us-east-1.on.aws')) {
+      // Use the Lambda backend with proper CORS handling
+      if (this.options.backendUrl) {
         const response = await fetch(this.options.backendUrl, {
           method: 'POST',
           headers: {
@@ -2399,41 +2393,7 @@ Conversation Details:
         }
       }
 
-      // Fallback: Use OpenRouter API directly
-      if (this.options.openRouterApiKey && this.options.openRouterApiKey !== 'demo-key') {
-        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${this.options.openRouterApiKey}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': window.location.origin,
-            'X-Title': 'SyzyChat'
-          },
-          body: JSON.stringify({
-            model: 'openai/gpt-3.5-turbo',
-            messages: [
-              {
-                role: 'system',
-                content: 'Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message. Return only the title, no quotes or extra text.'
-              },
-              {
-                role: 'user',
-                content: message
-              }
-            ],
-            max_tokens: 50,
-            temperature: 0.7
-          })
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          this.recordAISuccess();
-          return data.choices?.[0]?.message?.content?.trim() || null;
-        }
-      }
-
-      // Final fallback: Generate simple title from message
+      // Fallback: Generate simple title from message
       this.recordAIError();
       return this.generateSimpleTitle(message);
       
@@ -2526,36 +2486,34 @@ Conversation Details:
    * Get AI response for a message
    */
   async getAIResponse(message) {
-    // Try OpenRouter API directly
-    if (this.options.openRouterApiKey && this.options.openRouterApiKey !== 'demo-key') {
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.options.openRouterApiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': window.location.origin,
-          'X-Title': 'SyzyChat'
-        },
-        body: JSON.stringify({
-          model: 'openai/gpt-3.5-turbo',
-          messages: [
-            {
-              role: 'system',
-              content: 'You are a helpful AI assistant integrated into SyzyChat. Provide helpful, concise responses. You can help with coding, general questions, and creative tasks.'
-            },
-            {
-              role: 'user',
-              content: message
-            }
-          ],
-          max_tokens: 1000,
-          temperature: 0.7
-        })
-      });
+    // Use the Lambda backend
+    if (this.options.backendUrl) {
+      try {
+        const response = await fetch(this.options.backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messages: [
+              {
+                role: 'system',
+                content: 'You are a helpful AI assistant integrated into SyzyChat. Provide helpful, concise responses. You can help with coding, general questions, and creative tasks.'
+              },
+              {
+                role: 'user',
+                content: message
+              }
+            ]
+          })
+        });
 
-      if (response.ok) {
-        const data = await response.json();
-        return data.choices?.[0]?.message?.content || 'Sorry, I couldn\'t generate a response.';
+        if (response.ok) {
+          const data = await response.json();
+          return data.reply || 'Sorry, I couldn\'t generate a response.';
+        }
+      } catch (error) {
+        console.error('Lambda backend request failed:', error);
       }
     }
 
