@@ -8,7 +8,7 @@ Repositioned the panel toggle buttons from inside the chat header to an absolute
 
 ## Changes Made
 
-### 1. JavaScript (`syzychat-simple.js`)
+### 1. JavaScript (`syzychat.js`)
 **Location:** `createCenterPanelHTML()` method
 
 **Before:**

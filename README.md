@@ -8,24 +8,19 @@ Syzygyx Chat - A comprehensive chat library with multiple integrations and rende
 - **GoldenLayout Support** - Flexible layout management for chat interfaces
 - **OpenRouter AI** - Integration with OpenRouter AI for intelligent responses
 - **LangChain.js Support** - Advanced language model chaining capabilities
-<<<<<<< HEAD
-<<<<<<< HEAD
 - **Google Docs Integration** - Create, read, and update Google Docs using natural language commands
-=======
 - **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> 6c90828 (Changes before error encountered)
-=======
-- **RAG Multi-Conversation Chat** - Retrieval-Augmented Generation with semantic search and context sharing
->>>>>>> origin/copilot/add-multi-conversation-rag-chat
 - **Pyodide Integration** - Execute Python code directly in the browser with AI assistance
 - **File Upload Support** - Secure file uploads with project association, validation, and storage
 - **Emoji Support** - Convert emoji shortcodes to actual emojis (`:smile:` → 😊)
 - **Markdown Rendering** - Render markdown formatted messages
 - **Mermaid Diagrams** - Display Mermaid diagrams in chat
 - **Electronic Schematics** - Generate and view circuit diagrams from text descriptions
+- **EasyEDA Integration** - Create and edit electronic schematics with OpenRouter AI assistance (NEW!)
 - **Molecular Visualization** - Render molecular structures from SMILES, InChI, and molecular formulas
 - **HTML Rendering** - Safely render HTML content
 - **Raw Response Viewer** - Long-press on LLM responses to view raw API response data (including usage stats, model info, etc.)
+- **Swipe Gestures** - Intuitive swipe gestures on mobile devices to open/close side panels (swipe right for Projects, swipe left for Documents)
 
 ## Installation
 
@@ -54,7 +49,8 @@ const chat = new SyzyChat({
     enableHTML: true,
     enableRAG: true,  // Enable RAG features
     enableSchematic: true,
-    enableMolecular: true  // Enable molecular visualization
+    enableMolecular: true,  // Enable molecular visualization
+    enableEasyEDA: true  // Enable EasyEDA schematic creation and editing
 });
 
 // Initialize the library
@@ -194,6 +190,76 @@ const response = await chat.sendToOpenRouter('What is AI?', {
     model: 'openai/gpt-3.5-turbo'
 });
 ```
+
+### EasyEDA Integration Methods
+
+#### `createEasyEDASchematic(name, description)`
+Create a new empty schematic.
+
+```javascript
+const schematic = chat.createEasyEDASchematic('LED Circuit', 'Simple LED circuit');
+```
+
+#### `createEasyEDASchematicFromText(name, description)`
+Create a schematic from text description.
+
+```javascript
+const circuit = `
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`;
+const schematic = chat.createEasyEDASchematicFromText('LED Circuit', circuit);
+```
+
+#### `addEasyEDAComponent(schematicId, component)`
+Add a component to a schematic.
+
+```javascript
+chat.addEasyEDAComponent(schematic.id, {
+    type: 'RESISTOR',
+    value: '1kΩ',
+    position: { x: 100, y: 100 }
+});
+```
+
+#### `getEasyEDAAIAssistance(prompt, options)`
+Get AI assistance for circuit design.
+
+```javascript
+const help = await chat.getEasyEDAAIAssistance(
+    'How do I calculate resistor value for an LED?'
+);
+console.log(help.response);
+```
+
+#### `exportEasyEDASchematic(schematicId)`
+Export schematic to EasyEDA JSON format.
+
+```javascript
+const json = chat.exportEasyEDASchematic(schematic.id);
+```
+
+#### `listEasyEDASchematics()`
+List all schematics.
+
+```javascript
+const schematics = chat.listEasyEDASchematics();
+schematics.forEach(s => console.log(s.name));
+```
+
+#### `validateEasyEDASchematic(schematicId)`
+Validate a schematic.
+
+```javascript
+const validation = chat.validateEasyEDASchematic(schematic.id);
+if (validation.valid) {
+    console.log('✅ Circuit is valid');
+}
+```
+
+For complete documentation, see [EASYEDA_INTEGRATION.md](EASYEDA_INTEGRATION.md).
 
 ### LangChain.js Methods
 
@@ -834,7 +900,52 @@ await chat.sendMessage(circuit, { type: 'schematic' });
 >>>>>>> origin/copilot/add-schematic-editing-rendering
 ```
 
-### Example 6: Molecular Visualization
+### Example 6: EasyEDA Integration - Create and Edit Schematics
+
+SyzyChat integrates with EasyEDA for electronic schematic creation and editing, with OpenRouter AI assistance:
+
+```javascript
+const chat = new SyzyChat({
+    openRouterApiKey: 'your-api-key',
+    enableEasyEDA: true
+});
+await chat.init();
+
+// Create a schematic from text description
+const circuit = `
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND
+`;
+
+const schematic = chat.createEasyEDASchematicFromText('LED Circuit', circuit);
+console.log(`Created schematic: ${schematic.name} with ${schematic.components.length} components`);
+
+// Get AI assistance for circuit design
+const help = await chat.getEasyEDAAIAssistance(
+    'How do I calculate the resistor value for an LED with a 12V supply?'
+);
+console.log(help.response);
+
+// Validate the circuit
+const validation = chat.validateEasyEDASchematic(schematic.id);
+if (validation.valid) {
+    console.log('✅ Circuit is valid!');
+}
+
+// Export to EasyEDA format
+const easyedaJson = chat.exportEasyEDASchematic(schematic.id);
+// Use this JSON to import into EasyEDA
+
+// List all schematics
+const allSchematics = chat.listEasyEDASchematics();
+console.log(`Total schematics: ${allSchematics.length}`);
+```
+
+For detailed documentation, see [EASYEDA_INTEGRATION.md](EASYEDA_INTEGRATION.md).
+
+### Example 7: Molecular Visualization
 
 SyzyChat supports rendering molecular structures from SMILES notation, InChI identifiers, and molecular formulas:
 
@@ -889,7 +1000,7 @@ const invalid = await chat.sendMessage('Not a valid molecule!', { type: 'molecul
 // Displays: Error message explaining unsupported format
 ```
 
-### Example 7: File Uploads for Projects
+### Example 8: File Uploads for Projects
 
 ```javascript
 const chat = new SyzyChat({ 
@@ -1087,6 +1198,63 @@ The feature uses a combination of:
 - Mouse events (`mousedown`, `mouseup`, `mouseleave`) for desktop
 - A 750ms timer to distinguish between regular taps/clicks and long presses
 - Context menu prevention during long press to avoid interference
+
+---
+
+## Swipe Gestures
+
+SyzyChat supports intuitive swipe gestures on mobile devices (screen width ≤768px) to open and close side panels, providing a modern touch-based user experience.
+
+### How to Use
+
+**Swipe Right:**
+- Swipe right on the chat area to open the left panel (Projects & Conversations)
+- If the right panel is open, it will automatically close
+
+**Swipe Left:**
+- Swipe left on the chat area to open the right panel (Documents)
+- If the left panel is open, it will automatically close
+
+**Tap to Close:**
+- Tap anywhere on the chat messages area to close any open panels
+- Provides quick access back to the full chat view
+
+**Hamburger Buttons:**
+- Traditional hamburger menu buttons (☰) remain available
+- Located at the top-right corner of the chat interface
+- Work on both mobile and desktop devices
+
+### Features
+
+- **Minimum Swipe Distance**: 50 pixels to prevent accidental triggers
+- **Horizontal Swipe Detection**: Distinguishes horizontal swipes from vertical scrolling
+- **Smooth Animations**: CSS transitions provide fluid panel movements (0.3s ease)
+- **Mobile-First**: Optimized for touch devices but maintains desktop compatibility
+- **Auto-Close Behavior**: Opposite panel automatically closes when opening a new panel
+- **Accessibility**: Maintains WCAG 2.1 compliance with 44×44px minimum touch targets
+
+### Testing
+
+Test the swipe functionality with:
+- `test-swipe-gestures.html` - Interactive test page with visual feedback
+- Works on mobile devices, tablets, and desktop (with mouse drag simulation)
+- Includes test instructions and real-time panel state indicators
+
+### Implementation Details
+
+The swipe gesture detection system:
+- Uses touch events (`touchstart`, `touchmove`, `touchend`) with passive listeners for performance
+- Calculates swipe direction and distance in real-time
+- Prevents interference with vertical scrolling
+- Maintains event handler references for proper cleanup
+- Works alongside existing hamburger menu functionality without conflicts
+
+### Browser Compatibility
+
+Swipe gestures work on:
+- **Mobile**: iOS Safari, Android Chrome, Firefox Mobile, and all touch-enabled browsers
+- **Tablets**: iPad, Android tablets with full touch support
+- **Desktop**: Mouse drag can simulate swipes for testing purposes
 
 ## Demo
 

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyEDA Integration Demo - SyzyChat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .demo-section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .demo-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        
+        .demo-section h3 {
+            color: #555;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+        
+        .demo-section p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .output {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .info {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-card .label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ EasyEDA Integration Demo</h1>
+            <p>Create and edit electronic schematics with OpenRouter AI assistance</p>
+        </div>
+        
+        <div class="content">
+            <!-- Status Section -->
+            <div class="demo-section">
+                <h2>🔌 System Status</h2>
+                <div id="statusOutput" class="output">Initializing...</div>
+                <button onclick="checkStatus()">Check Status</button>
+            </div>
+            
+            <!-- Create Schematic Section -->
+            <div class="demo-section">
+                <h2>📝 Create Schematic from Text</h2>
+                <p>Enter a circuit description to create a schematic automatically:</p>
+                <textarea id="circuitInput" placeholder="Enter circuit description, e.g.:
+BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND">BATTERY V1 9V
+RESISTOR R1 220Ω
+LED D1 Red
+GROUND GND</textarea>
+                <button onclick="createFromText()">Create Schematic</button>
+                <button onclick="clearCircuitInput()">Clear</button>
+                <div id="createOutput" class="output" style="display:none;"></div>
+            </div>
+            
+            <!-- Add Components Section -->
+            <div class="demo-section">
+                <h2>🔧 Add Components Manually</h2>
+                <p>Build a circuit by adding components one at a time:</p>
+                <button onclick="addResistor()">Add Resistor</button>
+                <button onclick="addLED()">Add LED</button>
+                <button onclick="addBattery()">Add Battery</button>
+                <button onclick="addGround()">Add Ground</button>
+                <div id="componentsOutput" class="output" style="display:none;"></div>
+            </div>
+            
+            <!-- Validation Section -->
+            <div class="demo-section">
+                <h2>✅ Validate Schematic</h2>
+                <p>Check your schematic for common issues:</p>
+                <button onclick="validateSchematic()">Validate Current Schematic</button>
+                <div id="validationOutput" class="output" style="display:none;"></div>
+            </div>
+            
+            <!-- Export Section -->
+            <div class="demo-section">
+                <h2>💾 Export Schematic</h2>
+                <p>Export your schematic in different formats:</p>
+                <button onclick="exportToJSON()">Export to JSON</button>
+                <button onclick="exportToText()">Export to Text</button>
+                <div id="exportOutput" class="output" style="display:none;"></div>
+            </div>
+            
+            <!-- List Schematics Section -->
+            <div class="demo-section">
+                <h2>📋 All Schematics</h2>
+                <p>View all created schematics:</p>
+                <button onclick="listSchematics()">List All Schematics</button>
+                <div id="listOutput" class="output" style="display:none;"></div>
+            </div>
+            
+            <!-- Statistics Section -->
+            <div class="demo-section">
+                <h2>📊 Statistics</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="number" id="statSchematics">0</div>
+                        <div class="label">Schematics Created</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="statComponents">0</div>
+                        <div class="label">Total Components</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="statValid">0</div>
+                        <div class="label">Valid Circuits</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Features Section -->
+            <div class="demo-section">
+                <h2>✨ Features</h2>
+                <ul class="feature-list">
+                    <li>AI-powered circuit design assistance with OpenRouter</li>
+                    <li>Create schematics from text descriptions</li>
+                    <li>Add, remove, and modify components</li>
+                    <li>Automatic component symbol assignment</li>
+                    <li>Circuit validation with warnings and errors</li>
+                    <li>Export to EasyEDA JSON format</li>
+                    <li>Component library with common parts</li>
+                    <li>Multiple schematic management</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Scripts -->
+    <script src="easyeda-tool.js"></script>
+    <script src="syzychat-v0.2.0.js"></script>
+    
+    <script>
+        // Initialize
+        let chat = null;
+        let currentSchematic = null;
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                chat = new SyzyChat({
+                    enableEasyEDA: true,
+                    openRouterApiKey: 'demo-key' // Demo mode
+                });
+                
+                await chat.init();
+                
+                document.getElementById('statusOutput').innerHTML = `
+                    <span class="success">✓ EasyEDA Tool initialized successfully!</span><br>
+                    <span class="info">Ready to create schematics</span>
+                `;
+                
+                // Create initial demo schematic
+                createFromText();
+            } catch (error) {
+                document.getElementById('statusOutput').innerHTML = `
+                    <span class="error">✗ Initialization failed: ${error.message}</span>
+                `;
+            }
+        });
+
+        function checkStatus() {
+            const status = chat.getStatus();
+            const output = document.getElementById('statusOutput');
+            
+            output.innerHTML = `
+                <strong>System Status:</strong><br><br>
+                <span class="${status.easyeda === 'initialized' ? 'success' : 'error'}">
+                    EasyEDA Tool: ${status.easyeda}
+                </span><br>
+                <span class="info">OpenRouter: ${status.openRouter}</span><br>
+                <span class="info">Version: ${status.version}</span><br>
+                <span class="info">Agents: ${status.agents}</span><br>
+                <span class="info">Messages: ${status.messages}</span>
+            `;
+        }
+
+        function createFromText() {
+            const input = document.getElementById('circuitInput').value.trim();
+            const output = document.getElementById('createOutput');
+            output.style.display = 'block';
+            
+            try {
+                const schematic = chat.createEasyEDASchematicFromText('Demo Circuit', input);
+                currentSchematic = schematic.id;
+                
+                output.innerHTML = `
+                    <span class="success">✓ Schematic created successfully!</span><br><br>
+                    <strong>Name:</strong> ${schematic.name}<br>
+                    <strong>ID:</strong> ${schematic.id}<br>
+                    <strong>Components:</strong> ${schematic.components.length}<br>
+                    <strong>Created:</strong> ${new Date(schematic.metadata.created).toLocaleString()}<br><br>
+                    <strong>Components:</strong><br>
+                    ${schematic.components.map(c => `  - ${c.type} ${c.symbol} ${c.value || ''}`).join('<br>')}
+                `;
+                
+                updateStats();
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        function clearCircuitInput() {
+            document.getElementById('circuitInput').value = '';
+        }
+
+        function addResistor() {
+            addComponent('RESISTOR', '1kΩ');
+        }
+
+        function addLED() {
+            addComponent('LED', 'Red');
+        }
+
+        function addBattery() {
+            addComponent('BATTERY', '9V');
+        }
+
+        function addGround() {
+            addComponent('GROUND', '');
+        }
+
+        function addComponent(type, value) {
+            const output = document.getElementById('componentsOutput');
+            output.style.display = 'block';
+            
+            try {
+                if (!currentSchematic) {
+                    currentSchematic = chat.createEasyEDASchematic('Manual Build').id;
+                }
+                
+                chat.addEasyEDAComponent(currentSchematic, { type, value });
+                const schematic = chat.getEasyEDASchematic(currentSchematic);
+                
+                output.innerHTML = `
+                    <span class="success">✓ ${type} added!</span><br><br>
+                    <strong>Current schematic:</strong> ${schematic.name}<br>
+                    <strong>Total components:</strong> ${schematic.components.length}<br><br>
+                    <strong>Components:</strong><br>
+                    ${schematic.components.map(c => `  - ${c.type} ${c.symbol} ${c.value || ''}`).join('<br>')}
+                `;
+                
+                updateStats();
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        function validateSchematic() {
+            const output = document.getElementById('validationOutput');
+            output.style.display = 'block';
+            
+            try {
+                if (!currentSchematic) {
+                    output.innerHTML = '<span class="error">✗ No schematic to validate. Create one first!</span>';
+                    return;
+                }
+                
+                const validation = chat.validateEasyEDASchematic(currentSchematic);
+                
+                let html = '';
+                if (validation.valid) {
+                    html += '<span class="success">✓ Schematic is valid!</span><br><br>';
+                } else {
+                    html += '<span class="error">✗ Schematic has issues:</span><br><br>';
+                    html += '<strong>Issues:</strong><br>';
+                    validation.issues.forEach(issue => {
+                        html += `  <span class="error">✗ ${issue}</span><br>`;
+                    });
+                }
+                
+                if (validation.warnings.length > 0) {
+                    html += '<br><strong>Warnings:</strong><br>';
+                    validation.warnings.forEach(warning => {
+                        html += `  <span style="color: #ffc107;">⚠ ${warning}</span><br>`;
+                    });
+                }
+                
+                output.innerHTML = html;
+                updateStats();
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        function exportToJSON() {
+            const output = document.getElementById('exportOutput');
+            output.style.display = 'block';
+            
+            try {
+                if (!currentSchematic) {
+                    output.innerHTML = '<span class="error">✗ No schematic to export. Create one first!</span>';
+                    return;
+                }
+                
+                const exported = chat.exportEasyEDASchematic(currentSchematic);
+                
+                output.innerHTML = `
+                    <span class="success">✓ Exported to EasyEDA JSON format</span><br><br>
+                    <div class="code-block">${JSON.stringify(exported, null, 2)}</div>
+                `;
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        function exportToText() {
+            const output = document.getElementById('exportOutput');
+            output.style.display = 'block';
+            
+            try {
+                if (!currentSchematic) {
+                    output.innerHTML = '<span class="error">✗ No schematic to export. Create one first!</span>';
+                    return;
+                }
+                
+                const text = chat.easyedaTool.exportToText(currentSchematic);
+                
+                output.innerHTML = `
+                    <span class="success">✓ Exported to text format</span><br><br>
+                    <div class="code-block">${text.replace(/\n/g, '<br>')}</div>
+                `;
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        function listSchematics() {
+            const output = document.getElementById('listOutput');
+            output.style.display = 'block';
+            
+            try {
+                const schematics = chat.listEasyEDASchematics();
+                
+                if (schematics.length === 0) {
+                    output.innerHTML = '<span class="info">No schematics created yet.</span>';
+                    return;
+                }
+                
+                let html = `<span class="success">✓ Found ${schematics.length} schematic(s)</span><br><br>`;
+                
+                schematics.forEach((s, idx) => {
+                    html += `
+                        <strong>${idx + 1}. ${s.name}</strong><br>
+                        &nbsp;&nbsp;ID: ${s.id}<br>
+                        &nbsp;&nbsp;Components: ${s.componentCount}<br>
+                        &nbsp;&nbsp;Connections: ${s.connectionCount}<br>
+                        &nbsp;&nbsp;Created: ${new Date(s.created).toLocaleString()}<br>
+                        &nbsp;&nbsp;Modified: ${new Date(s.modified).toLocaleString()}<br><br>
+                    `;
+                });
+                
+                output.innerHTML = html;
+            } catch (error) {
+                output.innerHTML = `<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        }
+
+        function updateStats() {
+            const schematics = chat.listEasyEDASchematics();
+            
+            let totalComponents = 0;
+            let validCount = 0;
+            
+            schematics.forEach(s => {
+                totalComponents += s.componentCount;
+                const schematic = chat.getEasyEDASchematic(s.id);
+                const validation = chat.validateEasyEDASchematic(s.id);
+                if (validation.valid) {
+                    validCount++;
+                }
+            });
+            
+            document.getElementById('statSchematics').textContent = schematics.length;
+            document.getElementById('statComponents').textContent = totalComponents;
+            document.getElementById('statValid').textContent = validCount;
+        }
+    </script>
+</body>
+</html>

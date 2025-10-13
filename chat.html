@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SyzyChat - Full Chat Application</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+    <link rel="icon" href="https://syzygyx.com/favicon.ico">
+    <link rel="shortcut icon" href="https://syzygyx.com/favicon.ico">
+    <link rel="apple-touch-icon" href="https://syzygyx.com/favicon.ico">
     <link rel="stylesheet" href="libs/mermaid.min.css">
     <link rel="stylesheet" href="syzychat-panel.css">
     <style>
@@ -1064,6 +1066,7 @@
         console.log('SyzyChat Debug Info:', window.SYZYCHAT_DEBUG);
     </script>
     <script src="config.js"></script>
+    <script src="set-config.js"></script>
     <script src="list.min.js"></script>
     <script src="syzychat.js"></script>
     <script>
@@ -1093,7 +1096,8 @@
             enableHTML: true,
             enableDarkMode: true,
             darkMode: true,
-            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://sz3rg2p4o6iwft6ruk3icxvoma0uymtw.lambda-url.us-east-1.on.aws',
+            backendUrl: window.SYZYCHAT_CONFIG?.backendUrl || 'https://v57s4fpif5d6xm7cve3u7iywr40yggzp.lambda-url.us-east-1.on.aws/',
+            // API key is handled by Lambda backend
             goldenLayoutConfig: {
                 container: document.getElementById('layout-container')
             },
@@ -1400,19 +1404,17 @@ The application supports Retrieval-Augmented Generation with context sharing acr
             // Add user message
             addMessage('user', message);
             input.value = '';
-            sendBtn.disabled = true;
-            sendBtn.innerHTML = '<div class="loading"></div>';
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.innerHTML = '<div class="loading"></div>';
+            }
 
             try {
-                // Process message with SyzyChat
-                const processedMessage = chat.processMessage(message, 'markdown');
-                console.log('Processed message:', processedMessage);
-                
                 // Send to backend if configured
                 if (chat.options.backendUrl) {
                     console.log('Backend URL available, sending to backend...');
                     try {
-                        const response = await fetch(`${chat.options.backendUrl}/api/chat`, {
+                        const response = await fetch(chat.options.backendUrl, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
@@ -1478,8 +1480,10 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                 console.error('General error:', error);
                 addMessage('system', `Error: ${error.message}`);
             } finally {
-                sendBtn.disabled = false;
-                sendBtn.innerHTML = 'Send';
+                if (sendBtn) {
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = 'Send';
+                }
             }
         }
 
@@ -1628,11 +1632,16 @@ The application supports Retrieval-Augmented Generation with context sharing acr
 
             if (type === 'assistant' && chat.options.enableMarkdown) {
                 // Render markdown for assistant messages
-                const rendered = chat.renderMarkdown(content);
-                if (rendered instanceof Element) {
-                    messageDiv.appendChild(rendered);
+                if (typeof chat.renderMarkdown === 'function') {
+                    const rendered = chat.renderMarkdown(content);
+                    if (rendered instanceof Element) {
+                        messageDiv.appendChild(rendered);
+                    } else {
+                        messageDiv.innerHTML = rendered;
+                    }
                 } else {
-                    messageDiv.innerHTML = rendered;
+                    // Fallback to plain text if renderMarkdown doesn't exist
+                    messageDiv.textContent = content;
                 }
             } else {
                 messageDiv.textContent = content;
@@ -1742,6 +1751,8 @@ The application supports Retrieval-Augmented Generation with context sharing acr
         }
 
         // Project and Conversation Management with Google Drive persistence
+        let projects = {}; // Store all projects
+        let conversations = {}; // Store all conversations
         let currentProject = 'default';
         let currentConversation = 'conv-1';
         let googleDriveEnabled = false;

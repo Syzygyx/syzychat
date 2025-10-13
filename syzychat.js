@@ -82,6 +82,14 @@ class SyzyChat {
     // Always save theme to localStorage to ensure persistence
     localStorage.setItem('syzychat-theme', this.currentTheme);
     
+    // AI Status tracking
+    this.aiStatus = {
+      available: false,
+      lastCheck: null,
+      errorCount: 0,
+      maxErrors: 3
+    };
+    
     this.options = {
       // Core features
       enableEmoji: true,
@@ -105,8 +113,25 @@ class SyzyChat {
       
       // Panel system
       panelSystem: {
-        leftPanelCollapsed: false,
+        leftPanelCollapsed: true,
         rightPanelCollapsed: false
+      },
+      
+      // HTML page viewer configuration
+      htmlPageViewer: {
+        enabled: true,
+        allowedPages: [
+          'test-page.html',
+          'example.html',
+          'index.html',
+          'widget.html',
+          'demo-pyodide-integration.html'
+        ],
+        allowedDomains: [
+          'syzygyx.github.io',
+          'localhost',
+          '127.0.0.1'
+        ]
       },
       
       // Event handlers
@@ -132,7 +157,7 @@ class SyzyChat {
       documents: new Map(),
       currentProject: null,
       currentConversation: null,
-      leftPanelCollapsed: false,
+      leftPanelCollapsed: true, // Projects panel starts collapsed
       rightPanelCollapsed: true, // Documents panel starts collapsed
       leftPanelWidth: 300,
       rightPanelWidth: 300,
@@ -142,6 +167,12 @@ class SyzyChat {
         enabled: true,
         knowledgeBase: new Map(), // Store knowledge chunks
         embeddings: new Map() // Store embeddings for similarity search
+      },
+      // HTML page viewer state
+      htmlPageViewer: {
+        active: false,
+        currentPage: null,
+        currentUrl: null
       }
     };
 
@@ -282,7 +313,7 @@ class SyzyChat {
             <textarea id="chat-input" placeholder="Type your message or drag files here... (Enter to send, Shift+Enter for new line)" aria-label="Type your message" rows="3"></textarea>
             <div class="chat-input-actions">
               <button class="btn-upload" onclick="document.getElementById('file-input').click()" title="Upload File" aria-label="Upload file">📎</button>
-              <button class="btn-send" onclick="window.syzyChat.sendMessage()" title="Send Message" aria-label="Send message">➤</button>
+              <button class="btn-send" onclick="window.syzyChat.sendMessage.call(window.syzyChat)" title="Send Message" aria-label="Send message">➤</button>
             </div>
           </div>
           <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" style="display: none;" onchange="window.syzyChat.handleFileSelect(event)">
@@ -292,18 +323,24 @@ class SyzyChat {
   }
 
   /**
-   * Create right panel HTML (Documents)
+   * Create right panel HTML (Documents and HTML Page Viewer)
    */
   createRightPanelHTML() {
     return `
-      <div class="documents-panel">
+      <div class="documents-panel" id="documents-panel">
         <div class="documents-header">
-          <h3>Documents</h3>
-          <button class="btn-add-document" onclick="window.syzyChat.addDocument()" title="Add Document">+</button>
+          <h3 id="right-panel-title">Documents</h3>
+          <div class="documents-header-actions">
+            <button class="btn-add-document" onclick="window.syzyChat.addDocument()" title="Add Document">+</button>
+            <button class="btn-html-viewer" onclick="window.syzyChat.showHtmlPageSelector()" title="Open HTML Page">🌐</button>
+          </div>
         </div>
         <div class="documents-content">
           <div class="documents-list" id="documents-list">
             <!-- Documents will be rendered here -->
+          </div>
+          <div class="html-page-viewer" id="html-page-viewer" style="display: none;">
+            <!-- HTML pages will be loaded here -->
           </div>
         </div>
       </div>
@@ -319,6 +356,12 @@ class SyzyChat {
     this.updatePanelToggleButtons();
     this.applyTheme();
     this.updateThemeButton();
+    this.updateAIStatusLight();
+    
+    // Check AI status after a short delay
+    setTimeout(() => {
+      this.checkAIStatus();
+    }, 1000);
   }
 
   /**
@@ -765,8 +808,126 @@ class SyzyChat {
       rightToggle.addEventListener('click', () => this.toggleRightPanel());
     }
     
+    // Setup swipe gestures for mobile
+    this.setupSwipeGestures();
+    
+    // Setup center panel click to close panels
+    this.setupCenterPanelClickListener();
+    
     // Setup resizers
     this.setupResizers();
+  }
+
+  /**
+   * Setup swipe gesture detection for mobile panel toggling
+   */
+  setupSwipeGestures() {
+    const centerPanel = document.getElementById('center-panel');
+    if (!centerPanel) return;
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let isSwiping = false;
+
+    centerPanel.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+      isSwiping = false;
+    }, { passive: true });
+
+    centerPanel.addEventListener('touchmove', (e) => {
+      if (!isSwiping) {
+        const touchCurrentX = e.touches[0].clientX;
+        const touchCurrentY = e.touches[0].clientY;
+        const deltaX = Math.abs(touchCurrentX - touchStartX);
+        const deltaY = Math.abs(touchCurrentY - touchStartY);
+        
+        // Check if horizontal swipe (not vertical scroll)
+        if (deltaX > deltaY && deltaX > 10) {
+          isSwiping = true;
+        }
+      }
+    }, { passive: true });
+
+    centerPanel.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const touchEndTime = Date.now();
+      
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = touchEndY - touchStartY;
+      const deltaTime = touchEndTime - touchStartTime;
+      
+      // Calculate swipe distance and velocity
+      const distance = Math.abs(deltaX);
+      const velocity = distance / deltaTime;
+      
+      // Minimum swipe distance (50px) and ensure horizontal swipe
+      const minSwipeDistance = 50;
+      const isHorizontalSwipe = Math.abs(deltaX) > Math.abs(deltaY);
+      
+      if (isHorizontalSwipe && distance >= minSwipeDistance && isSwiping) {
+        // Swipe right - open left panel
+        if (deltaX > 0) {
+          console.log('Swipe right detected, opening left panel');
+          if (this.panelSystem.leftPanelCollapsed) {
+            this.toggleLeftPanel();
+          }
+          // Close right panel if open
+          if (!this.panelSystem.rightPanelCollapsed) {
+            this.toggleRightPanel();
+          }
+        }
+        // Swipe left - open right panel
+        else {
+          console.log('Swipe left detected, opening right panel');
+          if (this.panelSystem.rightPanelCollapsed) {
+            this.toggleRightPanel();
+          }
+          // Close left panel if open
+          if (!this.panelSystem.leftPanelCollapsed) {
+            this.toggleLeftPanel();
+          }
+        }
+      }
+      
+      isSwiping = false;
+    }, { passive: true });
+  }
+
+  /**
+   * Setup center panel click listener to close open panels
+   */
+  setupCenterPanelClickListener() {
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    
+    // Close panels when clicking on chat messages area (only on mobile)
+    if (chatMessages) {
+      chatMessages.addEventListener('click', (e) => {
+        if (this.isMobileDevice()) {
+          // Check if any panel is open and close them
+          // Exclude clicks on buttons and interactive elements
+          const isInteractiveElement = e.target.tagName === 'BUTTON' || 
+                                        e.target.tagName === 'A' || 
+                                        e.target.tagName === 'INPUT' ||
+                                        e.target.closest('button') ||
+                                        e.target.closest('a');
+          
+          if (!isInteractiveElement && (!this.panelSystem.leftPanelCollapsed || !this.panelSystem.rightPanelCollapsed)) {
+            console.log('Chat area clicked, closing open panels');
+            if (!this.panelSystem.leftPanelCollapsed) {
+              this.toggleLeftPanel();
+            }
+            if (!this.panelSystem.rightPanelCollapsed) {
+              this.toggleRightPanel();
+            }
+          }
+        }
+      });
+    }
   }
 
   /**
@@ -1968,6 +2129,147 @@ Conversation Details:
   }
 
   /**
+   * Check AI service availability
+   */
+  async checkAIStatus() {
+    try {
+      // Test the Lambda backend
+      if (this.options.backendUrl) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+        
+        const response = await fetch(this.options.backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: 'test' // Fixed: use 'message' instead of 'messages' array
+          }),
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (response.ok) {
+          const data = await response.json();
+          // Verify the response has the expected structure
+          if (data.success && data.response) {
+            this.aiStatus.available = true;
+            this.aiStatus.errorCount = 0;
+            this.aiStatus.lastCheck = new Date();
+            this.updateAIStatusLight();
+            return true;
+          } else {
+            console.warn('AI status check: unexpected response format', data);
+          }
+        } else {
+          console.warn(`AI status check: backend returned ${response.status}`);
+        }
+      }
+
+      // Backend not available
+      this.aiStatus.available = false;
+      this.aiStatus.errorCount = this.aiStatus.maxErrors;
+      this.aiStatus.lastCheck = new Date();
+      this.updateAIStatusLight();
+      return false;
+      
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        console.error('AI status check timed out after 10 seconds');
+      } else {
+        console.error('AI status check failed:', error);
+      }
+      this.aiStatus.available = false;
+      this.aiStatus.errorCount++;
+      this.aiStatus.lastCheck = new Date();
+      this.updateAIStatusLight();
+      return false;
+    }
+  }
+
+  /**
+   * Update AI status light
+   */
+  updateAIStatusLight() {
+    let statusLight = document.getElementById('ai-status-light');
+    const centerPanel = document.getElementById('center-panel');
+    
+    if (!statusLight) {
+      // Create status light if it doesn't exist
+      statusLight = document.createElement('div');
+      statusLight.id = 'ai-status-light';
+      statusLight.className = 'ai-status-light';
+      
+      // Add to the center panel header
+      if (centerPanel) {
+        const header = centerPanel.querySelector('.chat-header');
+        if (header) {
+          // Add to the chat controls section
+          const controls = header.querySelector('.chat-controls');
+          if (controls) {
+            controls.appendChild(statusLight);
+          } else {
+            header.appendChild(statusLight);
+          }
+        }
+      }
+    }
+    
+    // Update status based on availability
+    if (this.aiStatus.available) {
+      statusLight.className = 'ai-status-light ai-status-online';
+      statusLight.title = 'AI Service Online';
+      statusLight.innerHTML = '🟢';
+      
+      // Update center panel border
+      if (centerPanel) {
+        centerPanel.className = centerPanel.className.replace(/ai-status-\w+/g, '');
+        centerPanel.classList.add('ai-status-online');
+      }
+    } else if (this.aiStatus.errorCount >= this.aiStatus.maxErrors) {
+      statusLight.className = 'ai-status-light ai-status-offline';
+      statusLight.title = 'AI Service Offline';
+      statusLight.innerHTML = '🔴';
+      
+      // Update center panel border
+      if (centerPanel) {
+        centerPanel.className = centerPanel.className.replace(/ai-status-\w+/g, '');
+        centerPanel.classList.add('ai-status-offline');
+      }
+    } else {
+      statusLight.className = 'ai-status-light ai-status-checking';
+      statusLight.title = 'Checking AI Service...';
+      statusLight.innerHTML = '🟡';
+      
+      // Update center panel border
+      if (centerPanel) {
+        centerPanel.className = centerPanel.className.replace(/ai-status-\w+/g, '');
+        centerPanel.classList.add('ai-status-checking');
+      }
+    }
+  }
+
+  /**
+   * Record AI error and update status
+   */
+  recordAIError() {
+    this.aiStatus.errorCount++;
+    this.aiStatus.available = false;
+    this.updateAIStatusLight();
+  }
+
+  /**
+   * Record AI success and update status
+   */
+  recordAISuccess() {
+    this.aiStatus.available = true;
+    this.aiStatus.errorCount = 0;
+    this.updateAIStatusLight();
+  }
+
+  /**
    * Switch to a project
    */
   switchProject(projectId) {
@@ -2038,6 +2340,210 @@ Conversation Details:
   }
 
   /**
+   * Show HTML page selector
+   */
+  showHtmlPageSelector() {
+    if (!this.options.htmlPageViewer.enabled) {
+      alert('HTML page viewer is not enabled.');
+      return;
+    }
+
+    const allowedPages = this.options.htmlPageViewer.allowedPages;
+    
+    if (allowedPages.length === 0) {
+      alert('No HTML pages are configured for viewing.');
+      return;
+    }
+
+    // Create selection dialog
+    let message = 'Select an HTML page to open:\n\n';
+    allowedPages.forEach((page, index) => {
+      message += `${index + 1}. ${page}\n`;
+    });
+    message += '\nEnter the number or URL of the page to open:';
+
+    const selection = prompt(message);
+    
+    if (selection) {
+      const index = parseInt(selection) - 1;
+      
+      // Check if it's a number selection
+      if (!isNaN(index) && index >= 0 && index < allowedPages.length) {
+        this.loadHtmlPage(allowedPages[index]);
+      } else {
+        // Treat as URL
+        this.loadHtmlPage(selection);
+      }
+    }
+  }
+
+  /**
+   * Validate HTML page URL
+   */
+  isValidHtmlPageUrl(url) {
+    try {
+      // Check if it's in the allowed pages list
+      if (this.options.htmlPageViewer.allowedPages.includes(url)) {
+        return true;
+      }
+
+      // Parse URL
+      const urlObj = new URL(url, window.location.href);
+      const hostname = urlObj.hostname;
+
+      // Check if domain is allowed
+      if (this.options.htmlPageViewer.allowedDomains.includes(hostname)) {
+        return true;
+      }
+
+      // Check if it's a relative URL to an allowed page
+      const pathname = urlObj.pathname.split('/').pop();
+      if (this.options.htmlPageViewer.allowedPages.includes(pathname)) {
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Invalid URL:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Load HTML page in right panel
+   */
+  async loadHtmlPage(pageUrl) {
+    try {
+      // Validate URL
+      if (!this.isValidHtmlPageUrl(pageUrl)) {
+        this.showHtmlPageError('Invalid or unauthorized page. Only configured pages can be loaded.');
+        return;
+      }
+
+      // Show loading state
+      this.showHtmlPageLoading();
+
+      // Ensure right panel is visible
+      if (this.panelSystem.rightPanelCollapsed) {
+        this.toggleRightPanel();
+      }
+
+      // Construct full URL if it's a relative path
+      let fullUrl = pageUrl;
+      if (!pageUrl.startsWith('http://') && !pageUrl.startsWith('https://')) {
+        fullUrl = new URL(pageUrl, window.location.href).href;
+      }
+
+      // Fetch the HTML content
+      const response = await fetch(fullUrl);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to load page: ${response.status} ${response.statusText}`);
+      }
+
+      const html = await response.text();
+
+      // Update panel state
+      this.panelSystem.htmlPageViewer.active = true;
+      this.panelSystem.htmlPageViewer.currentPage = pageUrl;
+      this.panelSystem.htmlPageViewer.currentUrl = fullUrl;
+
+      // Display the HTML content
+      this.showHtmlPageContent(html, pageUrl);
+
+      console.log('HTML page loaded successfully:', pageUrl);
+    } catch (error) {
+      console.error('Error loading HTML page:', error);
+      this.showHtmlPageError(`Failed to load page: ${error.message}`);
+    }
+  }
+
+  /**
+   * Show loading state in HTML page viewer
+   */
+  showHtmlPageLoading() {
+    const documentsList = document.getElementById('documents-list');
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (documentsList) documentsList.style.display = 'none';
+    if (htmlPageViewer) {
+      htmlPageViewer.style.display = 'block';
+      htmlPageViewer.innerHTML = '<div class="loading-message">Loading HTML page...</div>';
+    }
+    if (rightPanelTitle) rightPanelTitle.textContent = 'HTML Viewer';
+  }
+
+  /**
+   * Show HTML content in viewer
+   */
+  showHtmlPageContent(html, pageUrl) {
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (htmlPageViewer) {
+      htmlPageViewer.innerHTML = `
+        <div class="html-viewer-header">
+          <div class="html-viewer-title">${pageUrl}</div>
+          <button class="btn-close-viewer" onclick="window.syzyChat.closeHtmlViewer()" title="Close">✕</button>
+        </div>
+        <div class="html-viewer-content">
+          <iframe 
+            srcdoc="${html.replace(/"/g, '&quot;')}" 
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            style="width: 100%; height: 100%; border: none;"
+            title="HTML Page Viewer">
+          </iframe>
+        </div>
+      `;
+    }
+    if (rightPanelTitle) rightPanelTitle.textContent = 'HTML Viewer';
+  }
+
+  /**
+   * Show error in HTML page viewer
+   */
+  showHtmlPageError(message) {
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const documentsList = document.getElementById('documents-list');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (htmlPageViewer) {
+      htmlPageViewer.style.display = 'block';
+      htmlPageViewer.innerHTML = `
+        <div class="html-viewer-error">
+          <div class="error-icon">⚠️</div>
+          <div class="error-message">${message}</div>
+          <button class="btn-close-viewer" onclick="window.syzyChat.closeHtmlViewer()">Close</button>
+        </div>
+      `;
+    }
+    if (documentsList) documentsList.style.display = 'none';
+    if (rightPanelTitle) rightPanelTitle.textContent = 'HTML Viewer';
+  }
+
+  /**
+   * Close HTML page viewer
+   */
+  closeHtmlViewer() {
+    const documentsList = document.getElementById('documents-list');
+    const htmlPageViewer = document.getElementById('html-page-viewer');
+    const rightPanelTitle = document.getElementById('right-panel-title');
+
+    if (documentsList) documentsList.style.display = 'block';
+    if (htmlPageViewer) {
+      htmlPageViewer.style.display = 'none';
+      htmlPageViewer.innerHTML = '';
+    }
+    if (rightPanelTitle) rightPanelTitle.textContent = 'Documents';
+
+    // Reset state
+    this.panelSystem.htmlPageViewer.active = false;
+    this.panelSystem.htmlPageViewer.currentPage = null;
+    this.panelSystem.htmlPageViewer.currentUrl = null;
+  }
+
+  /**
    * Create a new conversation when chat starts
    */
   createConversationFromChat() {
@@ -2105,35 +2611,72 @@ Conversation Details:
    */
   async generateConversationTitle(message) {
     try {
-      const response = await fetch(this.options.backendUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: 'system',
-              content: 'Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message. Return only the title, no quotes or extra text.'
-            },
-            {
-              role: 'user',
-              content: message
-            }
-          ]
-        })
-      });
+      // Use Lambda backend (API key stored securely in Lambda environment)
+      if (this.options.backendUrl) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout for title
+        
+        const response = await fetch(this.options.backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: `Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message: "${message}". Return only the title, no quotes or extra text.`
+          }),
+          signal: controller.signal
+        });
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        clearTimeout(timeoutId);
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.response) {
+            // Don't record AI success/error for title generation - it's a non-critical operation
+            return data.response.trim().replace(/^["']|["']$/g, ''); // Remove quotes if present
+          } else {
+            console.warn('Title generation: unexpected response format', data);
+          }
+        } else {
+          console.warn(`Title generation: backend returned ${response.status}`);
+        }
       }
 
-      const data = await response.json();
-      return data.reply ? data.reply.trim() : null;
+      // Fallback: Generate simple title from message (don't record as error)
+      return this.generateSimpleTitle(message);
+      
     } catch (error) {
-      console.error('AI title generation failed:', error);
-      return null;
+      if (error.name === 'AbortError') {
+        console.log('Title generation timed out, using fallback');
+      } else {
+        console.log('Title generation failed, using fallback:', error.message);
+      }
+      // Fallback to simple title (don't record as error - this is not critical)
+      return this.generateSimpleTitle(message);
     }
+  }
+
+  /**
+   * Generate simple title from message content
+   */
+  generateSimpleTitle(message) {
+    // Remove common prefixes and clean up
+    let title = message
+      .replace(/^(hello|hi|hey|test|can you|please|help|how|what|when|where|why|who)\s*/i, '')
+      .replace(/[.!?]+$/, '')
+      .trim();
+    
+    // Truncate to 50 characters
+    if (title.length > 50) {
+      title = title.substring(0, 47) + '...';
+    }
+    
+    // If empty, use default
+    if (!title) {
+      title = 'New Conversation';
+    }
+    
+    return title;
   }
 
   /**
@@ -2151,6 +2694,125 @@ Conversation Details:
       conversation.lastActivity = new Date().toISOString();
       this.renderProjects();
     }
+  }
+
+  /**
+   * Send message from chat input
+   */
+  async sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    // Add user message to current conversation
+    if (this.panelSystem.currentConversation) {
+      this.addMessageToConversation(this.panelSystem.currentConversation, 'user', message);
+      this.renderMessages();
+      
+      // Clear input
+      input.value = '';
+      
+      // Update conversation name with AI if this is the first message
+      const conversation = this.panelSystem.conversations.get(this.panelSystem.currentConversation);
+      if (conversation && conversation.messages.length === 1) {
+        this.updateConversationNameWithAI(this.panelSystem.currentConversation, message);
+      }
+      
+      // Get AI response
+      try {
+        const aiResponse = await this.getAIResponse(message);
+        this.addMessageToConversation(this.panelSystem.currentConversation, 'assistant', aiResponse);
+        this.renderMessages();
+        this.recordAISuccess();
+      } catch (error) {
+        console.error('AI response failed:', error);
+        this.addMessageToConversation(this.panelSystem.currentConversation, 'assistant', 'I apologize, but I\'m having trouble connecting to the AI service right now. Please try again later.');
+        this.renderMessages();
+        this.recordAIError();
+      }
+    }
+  }
+
+  /**
+   * Get AI response for a message
+   */
+  async getAIResponse(message, retryCount = 0) {
+    const maxRetries = 2;
+    const timeout = 30000; // 30 seconds for AI response
+    
+    // Use Lambda backend (API key stored securely in Lambda environment)
+    if (this.options.backendUrl) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeout);
+        
+        const response = await fetch(this.options.backendUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: message
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.response) {
+            this.recordAISuccess();
+            return data.response;
+          } else {
+            console.warn('Lambda backend returned unsuccessful response:', data);
+            throw new Error(data.error || 'Invalid response format');
+          }
+        } else {
+          const errorText = await response.text();
+          console.warn(`Lambda backend returned status ${response.status}: ${response.statusText}`, errorText);
+          throw new Error(`Backend error: ${response.status} ${response.statusText}`);
+        }
+      } catch (error) {
+        console.error('Lambda backend request failed:', error);
+        
+        // Retry logic for transient failures
+        if (retryCount < maxRetries && error.name !== 'AbortError') {
+          console.log(`Retrying AI request (attempt ${retryCount + 1}/${maxRetries})...`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // Exponential backoff
+          return this.getAIResponse(message, retryCount + 1);
+        }
+        
+        // Record error and throw with user-friendly message
+        this.recordAIError();
+        
+        if (error.name === 'AbortError') {
+          throw new Error('AI request timed out. Please try again.');
+        } else if (error.message.includes('Failed to fetch')) {
+          throw new Error('Unable to connect to AI service. Please check your internet connection.');
+        } else {
+          throw new Error(error.message || 'AI service unavailable');
+        }
+      }
+    }
+
+    // If Lambda backend not configured, record error and throw
+    this.recordAIError();
+    throw new Error('AI backend not configured');
+  }
+
+  /**
+   * Generate simple response when AI is not available
+   */
+  generateSimpleResponse(message) {
+    const responses = [
+      `I understand you said: "${message}". I'm a simple AI assistant. For full AI capabilities, please configure an OpenRouter API key.`,
+      `Thanks for your message: "${message}". I'm currently running in demo mode. To get AI responses, please add your OpenRouter API key in the settings.`,
+      `I received: "${message}". I'm a basic assistant right now. For advanced AI features, please set up your API credentials.`
+    ];
+    
+    return responses[Math.floor(Math.random() * responses.length)];
   }
 
   /**
@@ -2174,6 +2836,53 @@ Conversation Details:
     this.saveConversationHistory();
 
     console.log('Added message to conversation:', conversationId, 'Total messages:', conversation.messages.length);
+  }
+
+  /**
+   * Render messages in the chat area
+   */
+  renderMessages() {
+    const chatMessages = document.getElementById('chat-messages');
+    if (!chatMessages) return;
+
+    const conversation = this.panelSystem.conversations.get(this.panelSystem.currentConversation);
+    if (!conversation) {
+      chatMessages.innerHTML = '<div class="no-messages">No conversation selected</div>';
+      return;
+    }
+
+    if (conversation.messages.length === 0) {
+      chatMessages.innerHTML = '<div class="no-messages">Start a conversation by typing a message below</div>';
+      return;
+    }
+
+    // Render all messages
+    chatMessages.innerHTML = conversation.messages.map(message => {
+      const messageClass = message.role === 'user' ? 'user' : 'assistant';
+      const messageContent = this.formatMessageContent(message.content);
+      
+      return `
+        <div class="message ${messageClass}">
+          <div class="message-content">${messageContent}</div>
+          <div class="message-timestamp">${new Date(message.timestamp).toLocaleTimeString()}</div>
+        </div>
+      `;
+    }).join('');
+
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  /**
+   * Format message content for display
+   */
+  formatMessageContent(content) {
+    // Basic markdown-like formatting
+    return content
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
   }
 
   /**

@@ -1,0 +1,220 @@
+name: Create SyzyChat Lambda Function
+
+on:
+  workflow_dispatch:
+    inputs:
+      function_name:
+        description: 'Lambda function name'
+        required: true
+        default: 'syzychat-ai-backend'
+      runtime:
+        description: 'Node.js runtime version'
+        required: true
+        default: 'nodejs18.x'
+
+jobs:
+  create-lambda:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+        
+    - name: Create Lambda deployment package
+      run: |
+        # Create a temporary directory for the Lambda package
+        mkdir -p lambda-package
+        
+        # Copy the Lambda function code
+        cp lambda-function.js lambda-package/
+        
+        # Create package.json for the Lambda function
+        cat > lambda-package/package.json << EOF
+        {
+          "name": "syzychat-lambda",
+          "version": "1.0.0",
+          "description": "SyzyChat AI backend Lambda function",
+          "main": "lambda-function.js",
+          "dependencies": {}
+        }
+        EOF
+        
+        # Create the deployment package
+        cd lambda-package
+        zip -r ../lambda-deployment.zip .
+        cd ..
+        
+        # List the contents to verify
+        echo "Deployment package contents:"
+        unzip -l lambda-deployment.zip
+        
+    - name: Create IAM role for Lambda
+      run: |
+        # Create IAM role for Lambda function
+        ROLE_NAME="syzychat-lambda-role"
+        
+        # Check if role exists
+        if aws iam get-role --role-name $ROLE_NAME 2>/dev/null; then
+          echo "IAM role already exists"
+        else
+          echo "Creating IAM role..."
+          
+          # Create trust policy
+          cat > trust-policy.json << EOF
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+        EOF
+          
+          # Create the role
+          aws iam create-role \
+            --role-name $ROLE_NAME \
+            --assume-role-policy-document file://trust-policy.json
+          
+          # Attach basic execution policy
+          aws iam attach-role-policy \
+            --role-name $ROLE_NAME \
+            --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+          
+          # Wait for role to be ready
+          echo "Waiting for IAM role to be ready..."
+          sleep 10
+        fi
+        
+        # Get the role ARN
+        ROLE_ARN=$(aws iam get-role --role-name $ROLE_NAME --query 'Role.Arn' --output text)
+        echo "Role ARN: $ROLE_ARN"
+        echo "role_arn=$ROLE_ARN" >> $GITHUB_OUTPUT
+        
+    - name: Create Lambda function
+      id: create-function
+      run: |
+        FUNCTION_NAME="${{ github.event.inputs.function_name }}"
+        RUNTIME="${{ github.event.inputs.runtime }}"
+        ROLE_ARN="${{ steps.create-role.outputs.role_arn }}"
+        
+        # Check if function exists
+        if aws lambda get-function --function-name $FUNCTION_NAME 2>/dev/null; then
+          echo "Lambda function already exists"
+          FUNCTION_URL=$(aws lambda get-function-url-config --function-name $FUNCTION_NAME --query 'FunctionUrl' --output text 2>/dev/null || echo "")
+          echo "url=$FUNCTION_URL" >> $GITHUB_OUTPUT
+        else
+          echo "Creating Lambda function..."
+          
+          # Create the function
+          aws lambda create-function \
+            --function-name $FUNCTION_NAME \
+            --runtime $RUNTIME \
+            --role $ROLE_ARN \
+            --handler lambda-function.handler \
+            --zip-file fileb://lambda-deployment.zip \
+            --description "SyzyChat AI backend using OpenRouter API" \
+            --timeout 30 \
+            --memory-size 256
+            
+          # Wait for function to be ready
+          echo "Waiting for Lambda function to be ready..."
+          sleep 10
+          
+          # Set environment variables
+          aws lambda update-function-configuration \
+            --function-name $FUNCTION_NAME \
+            --environment Variables='{OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}}'
+            
+          # Create function URL
+          FUNCTION_URL=$(aws lambda create-function-url-config \
+            --function-name $FUNCTION_NAME \
+            --auth-type NONE \
+            --cors '{
+              "AllowCredentials": false,
+              "AllowHeaders": ["Content-Type"],
+              "AllowMethods": ["POST", "OPTIONS"],
+              "AllowOrigins": ["*"],
+              "ExposeHeaders": [],
+              "MaxAge": 86400
+            }' \
+            --query 'FunctionUrl' \
+            --output text)
+            
+          echo "Function URL: $FUNCTION_URL"
+          echo "url=$FUNCTION_URL" >> $GITHUB_OUTPUT
+        fi
+        
+    - name: Test Lambda function
+      run: |
+        FUNCTION_URL="${{ steps.create-function.outputs.url }}"
+        if [ -n "$FUNCTION_URL" ]; then
+          echo "Testing Lambda function..."
+          curl -X POST "$FUNCTION_URL" \
+            -H "Content-Type: application/json" \
+            -d '{"message":"Hello from GitHub Actions!"}' \
+            --max-time 30
+        else
+          echo "No function URL available for testing"
+        fi
+        
+    - name: Update frontend configuration
+      run: |
+        FUNCTION_URL="${{ steps.create-function.outputs.url }}"
+        if [ -n "$FUNCTION_URL" ]; then
+          # Update set-config.js with the Lambda URL
+          cat > set-config-temp.js << EOF
+        // Configuration script for SyzyChat
+        // API keys are handled securely by the Lambda backend
+
+        window.SYZYCHAT_CONFIG = {
+            // Backend URL for AI services (Lambda function with secure API key)
+            backendUrl: '$FUNCTION_URL',
+            
+            // Other configuration options
+            enableDebug: false,
+            maxTokens: 1000,
+            model: 'openai/gpt-3.5-turbo'
+        };
+
+        // Log configuration status
+        console.log('SyzyChat configuration loaded:', {
+            hasBackendUrl: !!window.SYZYCHAT_CONFIG.backendUrl,
+            backendUrl: window.SYZYCHAT_CONFIG.backendUrl
+        });
+        EOF
+          
+          # Replace the original file
+          mv set-config-temp.js set-config.js
+          
+          # Commit and push the updated configuration
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add set-config.js
+          git commit -m "Update Lambda URL from creation: $FUNCTION_URL" || exit 0
+          git push origin main
+        fi
+        
+    - name: Deployment Summary
+      run: |
+        FUNCTION_URL="${{ steps.create-function.outputs.url }}"
+        echo "🚀 Lambda function creation completed!"
+        if [ -n "$FUNCTION_URL" ]; then
+          echo "📡 Function URL: $FUNCTION_URL"
+          echo "🔒 API key configured securely in Lambda environment"
+          echo "🌐 Frontend configuration updated"
+          echo "✅ Ready for testing!"
+        else
+          echo "⚠️ Function creation may have failed - check logs"
+        fi
