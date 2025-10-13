@@ -1404,14 +1404,12 @@ The application supports Retrieval-Augmented Generation with context sharing acr
             // Add user message
             addMessage('user', message);
             input.value = '';
-            sendBtn.disabled = true;
-            sendBtn.innerHTML = '<div class="loading"></div>';
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                sendBtn.innerHTML = '<div class="loading"></div>';
+            }
 
             try {
-                // Process message with SyzyChat
-                const processedMessage = chat.processMessage(message, 'markdown');
-                console.log('Processed message:', processedMessage);
-                
                 // Send to backend if configured
                 if (chat.options.backendUrl) {
                     console.log('Backend URL available, sending to backend...');
@@ -1482,8 +1480,10 @@ The application supports Retrieval-Augmented Generation with context sharing acr
                 console.error('General error:', error);
                 addMessage('system', `Error: ${error.message}`);
             } finally {
-                sendBtn.disabled = false;
-                sendBtn.innerHTML = 'Send';
+                if (sendBtn) {
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = 'Send';
+                }
             }
         }
 
@@ -1632,11 +1632,16 @@ The application supports Retrieval-Augmented Generation with context sharing acr
 
             if (type === 'assistant' && chat.options.enableMarkdown) {
                 // Render markdown for assistant messages
-                const rendered = chat.renderMarkdown(content);
-                if (rendered instanceof Element) {
-                    messageDiv.appendChild(rendered);
+                if (typeof chat.renderMarkdown === 'function') {
+                    const rendered = chat.renderMarkdown(content);
+                    if (rendered instanceof Element) {
+                        messageDiv.appendChild(rendered);
+                    } else {
+                        messageDiv.innerHTML = rendered;
+                    }
                 } else {
-                    messageDiv.innerHTML = rendered;
+                    // Fallback to plain text if renderMarkdown doesn't exist
+                    messageDiv.textContent = content;
                 }
             } else {
                 messageDiv.textContent = content;
