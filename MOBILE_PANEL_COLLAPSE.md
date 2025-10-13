@@ -83,7 +83,7 @@ setupResizeListener() {
 
 ## Files Modified
 
-1. **syzychat-simple.js**
+1. **syzychat.js**
    - Added `isMobileDevice()` method
    - Updated `initialize()` to check for mobile and collapse panel
    - Added `setupResizeListener()` method

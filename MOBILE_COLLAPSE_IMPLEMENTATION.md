@@ -12,7 +12,7 @@ Implemented automatic left panel collapse detection based on screen width (≤76
 
 ## Changes Made
 
-### File: `syzychat-simple.js`
+### File: `syzychat.js`
 
 #### 1. Added Mobile Detection Method (Line 139-144)
 ```javascript
@@ -226,7 +226,7 @@ To verify the implementation:
 
 1. **Check Code**
    ```bash
-   node -c syzychat-simple.js
+   node -c syzychat.js
    node /tmp/verify-mobile-logic.js
    ```
 
@@ -242,7 +242,7 @@ To verify the implementation:
 
 4. **Visual Inspection**
    ```bash
-   git diff HEAD~1 syzychat-simple.js
+   git diff HEAD~1 syzychat.js
    ```
 
 ## Metrics

@@ -47,7 +47,7 @@ The original task was to:
 
 #### Modified Files
 1. **`syzychat.js`** - Main implementation file
-2. **`syzychat-simple.js`** - Alternative simplified implementation
+2. **`syzychat.js`** - Alternative simplified implementation
 
 #### New Methods Added
 ```javascript

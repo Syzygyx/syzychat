@@ -39,7 +39,7 @@ The SyzyChat mobile interface now features intuitive hamburger menu icons (☰) 
 
 ### JavaScript Changes
 
-#### File: `syzychat.js` & `syzychat-simple.js`
+#### File: `syzychat.js`
 
 **New Methods:**
 ```javascript
@@ -90,12 +90,6 @@ setupResizeListener() {
 
 **Updated Button HTML:**
 ```html
-<!-- syzychat-simple.js -->
-<button class="layout-control" id="left-panel-toggle" 
-        title="Toggle Projects Panel" 
-        aria-label="Toggle Projects Panel">☰</button>
-
-<!-- syzychat.js -->
 <button class="panel-toggle" id="left-panel-toggle" 
         onclick="window.syzyChat.toggleLeftPanel()" 
         title="Toggle Projects Panel">☰</button>
