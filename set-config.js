@@ -3,7 +3,7 @@
 
 window.SYZYCHAT_CONFIG = {
     // Backend URL for AI services (Lambda function with secure API key)
-    backendUrl: 'https://k44psciz3qf6slv5jo6blyhmx40sbkke.lambda-url.us-east-1.on.aws/',
+    backendUrl: 'https://v57s4fpif5d6xm7cve3u7iywr40yggzp.lambda-url.us-east-1.on.aws/',
     
     // Other configuration options
     enableDebug: false,
