@@ -765,8 +765,126 @@ class SyzyChat {
       rightToggle.addEventListener('click', () => this.toggleRightPanel());
     }
     
+    // Setup swipe gestures for mobile
+    this.setupSwipeGestures();
+    
+    // Setup center panel click to close panels
+    this.setupCenterPanelClickListener();
+    
     // Setup resizers
     this.setupResizers();
+  }
+
+  /**
+   * Setup swipe gesture detection for mobile panel toggling
+   */
+  setupSwipeGestures() {
+    const centerPanel = document.getElementById('center-panel');
+    if (!centerPanel) return;
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let isSwiping = false;
+
+    centerPanel.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+      isSwiping = false;
+    }, { passive: true });
+
+    centerPanel.addEventListener('touchmove', (e) => {
+      if (!isSwiping) {
+        const touchCurrentX = e.touches[0].clientX;
+        const touchCurrentY = e.touches[0].clientY;
+        const deltaX = Math.abs(touchCurrentX - touchStartX);
+        const deltaY = Math.abs(touchCurrentY - touchStartY);
+        
+        // Check if horizontal swipe (not vertical scroll)
+        if (deltaX > deltaY && deltaX > 10) {
+          isSwiping = true;
+        }
+      }
+    }, { passive: true });
+
+    centerPanel.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const touchEndTime = Date.now();
+      
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = touchEndY - touchStartY;
+      const deltaTime = touchEndTime - touchStartTime;
+      
+      // Calculate swipe distance and velocity
+      const distance = Math.abs(deltaX);
+      const velocity = distance / deltaTime;
+      
+      // Minimum swipe distance (50px) and ensure horizontal swipe
+      const minSwipeDistance = 50;
+      const isHorizontalSwipe = Math.abs(deltaX) > Math.abs(deltaY);
+      
+      if (isHorizontalSwipe && distance >= minSwipeDistance && isSwiping) {
+        // Swipe right - open left panel
+        if (deltaX > 0) {
+          console.log('Swipe right detected, opening left panel');
+          if (this.panelSystem.leftPanelCollapsed) {
+            this.toggleLeftPanel();
+          }
+          // Close right panel if open
+          if (!this.panelSystem.rightPanelCollapsed) {
+            this.toggleRightPanel();
+          }
+        }
+        // Swipe left - open right panel
+        else {
+          console.log('Swipe left detected, opening right panel');
+          if (this.panelSystem.rightPanelCollapsed) {
+            this.toggleRightPanel();
+          }
+          // Close left panel if open
+          if (!this.panelSystem.leftPanelCollapsed) {
+            this.toggleLeftPanel();
+          }
+        }
+      }
+      
+      isSwiping = false;
+    }, { passive: true });
+  }
+
+  /**
+   * Setup center panel click listener to close open panels
+   */
+  setupCenterPanelClickListener() {
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    
+    // Close panels when clicking on chat messages area (only on mobile)
+    if (chatMessages) {
+      chatMessages.addEventListener('click', (e) => {
+        if (this.isMobileDevice()) {
+          // Check if any panel is open and close them
+          // Exclude clicks on buttons and interactive elements
+          const isInteractiveElement = e.target.tagName === 'BUTTON' || 
+                                        e.target.tagName === 'A' || 
+                                        e.target.tagName === 'INPUT' ||
+                                        e.target.closest('button') ||
+                                        e.target.closest('a');
+          
+          if (!isInteractiveElement && (!this.panelSystem.leftPanelCollapsed || !this.panelSystem.rightPanelCollapsed)) {
+            console.log('Chat area clicked, closing open panels');
+            if (!this.panelSystem.leftPanelCollapsed) {
+              this.toggleLeftPanel();
+            }
+            if (!this.panelSystem.rightPanelCollapsed) {
+              this.toggleRightPanel();
+            }
+          }
+        }
+      });
+    }
   }
 
   /**
