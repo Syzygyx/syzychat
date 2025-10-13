@@ -121,6 +121,7 @@ class SyzyChat {
       htmlPageViewer: {
         enabled: true,
         allowedPages: [
+          'test-page.html',
           'example.html',
           'index.html',
           'widget.html',
