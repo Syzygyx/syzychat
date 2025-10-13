@@ -290,7 +290,7 @@ class SyzyChat {
             <textarea id="chat-input" placeholder="Type your message or drag files here... (Enter to send, Shift+Enter for new line)" aria-label="Type your message" rows="3"></textarea>
             <div class="chat-input-actions">
               <button class="btn-upload" onclick="document.getElementById('file-input').click()" title="Upload File" aria-label="Upload file">📎</button>
-              <button class="btn-send" onclick="window.syzyChat.sendMessage()" title="Send Message" aria-label="Send message">➤</button>
+              <button class="btn-send" onclick="window.syzyChat.sendMessage.call(window.syzyChat)" title="Send Message" aria-label="Send message">➤</button>
             </div>
           </div>
           <input type="file" id="file-input" multiple accept=".txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif" style="display: none;" onchange="window.syzyChat.handleFileSelect(event)">
