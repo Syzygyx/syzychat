@@ -2106,27 +2106,36 @@ Conversation Details:
     try {
       // Test the Lambda backend
       if (this.options.backendUrl) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+        
         const response = await fetch(this.options.backendUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            messages: [
-              {
-                role: 'user',
-                content: 'test'
-              }
-            ]
-          })
+            message: 'test' // Fixed: use 'message' instead of 'messages' array
+          }),
+          signal: controller.signal
         });
         
+        clearTimeout(timeoutId);
+        
         if (response.ok) {
-          this.aiStatus.available = true;
-          this.aiStatus.errorCount = 0;
-          this.aiStatus.lastCheck = new Date();
-          this.updateAIStatusLight();
-          return true;
+          const data = await response.json();
+          // Verify the response has the expected structure
+          if (data.success && data.response) {
+            this.aiStatus.available = true;
+            this.aiStatus.errorCount = 0;
+            this.aiStatus.lastCheck = new Date();
+            this.updateAIStatusLight();
+            return true;
+          } else {
+            console.warn('AI status check: unexpected response format', data);
+          }
+        } else {
+          console.warn(`AI status check: backend returned ${response.status}`);
         }
       }
 
@@ -2138,7 +2147,11 @@ Conversation Details:
       return false;
       
     } catch (error) {
-      console.error('AI status check failed:', error);
+      if (error.name === 'AbortError') {
+        console.error('AI status check timed out after 10 seconds');
+      } else {
+        console.error('AI status check failed:', error);
+      }
       this.aiStatus.available = false;
       this.aiStatus.errorCount++;
       this.aiStatus.lastCheck = new Date();
@@ -2367,6 +2380,9 @@ Conversation Details:
     try {
       // Use Lambda backend (API key stored securely in Lambda environment)
       if (this.options.backendUrl) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout for title
+        
         const response = await fetch(this.options.backendUrl, {
           method: 'POST',
           headers: {
@@ -2374,25 +2390,35 @@ Conversation Details:
           },
           body: JSON.stringify({
             message: `Generate a short, descriptive title (max 50 characters) for a conversation that starts with this message: "${message}". Return only the title, no quotes or extra text.`
-          })
+          }),
+          signal: controller.signal
         });
+
+        clearTimeout(timeoutId);
 
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.response) {
-            this.recordAISuccess();
-            return data.response.trim();
+            // Don't record AI success/error for title generation - it's a non-critical operation
+            return data.response.trim().replace(/^["']|["']$/g, ''); // Remove quotes if present
+          } else {
+            console.warn('Title generation: unexpected response format', data);
           }
+        } else {
+          console.warn(`Title generation: backend returned ${response.status}`);
         }
       }
 
-      // Fallback: Generate simple title from message
-      this.recordAIError();
+      // Fallback: Generate simple title from message (don't record as error)
       return this.generateSimpleTitle(message);
       
     } catch (error) {
-      console.error('AI title generation failed:', error);
-      this.recordAIError();
+      if (error.name === 'AbortError') {
+        console.log('Title generation timed out, using fallback');
+      } else {
+        console.log('Title generation failed, using fallback:', error.message);
+      }
+      // Fallback to simple title (don't record as error - this is not critical)
       return this.generateSimpleTitle(message);
     }
   }
@@ -2478,10 +2504,16 @@ Conversation Details:
   /**
    * Get AI response for a message
    */
-  async getAIResponse(message) {
+  async getAIResponse(message, retryCount = 0) {
+    const maxRetries = 2;
+    const timeout = 30000; // 30 seconds for AI response
+    
     // Use Lambda backend (API key stored securely in Lambda environment)
     if (this.options.backendUrl) {
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeout);
+        
         const response = await fetch(this.options.backendUrl, {
           method: 'POST',
           headers: {
@@ -2489,8 +2521,11 @@ Conversation Details:
           },
           body: JSON.stringify({
             message: message
-          })
+          }),
+          signal: controller.signal
         });
+
+        clearTimeout(timeoutId);
 
         if (response.ok) {
           const data = await response.json();
@@ -2499,18 +2534,39 @@ Conversation Details:
             return data.response;
           } else {
             console.warn('Lambda backend returned unsuccessful response:', data);
+            throw new Error(data.error || 'Invalid response format');
           }
         } else {
-          console.warn(`Lambda backend returned status ${response.status}: ${response.statusText}`);
+          const errorText = await response.text();
+          console.warn(`Lambda backend returned status ${response.status}: ${response.statusText}`, errorText);
+          throw new Error(`Backend error: ${response.status} ${response.statusText}`);
         }
       } catch (error) {
         console.error('Lambda backend request failed:', error);
+        
+        // Retry logic for transient failures
+        if (retryCount < maxRetries && error.name !== 'AbortError') {
+          console.log(`Retrying AI request (attempt ${retryCount + 1}/${maxRetries})...`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // Exponential backoff
+          return this.getAIResponse(message, retryCount + 1);
+        }
+        
+        // Record error and throw with user-friendly message
+        this.recordAIError();
+        
+        if (error.name === 'AbortError') {
+          throw new Error('AI request timed out. Please try again.');
+        } else if (error.message.includes('Failed to fetch')) {
+          throw new Error('Unable to connect to AI service. Please check your internet connection.');
+        } else {
+          throw new Error(error.message || 'AI service unavailable');
+        }
       }
     }
 
-    // If Lambda backend fails, record error and throw
+    // If Lambda backend not configured, record error and throw
     this.recordAIError();
-    throw new Error('AI service unavailable');
+    throw new Error('AI backend not configured');
   }
 
   /**
