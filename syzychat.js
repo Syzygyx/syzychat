@@ -2149,9 +2149,15 @@ Conversation Details:
       // Add to the center panel header
       const centerPanel = document.getElementById('center-panel');
       if (centerPanel) {
-        const header = centerPanel.querySelector('.panel-header');
+        const header = centerPanel.querySelector('.chat-header');
         if (header) {
-          header.appendChild(statusLight);
+          // Add to the chat controls section
+          const controls = header.querySelector('.chat-controls');
+          if (controls) {
+            controls.appendChild(statusLight);
+          } else {
+            header.appendChild(statusLight);
+          }
         }
       }
     }
